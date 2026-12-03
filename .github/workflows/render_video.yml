@@ -1,0 +1,277 @@
+name: Render Video (Remotion + Gemini TTS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lesson_id:
+        description: Lesson ID to render (e.g. lesson3)
+        required: true
+        type: string
+        default: lesson3
+      composition_id:
+        description: Remotion composition ID to render
+        required: true
+        type: string
+        default: Lesson3Light4x5
+      render_mode:
+        description: Render mode (chunked 3-part merge, single full render, or still preview)
+        required: true
+        type: choice
+        default: chunked
+        options:
+          - chunked
+          - full
+          - still_preview
+      run_tts:
+        description: Generate and QC-verify TTS audio via Gemini 4-tier rotator
+        required: true
+        type: boolean
+        default: true
+      crf:
+        description: H.264 CRF quality (lower = higher quality)
+        required: true
+        type: string
+        default: "20"
+      concurrency:
+        description: Remotion render concurrency
+        required: true
+        type: string
+        default: "2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.ref }}-${{ inputs.lesson_id }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies (FFmpeg & Chromium libs)
+        run: |
+          set -euo pipefail
+          ASOUND_PKG=$(apt-cache show libasound2t64 >/dev/null 2>&1 && echo libasound2t64 || echo libasound2)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            ffmpeg \
+            libsndfile1 \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libpango-1.0-0 \
+            libcairo2 \
+            "$ASOUND_PKG"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip packages for Audio QC
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-audio-qc-v1
+
+      - name: Install Python Audio QC deps & syntax-check scripts
+        run: |
+          set -euo pipefail
+          pip install -q numpy soundfile librosa
+          python3 -m py_compile \
+            scripts/gemini_key_rotator.py \
+            scripts/audio_qc_gate.py \
+            scripts/ci_generate_tts.py
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache Remotion dependencies & Headless Chrome
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            remotion/node_modules
+          key: ${{ runner.os }}-remotion-deps-${{ hashFiles('remotion/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-remotion-deps-
+
+      - name: Install Remotion deps & ensure Chrome Headless Shell
+        working-directory: remotion
+        run: |
+          set -euo pipefail
+          if [ ! -x node_modules/.bin/remotion ]; then
+            npm install --no-audit --no-fund --prefer-offline
+          fi
+          npx remotion browser ensure
+
+      - name: Restore cached TTS audio clips
+        if: ${{ inputs.run_tts }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            remotion/public/audio
+            out/audio_manifest.json
+          key: ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', inputs.lesson_id)) }}-
+          restore-keys: |
+            ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', inputs.lesson_id)) }}-
+            ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-
+
+      - name: Generate Gemini TTS via gemini_key_rotator.py
+        if: ${{ inputs.run_tts }}
+        env:
+          GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+          GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
+          LESSON_ID: ${{ inputs.lesson_id }}
+        run: |
+          set -euo pipefail
+          CLIPS_FILE="lessons/${LESSON_ID}.json"
+          if [ -f "$CLIPS_FILE" ]; then
+            python3 scripts/ci_generate_tts.py --clips-json "$CLIPS_FILE"
+          else
+            python3 scripts/ci_generate_tts.py
+          fi
+
+      - name: Save TTS audio clips cache (including partial progress)
+        if: ${{ always() && inputs.run_tts }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            remotion/public/audio
+            out/audio_manifest.json
+          key: ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', inputs.lesson_id)) }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Validate audio clips via audio_qc_gate.py
+        if: ${{ inputs.run_tts }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          WAVS=(remotion/public/audio/*.wav)
+          if [ "${#WAVS[@]}" -eq 0 ]; then
+            echo "ERROR: No generated .wav files found in remotion/public/audio/"
+            exit 1
+          fi
+          python3 scripts/audio_qc_gate.py --mode raw_ref --max-silence 0.6 "${WAVS[@]}"
+
+      - name: Render v4_modern_light Remotion video
+        env:
+          LESSON_ID: ${{ inputs.lesson_id }}
+          COMPOSITION_ID: ${{ inputs.composition_id }}
+          RENDER_MODE: ${{ inputs.render_mode }}
+          CRF: ${{ inputs.crf }}
+          CONCURRENCY: ${{ inputs.concurrency }}
+        run: |
+          set -euo pipefail
+          mkdir -p out out/chunks
+
+          if [ "$LESSON_ID" = "lesson3" ]; then
+            OUTPUT_NAME="lesson_03_apis_json_ar_v4_modern_light.mp4"
+          else
+            OUTPUT_NAME="${LESSON_ID}_v4_modern_light.mp4"
+          fi
+
+          if [ "$RENDER_MODE" = "still_preview" ]; then
+            (
+              cd remotion
+              npx remotion still src/index.js "$COMPOSITION_ID" "../out/preview_frame.png" \
+                --frame=60 --log=error
+            )
+            ls -lh out/preview_frame.png
+            exit 0
+          fi
+
+          if [ "$RENDER_MODE" = "chunked" ]; then
+            read -r P1_RANGE P2_RANGE P3_RANGE < <(python3 -c 'import json; c = json.load(open("remotion/src/timings.json"))["chunks"]; print(" ".join(str(c[k][0]) + "-" + str(c[k][1]) for k in ("part1", "part2", "part3")))')
+            echo "CHUNK_RANGES: part1=$P1_RANGE part2=$P2_RANGE part3=$P3_RANGE"
+
+            render_part() {
+              local NAME="$1"
+              local RANGE="$2"
+              echo "[RENDER_START] $NAME ($RANGE)"
+              (
+                cd remotion
+                npx remotion render src/index.js "$COMPOSITION_ID" "../out/chunks/${NAME}.mp4" \
+                  --frames="$RANGE" --codec=h264 --pixel-format=yuv420p \
+                  --crf="$CRF" --concurrency="$CONCURRENCY" --log=error
+              )
+            }
+
+            render_part "part1" "$P1_RANGE"
+            render_part "part2" "$P2_RANGE"
+            render_part "part3" "$P3_RANGE"
+
+            printf "file 'part1.mp4'\nfile 'part2.mp4'\nfile 'part3.mp4'\n" > out/chunks/concat.txt
+            ffmpeg -y -v error -f concat -safe 0 -i out/chunks/concat.txt \
+              -c copy -movflags +faststart "out/$OUTPUT_NAME"
+          else
+            (
+              cd remotion
+              npx remotion render src/index.js "$COMPOSITION_ID" "../out/$OUTPUT_NAME" \
+                --codec=h264 --pixel-format=yuv420p \
+                --crf="$CRF" --concurrency="$CONCURRENCY" --log=error
+            )
+          fi
+
+          echo "=== FINAL FFPROBE ==="
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
+            -of default=nw=1 "out/$OUTPUT_NAME"
+
+      - name: Write GitHub Job Summary
+        if: always()
+        env:
+          LESSON_ID: ${{ inputs.lesson_id }}
+          COMPOSITION_ID: ${{ inputs.composition_id }}
+          RENDER_MODE: ${{ inputs.render_mode }}
+          RUN_TTS: ${{ inputs.run_tts }}
+        run: |
+          if [ "$LESSON_ID" = "lesson3" ]; then
+            OUTPUT_NAME="lesson_03_apis_json_ar_v4_modern_light.mp4"
+          else
+            OUTPUT_NAME="${LESSON_ID}_v4_modern_light.mp4"
+          fi
+          {
+            echo "## Video Factory Render Summary"
+            echo "- **Lesson ID:** \`$LESSON_ID\`"
+            echo "- **Composition:** \`$COMPOSITION_ID\`"
+            echo "- **Render Mode:** \`$RENDER_MODE\`"
+            echo "- **TTS Executed:** \`$RUN_TTS\`"
+            if [ -f "out/$OUTPUT_NAME" ]; then
+              SIZE=$(du -h "out/$OUTPUT_NAME" | cut -f1)
+              DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "out/$OUTPUT_NAME" || echo "unknown")
+              echo "- **Output Video:** \`out/$OUTPUT_NAME\` ($SIZE, ${DUR}s)"
+            elif [ -f "out/preview_frame.png" ]; then
+              SIZE=$(du -h "out/preview_frame.png" | cut -f1)
+              echo "- **Preview Still:** \`out/preview_frame.png\` ($SIZE)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload final video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-factory-${{ inputs.lesson_id }}-${{ inputs.render_mode }}
+          path: |
+            out/*.mp4
+            out/preview_frame.png
+            out/audio_manifest.json
+            remotion/src/timings.json
+          retention-days: 14
+          if-no-files-found: error

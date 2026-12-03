@@ -1,0 +1,27 @@
+# Secrets & credentials (NEVER commit)
+.secrets/
+*.env
+.env*
+keys.json
+gemini_keys.json
+rotator_state.json
+authorized_keys
+tailscaled.state
+
+# Dependencies & build artifacts
+node_modules/
+out/
+dist/
+build/
+__pycache__/
+*.pyc
+.remotion/
+
+# Media & large archives
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.tar.gz
+*.pptx
+*.bak

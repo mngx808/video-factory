@@ -1,0 +1,122 @@
+{
+  "config_name": "master_video_config_4x5_light_v1",
+  "locked_at": "2026-11-27",
+  "format": {
+    "aspect_ratio": "4:5",
+    "width": 720,
+    "height": 900,
+    "fps": 24,
+    "codec": "h264",
+    "pixel_format": "yuv420p"
+  },
+  "theme": {
+    "mode": "modern_light",
+    "direction": "rtl",
+    "base_background": "#F8FAFC",
+    "card_surface": "#FFFFFF",
+    "card_border": "#E2E8F0",
+    "text_primary": "#0F172A",
+    "text_secondary": "#334155",
+    "code_panel_bg": "#0F172A",
+    "code_panel_text": "#F8FAFC",
+    "scene_accent_pastels": {
+      "hook_excited": {
+        "bg_tint": "#EEF2FF",
+        "accent": "#4F46E5",
+        "badge_bg": "#E0E7FF"
+      },
+      "concept_thinking": {
+        "bg_tint": "#F0F9FF",
+        "accent": "#0284C7",
+        "badge_bg": "#E0F2FE"
+      },
+      "aha_surprised": {
+        "bg_tint": "#ECFDF5",
+        "accent": "#059669",
+        "badge_bg": "#D1FAE5"
+      },
+      "warning_pitfall": {
+        "bg_tint": "#FEF2F2",
+        "accent": "#DC2626",
+        "badge_bg": "#FEE2E2"
+      },
+      "quiz_challenge": {
+        "bg_tint": "#F5F3FF",
+        "accent": "#7C3AED",
+        "badge_bg": "#EDE9FE"
+      }
+    },
+    "typography": {
+      "arabic_font": "CairoLocal",
+      "fonts_dir": "/content/drive/MyDrive/Colab_Factory/cache/fonts",
+      "mono_font": "\"Liberation Mono\", \"DejaVu Sans Mono\", monospace",
+      "bidi_isolation": "Mandatory <Ltr dir='ltr' style={{display:'inline-block', unicodeBidi:'isolate'}}> for all English/Python tokens"
+    }
+  },
+  "motion_rules": {
+    "style": "spring_motion_graphics",
+    "allow_powerpoint_fades": false,
+    "allow_heavy_css_blur": false,
+    "spring_defaults": {
+      "damping": 14,
+      "stiffness": 180,
+      "mass": 0.8
+    },
+    "code_presentation": {
+      "live_line_by_line_typing": true,
+      "live_terminal_or_file_output_panel": true
+    }
+  },
+  "pedagogy_structure": {
+    "examples_and_tools_after_each_concept": true,
+    "interactive_quizzes_count": 5,
+    "quiz_countdown_sec": 3.0
+  },
+  "audio_pipeline": {
+    "tts_engine": "OmniVoice",
+    "model_id": "k2-fsa/OmniVoice",
+    "hardware": "Tesla T4 GPU",
+    "voice_name": "Puck",
+    "voice_bank_manifest": "/content/drive/MyDrive/Colab_Factory/voice_bank/puck/voice_bank.json",
+    "hf_cache_dir": "/content/drive/MyDrive/Colab_Factory/cache/omnivoice",
+    "pace_atempo": 1.2,
+    "loudness_filter": "atempo=1.2,loudnorm",
+    "max_silence_gap_sec": 0.2,
+    "mood_routing": {
+      "intro_hook": "excited",
+      "concept_question": "thinking",
+      "breakthrough_tip": "surprised",
+      "common_mistake": "warning",
+      "quiz_and_outro": "excited"
+    },
+    "audio_qc_gate": {
+      "mandatory": true,
+      "enforced_stage": "post_tts_pre_render",
+      "engines": [
+        "Gemini TTS",
+        "OmniVoice"
+      ],
+      "script_path": "/content/drive/MyDrive/Colab_Factory/audio_qc_gate.py",
+      "ffmpeg_checks": {
+        "filters": [
+          "astats",
+          "silencedetect=n=-45dB:d=0.6",
+          "volumedetect"
+        ],
+        "max_peak_dbfs": -0.5,
+        "max_mid_sentence_dropout_sec": 0.6,
+        "check_duration_vs_text_length": true,
+        "chars_per_sec_range": [
+          5.5,
+          26.0
+        ],
+        "check_metallic_distortion_and_glitches": true,
+        "max_noise_burst_sec": 0.35,
+        "max_zero_run_ms": 35.0,
+        "max_isolated_clicks": 1
+      },
+      "on_failure": "auto_retry_up_to_2x_then_hard_fail",
+      "max_auto_retries": 2
+    }
+  }
+}

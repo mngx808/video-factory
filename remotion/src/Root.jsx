@@ -1,0 +1,121 @@
+import React, { useEffect, useState } from "react";
+import { Composition, delayRender, continueRender, staticFile } from "remotion";
+import { Lesson3ModernLight } from "./scenes/Lesson3ModernLight";
+import { MotionLibShowcase } from "./scenes/MotionLibShowcase";
+import { DbVideo01Light } from "./scenes/DbVideo01Light";
+import { DbVideo02Light } from "./scenes/DbVideo02Light";
+import { DbVideo03Light } from "./scenes/DbVideo03Light";
+import { DbVideo04Light } from "./scenes/DbVideo04Light";
+import timings from "./timings.json";
+
+export const RemotionRoot = () => {
+  const [handle] = useState(() => delayRender("Loading local Cairo fonts"));
+
+  useEffect(() => {
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        continueRender(handle);
+      }
+    };
+    const timer = setTimeout(finish, 6000);
+
+    const styleId = "local-cairo-fonts";
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        @font-face {
+          font-family: "CairoLocal";
+          src: url("${staticFile("fonts/Cairo-Regular.ttf")}") format("truetype");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "CairoLocal";
+          src: url("${staticFile("fonts/Cairo-Bold.ttf")}") format("truetype");
+          font-weight: 700;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "CairoLocal";
+          src: url("${staticFile("fonts/Cairo-Black.ttf")}") format("truetype");
+          font-weight: 900;
+          font-style: normal;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    Promise.all([
+      document.fonts.load("400 18px CairoLocal"),
+      document.fonts.load("700 22px CairoLocal"),
+      document.fonts.load("900 32px CairoLocal"),
+    ])
+      .then(() => document.fonts.ready)
+      .then(() => {
+        clearTimeout(timer);
+        finish();
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        finish();
+      });
+
+    return () => clearTimeout(timer);
+  }, [handle]);
+
+  return (
+    <>
+      <Composition
+        id="Lesson3Light4x5"
+        component={Lesson3ModernLight}
+        durationInFrames={timings.totalFrames}
+        fps={timings.fps}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="MotionLibShowcase"
+        component={MotionLibShowcase}
+        durationInFrames={240}
+        fps={24}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="DbVideo01Light4x5"
+        component={DbVideo01Light}
+        durationInFrames={timings.totalFrames || 240}
+        fps={timings.fps || 24}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="DbVideo02Light4x5"
+        component={DbVideo02Light}
+        durationInFrames={timings.totalFrames || 240}
+        fps={timings.fps || 24}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="DbVideo03Light4x5"
+        component={DbVideo03Light}
+        durationInFrames={timings.totalFrames || 240}
+        fps={timings.fps || 24}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="DbVideo04Light4x5"
+        component={DbVideo04Light}
+        durationInFrames={timings.totalFrames || 240}
+        fps={timings.fps || 24}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+    </>
+  );
+};

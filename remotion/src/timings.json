@@ -1,0 +1,71 @@
+{
+  "fps": 24,
+  "width": 720,
+  "height": 900,
+  "totalFrames": 9192,
+  "totalDurationSec": 383.0,
+  "scenes": {
+    "scene1": {
+      "from": 0,
+      "duration": 810
+    },
+    "scene2": {
+      "from": 810,
+      "duration": 780
+    },
+    "scene3": {
+      "from": 1590,
+      "duration": 713
+    },
+    "scene4": {
+      "from": 2303,
+      "duration": 765
+    },
+    "scene5": {
+      "from": 3068,
+      "duration": 809
+    },
+    "scene6": {
+      "from": 3877,
+      "duration": 799
+    },
+    "scene7": {
+      "from": 4676,
+      "duration": 778
+    },
+    "scene8": {
+      "from": 5454,
+      "introFrames": 382,
+      "cdFrames": 96,
+      "q1Frames": 211,
+      "a1Frames": 258,
+      "q2Frames": 170,
+      "a2Frames": 264,
+      "q3Frames": 208,
+      "a3Frames": 260,
+      "q4Frames": 209,
+      "a4Frames": 268,
+      "q5Frames": 240,
+      "a5Frames": 253,
+      "duration": 3203
+    },
+    "scene9": {
+      "from": 8657,
+      "duration": 535
+    }
+  },
+  "chunks": {
+    "part1": [
+      0,
+      2302
+    ],
+    "part2": [
+      2303,
+      4675
+    ],
+    "part3": [
+      4676,
+      9191
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "profile_name": "master_arabic_tech_narrator_v2_4tier",
+  "source_reference": "lesson_02_v3 / batch6 (scene8_q3 & scene8_a3 - Quiz 3 UTF-8)",
+  "locked_at": "2026-11-29",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voice_name": "Charon",
+  "style_prompt": "تحدث بالعربية الفصحى السلسة بأسلوب يوتيوبر تقني فصيح ومتحمس يشرح لصديقه بوضوح وحيوية، بنبرة شابة وواثقة ومشرقة تشد الانتباه، وبإيقاع طبيعي متوازن ومستقر ومخارج حروف واضحة، مع وقفة هدوء واضحة بين كل فقرة وأخرى.",
+  "audio_format": {
+    "mime_type": "audio/l16; rate=24000; channels=1",
+    "sample_rate": 24000,
+    "channels": 1
+  },
+  "post_processing": {
+    "ffmpeg_af": "highpass=f=70,alimiter=limit=-1.5dB:level=disabled",
+    "speed_multiplier": 1.0,
+    "allow_atempo_speedup": false,
+    "output_format": "wav",
+    "output_rate": 24000,
+    "output_channels": 1
+  },
+  "winning_acoustic_target": {
+    "source_batch": "batch6",
+    "batch_duration_sec": 41.0,
+    "median_f0_hz": 172.7,
+    "q3_f0_hz": 165.5,
+    "a3_f0_hz": 179.1,
+    "spectral_centroid_hz": 1336
+  },
+  "consistency_rules": {
+    "model_first_exhaust_all_keys": true,
+    "allow_silent_model_fallback": false,
+    "fallback_policy": "Exhaust ALL keys on HTTP 429 for the current tier before stepping down to the next locked (model, voice) tier in fallback_tier_chain. Natural 1.0x speed, NO ffmpeg speedup, mandatory audio_qc_gate.py."
+  },
+  "lesson_02_v3_audit": {
+    "all_batches_model": "gemini-3.1-flash-tts-preview",
+    "model_fallback_occurred": false,
+    "root_cause_of_tone_shift": "Stateless cross-batch prosody/pitch drift across 6 separate API calls (batch1=153Hz, batch2=195Hz, batch3=171Hz, batch4[scenes 7&9]=132Hz, batch5=169Hz, batch6[Quiz 3]=173Hz) rather than model fallback."
+  },
+  "audio_qc_gate": {
+    "mandatory": true,
+    "enforced_stage": "post_tts_pre_render",
+    "engines": [
+      "Gemini TTS",
+      "OmniVoice"
+    ],
+    "script_path": "/content/drive/MyDrive/Colab_Factory/audio_qc_gate.py",
+    "ffmpeg_checks": {
+      "filters": [
+        "astats",
+        "silencedetect=n=-45dB:d=0.6",
+        "volumedetect"
+      ],
+      "max_peak_dbfs": -0.5,
+      "max_mid_sentence_dropout_sec": 0.6,
+      "check_duration_vs_text_length": true,
+      "chars_per_sec_range": [
+        5.5,
+        26.0
+      ],
+      "check_metallic_distortion_and_glitches": true,
+      "max_noise_burst_sec": 0.35,
+      "max_zero_run_ms": 35.0,
+      "max_isolated_clicks": 1
+    },
+    "on_failure": "auto_retry_up_to_2x_then_hard_fail",
+    "max_auto_retries": 2
+  },
+  "speed": 1.0,
+  "ffmpeg_speedup": false,
+  "fallback_chain_policy": "Model-First across ALL keys in .secrets/keys.json on HTTP 429 before stepping down to the next (model, voice) tier",
+  "fallback_tier_chain": [
+    {
+      "tier": 1,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Charon"
+    },
+    {
+      "tier": 2,
+      "model": "gemini-2.5-flash-preview-tts",
+      "voice": "Charon"
+    },
+    {
+      "tier": 3,
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Schedar"
+    },
+    {
+      "tier": 4,
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Alnilam"
+    }
+  ]
+}
