@@ -6,6 +6,7 @@ import { DbVideo01Light } from "./scenes/DbVideo01Light";
 import { DbVideo02Light } from "./scenes/DbVideo02Light";
 import { DbVideo03Light } from "./scenes/DbVideo03Light";
 import { DbVideo04Light } from "./scenes/DbVideo04Light";
+import { SdVideo01Light } from "./scenes/SdVideo01Light";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -111,6 +112,14 @@ export const RemotionRoot = () => {
       <Composition
         id="DbVideo04Light4x5"
         component={DbVideo04Light}
+        durationInFrames={timings.totalFrames || 240}
+        fps={timings.fps || 24}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="SdVideo01Light4x5"
+        component={SdVideo01Light}
         durationInFrames={timings.totalFrames || 240}
         fps={timings.fps || 24}
         width={timings.width || 720}
