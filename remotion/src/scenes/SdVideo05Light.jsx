@@ -252,7 +252,7 @@ const Scene04SheetParts12 = ({ from }) => {
         mood="concept_thinking"
         badge="شيت سكشن 4 (م. مريم طوسون) على VS Code"
         title="قوائم الطلاب الـ 6 وتحويل النص للعدد الصحيح"
-        subtitle="استخدام len() لحساب العدد و int() لتحويل النص \"100\" قبل الجمع مع 20."
+        subtitle="استخدام len() لحساب العدد و int() لتحويل النص '100' قبل الجمع مع 20."
       />
 
       <LiveCodePanel
