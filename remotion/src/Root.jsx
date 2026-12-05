@@ -11,6 +11,8 @@ import { SdVideo02Light } from "./scenes/SdVideo02Light";
 import { SdVideo03Light } from "./scenes/SdVideo03Light";
 import { SdVideo04Light } from "./scenes/SdVideo04Light";
 import { SdVideo05Light } from "./scenes/SdVideo05Light";
+import { B2bMihwarAd } from "./scenes/B2bMihwarAd";
+import { DEFAULT_B2B_AD_VARIANT } from "./scenes/b2bAdTheme";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -160,6 +162,15 @@ export const RemotionRoot = () => {
         fps={timings.fps || 24}
         width={timings.width || 720}
         height={timings.height || 900}
+      />
+      <Composition
+        id="B2bMihwarAd4x5"
+        component={B2bMihwarAd}
+        durationInFrames={timings.totalFrames || 1380}
+        fps={timings.fps || 24}
+        width={1080}
+        height={1350}
+        defaultProps={{ variant: DEFAULT_B2B_AD_VARIANT }}
       />
     </>
   );

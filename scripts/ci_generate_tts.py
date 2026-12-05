@@ -327,6 +327,7 @@ def build_timings(
     fps: int,
     width: int,
     height: int,
+    min_total_sec: float = 0.0,
 ) -> dict:
     """Compute timings.json matching Lesson3ModernLight, generic quiz lessons, or sequential scenes."""
     def sec_to_f(sec: float, pad_sec: float = 0.45) -> int:
@@ -422,6 +423,12 @@ def build_timings(
             dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=0.55)
             scenes[cid] = {"from": cursor, "duration": dur_f}
             cursor += dur_f
+        if min_total_sec > 0 and clip_ids:
+            min_frames = int(math.ceil(min_total_sec * fps))
+            if cursor < min_frames:
+                extra_f = min_frames - cursor
+                scenes[clip_ids[-1]]["duration"] += extra_f
+                cursor += extra_f
         n = len(clip_ids)
         if n >= 3:
             i1 = max(1, n // 3)
@@ -465,6 +472,7 @@ def main() -> None:
     parser.add_argument("--fps", type=int, default=24)
     parser.add_argument("--width", type=int, default=720)
     parser.add_argument("--height", type=int, default=900)
+    parser.add_argument("--min-total-sec", type=float, default=0.0)
     args = parser.parse_args()
 
     audio_dir = Path(args.audio_dir)
@@ -589,7 +597,14 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    timings = build_timings(clips, manifest["clips"], args.fps, args.width, args.height)
+    timings = build_timings(
+        clips,
+        manifest["clips"],
+        args.fps,
+        args.width,
+        args.height,
+        min_total_sec=args.min_total_sec,
+    )
     timings_out.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
 
     tiers_used = sorted(

@@ -37,6 +37,11 @@ on:
         required: true
         type: string
         default: "2"
+      min_duration_sec:
+        description: Optional minimum total duration in seconds (pads final hold)
+        required: false
+        type: string
+        default: "0"
 
 permissions:
   contents: read
@@ -141,13 +146,14 @@ jobs:
           GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
           GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
           LESSON_ID: ${{ inputs.lesson_id }}
+          MIN_DURATION_SEC: ${{ inputs.min_duration_sec }}
         run: |
           set -euo pipefail
           CLIPS_FILE="lessons/${LESSON_ID}.json"
           if [ -f "$CLIPS_FILE" ]; then
-            python3 scripts/ci_generate_tts.py --clips-json "$CLIPS_FILE"
+            python3 scripts/ci_generate_tts.py --clips-json "$CLIPS_FILE" --min-total-sec "${MIN_DURATION_SEC:-0}"
           else
-            python3 scripts/ci_generate_tts.py
+            python3 scripts/ci_generate_tts.py --min-total-sec "${MIN_DURATION_SEC:-0}"
           fi
 
       - name: Save TTS audio clips cache (including partial progress)
@@ -171,6 +177,13 @@ jobs:
             exit 1
           fi
           python3 scripts/audio_qc_gate.py --mode raw_ref --max-silence 0.6 "${WAVS[@]}"
+
+      - name: Generate programmatic SFX kit
+        run: |
+          set -euo pipefail
+          if [ -f "scripts/generate_ad_sfx.py" ]; then
+            python3 scripts/generate_ad_sfx.py
+          fi
 
       - name: Render v4_modern_light Remotion video
         env:
