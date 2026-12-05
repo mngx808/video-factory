@@ -18,24 +18,32 @@ import {
   BellRing,
   CalendarClock,
   CheckCircle2,
-  Clock,
+  Cpu,
+  Filter,
   ListChecks,
+  Lock,
   Mail,
   MessageCircle,
+  Send,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
   Wallet,
   X,
+  Zap,
 } from "lucide-react";
 import { FONT_CAIRO, LIGHT_AD_THEME } from "./automationAdTheme";
 import {
+  AnimatedCounter,
+  AnimatedCursor,
   BiDiBadge,
   BreathingFloat,
+  CameraRig,
   GlideCard,
   KineticArabicLine,
   LightAdShell,
+  ShineSweep,
   SubtleSfx,
 } from "./automationAdComponents";
 import timings from "../timings.json";
@@ -44,11 +52,11 @@ const C = LIGHT_AD_THEME.colors;
 const TOTAL_SCENES = 5;
 
 const FALLBACK_DURATIONS = {
-  scene1: 300,
-  scene2: 520,
-  scene3: 390,
-  scene4: 340,
-  scene5: 250,
+  scene1: 294,
+  scene2: 565,
+  scene3: 426,
+  scene4: 383,
+  scene5: 217,
 };
 
 const getSceneDur = (key) => {
@@ -57,303 +65,386 @@ const getSceneDur = (key) => {
 };
 
 // =========================================================================
-// SCENE 1 (HOOK): Old dull "رد تلقائي محفوظ" crossed out -> Bold Kinetic Hook
+// SCENE 1 (HOOK): 4 Voice-Synced Beats (~9.8s)
 // =========================================================================
-const OldAutoReplyCard = ({ strikeStart = 32, morphStart = 64 }) => {
+const TypingDots = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  const strikeProg = interpolate(frame, [strikeStart, strikeStart + 16], [0, 1], {
-    easing: Easing.bezier(...LIGHT_AD_THEME.bezier.easeOutExpo),
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
-  const morphP = spring({
-    frame: Math.max(0, frame - morphStart),
-    fps,
-    config: LIGHT_AD_THEME.spring.standard,
-  });
-  const cardScale = interpolate(morphP, [0, 1], [1, 0.9]);
-  const cardY = interpolate(morphP, [0, 1], [0, -10]);
-  const cardOpacity = interpolate(morphP, [0, 1], [1, 0.62], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
-  const isStruck = frame >= strikeStart;
-
   return (
-    <GlideCard fromSide="right" delay={4} distance={48}>
-      <div
-        dir="rtl"
-        style={{
-          position: "relative",
-          background: isStruck ? "#F1F5F9" : C.cardBg,
-          border: `2px solid ${isStruck ? C.dangerBorder : C.borderStrong}`,
-          borderRadius: 22,
-          padding: "22px 24px",
-          boxShadow: "0 10px 26px rgba(15, 23, 42, 0.06)",
-          transform: `translate3d(0, ${cardY}px, 0) scale(${cardScale})`,
-          opacity: cardOpacity,
-          overflow: "hidden",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 14,
-                background: isStruck ? C.dangerSoft : C.cardSubtle,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              {isStruck ? <X size={26} color={C.danger} /> : <MessageCircle size={26} color={C.textMuted} />}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontFamily: FONT_CAIRO, fontSize: 22, fontWeight: 800, color: C.textSecondary }}>
-                رد تلقائي محفوظ
-              </span>
-              <span style={{ fontFamily: FONT_CAIRO, fontSize: 15, fontWeight: 500, color: C.textMuted }}>
-                "أهلاً بك! تم استلام رسالتك..." — بدون متابعة أو ترتيب
-              </span>
-            </div>
-          </div>
-          <BiDiBadge color={C.textMuted} bg={C.cardSubtle} border={C.border} style={{ fontSize: 13 }}>
-            Bot 1.0
-          </BiDiBadge>
-        </div>
-
-        {isStruck && (
-          <svg
-            viewBox="0 0 620 96"
-            preserveAspectRatio="none"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
-          >
-            <line
-              x1="28"
-              y1="48"
-              x2={28 + 564 * strikeProg}
-              y2="48"
-              stroke={C.danger}
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
-      </div>
-    </GlideCard>
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+      {[0, 1, 2].map((i) => {
+        const y = Math.sin(frame * 0.32 + i * 1.1) * 2.5;
+        return (
+          <span
+            key={i}
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: 999,
+              background: C.textMuted,
+              transform: `translate3d(0, ${y}px, 0)`,
+            }}
+          />
+        );
+      })}
+    </div>
   );
 };
+
+const CapabilityChip = ({ icon: Icon, label, index, startFrame }) => (
+  <GlideCard fromSide="up" delay={startFrame + index * 5} distance={22} preset="bouncy" style={{ flex: 1 }}>
+    <div
+      dir="rtl"
+      style={{
+        background: C.cardBg,
+        border: `1.5px solid ${C.indigoBorder}`,
+        borderRadius: 16,
+        padding: "12px 10px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 7,
+        boxShadow: "0 8px 20px rgba(79, 70, 229, 0.08)",
+      }}
+    >
+      <div
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 10,
+          background: C.indigoSoft,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Icon size={18} color={C.indigo} />
+      </div>
+      <span style={{ fontFamily: FONT_CAIRO, fontSize: 14, fontWeight: 800, color: C.textPrimary, textAlign: "center" }}>
+        {label}
+      </span>
+    </div>
+  </GlideCard>
+);
 
 const Scene1Hook = ({ duration }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const heroMorph = spring({
-    frame: Math.max(0, frame - 66),
-    fps,
-    config: LIGHT_AD_THEME.spring.bouncy,
+  const b2 = Math.round(duration * 0.26); // ~76f: cursor strikes old bot
+  const b3 = Math.round(duration * 0.48); // ~141f: hero command card + split bar
+  const b4 = Math.round(duration * 0.76); // ~223f: 3 capability modules fan out
+
+  const strikeProg = interpolate(frame, [b2 + 4, b2 + 18], [0, 1], {
+    easing: Easing.bezier(...LIGHT_AD_THEME.bezier.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
-  const heroScale = interpolate(heroMorph, [0, 1], [0.88, 1]);
-  const heroTy = interpolate(heroMorph, [0, 1], [32, 0]);
-  const heroOp = interpolate(heroMorph, [0, 0.35, 1], [0, 1, 1], {
+  const morphP = spring({
+    frame: Math.max(0, frame - (b2 + 20)),
+    fps,
+    config: LIGHT_AD_THEME.spring.standard,
+  });
+  const oldScale = interpolate(morphP, [0, 1], [1, 0.88]);
+  const oldRot = interpolate(morphP, [0, 1], [0, -1.6]);
+  const oldOp = interpolate(morphP, [0, 1], [1, 0.68], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  return (
-    <LightAdShell badge="الحقيقة الكاملة" accentColor={C.indigo} sceneNum={1} totalScenes={TOTAL_SCENES}>
-      <div
-        dir="rtl"
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          gap: 24,
-        }}
-      >
-        <OldAutoReplyCard strikeStart={34} morphStart={64} />
+  const splitProg = interpolate(frame, [b3 + 12, b3 + 42], [0, 1], {
+    easing: Easing.bezier(...LIGHT_AD_THEME.bezier.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-        <div
-          style={{
-            opacity: heroOp,
-            transform: `translate3d(0, ${heroTy}px, 0) scale(${heroScale})`,
-          }}
-        >
-          <BreathingFloat amplitude={0.014} periodFrames={64}>
+  const dashOffset = -(frame * 2.2) % 24;
+  const isStruck = frame >= b2 + 4;
+
+  const cameraKeyframes = [
+    { f: 0, scale: 1.0, x: 0, y: 12, tiltX: 0, tiltY: 0 },
+    { f: b2, scale: 1.04, x: 0, y: 24, tiltX: 1, tiltY: 0 },
+    { f: b3, scale: 1.07, x: 0, y: -14, tiltX: 0, tiltY: 0 },
+    { f: b4, scale: 1.01, x: 0, y: 0, tiltX: 0, tiltY: 0 },
+  ];
+
+  const beats = [
+    { from: 0, to: b2, text: "مش مجرد رد محفوظ وخلاص", highlight: "محفوظ", color: C.danger },
+    { from: b2, to: b3, text: "الرد ده 10% بس من الأتمتة", highlight: "10%", color: C.indigo },
+    { from: b3, to: b4, text: "الأتمتة الحقيقية أكبر بكتير", highlight: "أكبر", color: C.emerald },
+    { from: b4, to: duration, text: "فرز + جدول مهام + تنبيهات", highlight: "تنبيهات", color: C.indigo },
+  ];
+
+  return (
+    <LightAdShell badge="الحقيقة الكاملة" accentColor={C.indigo} sceneNum={1} totalScenes={TOTAL_SCENES} beats={beats}>
+      <CameraRig keyframes={cameraKeyframes}>
+        <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
+          {/* Beat 1: Incoming WhatsApp bubble */}
+          <GlideCard fromSide="right" delay={2} distance={48}>
             <div
               style={{
-                background: C.cardBg,
-                border: `2px solid ${C.indigoBorder}`,
-                borderRadius: 28,
-                padding: "32px 26px",
-                boxShadow: "0 18px 40px rgba(79, 70, 229, 0.12)",
-                display: "flex",
-                flexDirection: "column",
+                alignSelf: "flex-start",
+                background: C.emeraldSoft,
+                border: `1.5px solid ${C.emeraldBorder}`,
+                borderRadius: "18px 18px 4px 18px",
+                padding: "10px 16px",
+                display: "inline-flex",
                 alignItems: "center",
-                gap: 18,
+                gap: 10,
               }}
             >
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  background: C.emeraldSoft,
-                  color: C.emeraldText,
-                  border: `1.5px solid ${C.emeraldBorder}`,
-                  borderRadius: 999,
-                  padding: "6px 16px",
-                  fontFamily: FONT_CAIRO,
-                  fontSize: 16,
-                  fontWeight: 800,
-                }}
-              >
-                <Sparkles size={18} color={C.emerald} />
-                <span>النظام الذكي المتكامل</span>
-              </div>
+              <MessageCircle size={18} color={C.emerald} />
+              <span style={{ fontFamily: FONT_CAIRO, fontSize: 15, fontWeight: 700, color: C.emeraldText }}>
+                ممكن تفاصيل الاشتراك وطريقة الدفع؟
+              </span>
+              <TypingDots />
+            </div>
+          </GlideCard>
 
-              <KineticArabicLine
-                text="الأتمتة الحقيقية أكبر من مجرد رد"
-                delay={68}
-                stepFrames={3}
-                highlightWord="أكبر"
-                highlightColor={C.indigo}
-                fontSize={42}
-                fontWeight={800}
-              />
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 12,
-                  flexWrap: "wrap",
-                  marginTop: 4,
-                }}
-              >
-                {["فرز الطلبات", "جدول مهام تلقائي", "تنبيهات ذكية"].map((tag) => (
-                  <span
-                    key={tag}
+          {/* Beat 1 -> 2: Old Bot Card -> Crossed out */}
+          <GlideCard fromSide="left" delay={10} distance={44}>
+            <div
+              style={{
+                position: "relative",
+                background: isStruck ? C.cardSubtle : C.cardBg,
+                border: `2px solid ${isStruck ? C.dangerBorder : C.borderStrong}`,
+                borderRadius: 20,
+                padding: "16px 20px",
+                boxShadow: "0 10px 24px rgba(15, 23, 42, 0.06)",
+                transform: `scale(${oldScale}) rotate(${oldRot}deg)`,
+                opacity: oldOp,
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div
                     style={{
-                      background: C.indigoSoft,
-                      color: C.indigoText,
-                      border: `1px solid ${C.indigoBorder}`,
+                      width: 42,
+                      height: 42,
                       borderRadius: 12,
-                      padding: "7px 14px",
-                      fontFamily: FONT_CAIRO,
-                      fontSize: 15,
-                      fontWeight: 700,
+                      background: isStruck ? C.dangerSoft : C.cardSubtle,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    {tag}
-                  </span>
-                ))}
+                    {isStruck ? <X size={22} color={C.danger} /> : <MessageCircle size={22} color={C.textMuted} />}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <span style={{ fontFamily: FONT_CAIRO, fontSize: 20, fontWeight: 800, color: C.textSecondary }}>
+                      رد تلقائي محفوظ
+                    </span>
+                    <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textMuted }}>
+                      تفكير قديم — رسالة ثابتة بدون تنظيم أو متابعة
+                    </span>
+                  </div>
+                </div>
+                <BiDiBadge
+                  color={isStruck ? C.danger : C.textMuted}
+                  bg={isStruck ? C.dangerSoft : C.cardSubtle}
+                  border={isStruck ? C.dangerBorder : C.border}
+                  style={{ fontSize: 13 }}
+                >
+                  {isStruck ? "10% فقط" : "تفكير قديم"}
+                </BiDiBadge>
+              </div>
+
+              {isStruck && (
+                <svg
+                  viewBox="0 0 640 84"
+                  preserveAspectRatio="none"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+                >
+                  <line
+                    x1="24"
+                    y1="70"
+                    x2={24 + 592 * strikeProg}
+                    y2="14"
+                    stroke={C.danger}
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              )}
+            </div>
+          </GlideCard>
+
+          {/* Beat 3: Command Card + 10% vs 90% split bar */}
+          <GlideCard fromSide="up" delay={b3} distance={34} preset="bouncy">
+            <BreathingFloat amplitude={0.012} periodFrames={58}>
+              <div
+                style={{
+                  position: "relative",
+                  background: C.cardBg,
+                  border: `2px solid ${C.indigoBorder}`,
+                  borderRadius: 24,
+                  padding: "22px 22px",
+                  boxShadow: "0 18px 38px rgba(79, 70, 229, 0.12)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                }}
+              >
+                <ShineSweep triggerFrame={b3 + 12} durationFrames={22} borderRadius={24} />
+                <KineticArabicLine
+                  text="الأتمتة الحقيقية أكبر من مجرد رد"
+                  delay={b3 + 2}
+                  stepFrames={3}
+                  highlightWord="أكبر"
+                  highlightColor={C.indigo}
+                  fontSize={34}
+                  fontWeight={800}
+                />
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 800 }}>
+                    <span style={{ color: C.emeraldText }}>90% تنظيم وفرز وتشغيل ذكي</span>
+                    <span style={{ color: C.textMuted }}>10% رد</span>
+                  </div>
+                  <div style={{ height: 12, borderRadius: 999, background: C.cardSubtle, overflow: "hidden", display: "flex" }}>
+                    <div style={{ width: `${90 * splitProg}%`, height: "100%", background: C.emerald }} />
+                    <div style={{ width: `${10 * splitProg}%`, height: "100%", background: C.borderStrong }} />
+                  </div>
+                </div>
+              </div>
+            </BreathingFloat>
+          </GlideCard>
+
+          {/* Beat 4: 3 Capability Modules + Animated SVG Connector */}
+          {frame >= b4 - 6 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <svg width="100%" height="18" viewBox="0 0 640 18" style={{ display: "block" }}>
+                <path
+                  d="M 108 16 Q 320 2 532 16"
+                  fill="none"
+                  stroke={C.indigo}
+                  strokeWidth="2.5"
+                  strokeDasharray="6 6"
+                  strokeDashoffset={dashOffset}
+                />
+                <circle cx="320" cy="7" r="4.5" fill={C.emerald} />
+              </svg>
+              <div style={{ display: "flex", gap: 12 }}>
+                <CapabilityChip icon={Filter} label="فرز الطلبات" index={0} startFrame={b4} />
+                <CapabilityChip icon={ListChecks} label="جدول مهام" index={1} startFrame={b4} />
+                <CapabilityChip icon={BellRing} label="تنبيهات فورية" index={2} startFrame={b4} />
               </div>
             </div>
-          </BreathingFloat>
+          )}
         </div>
-      </div>
+      </CameraRig>
+
+      <AnimatedCursor
+        waypoints={[
+          { f: b2 - 14, x: 560, y: 310 },
+          { f: b2 + 2, x: 340, y: 245 },
+          { f: b2 + 22, x: 340, y: 245 },
+        ]}
+        clickFrames={[b2 + 2]}
+        rippleColor={C.danger}
+        enterFrame={b2 - 14}
+        exitFrame={b2 + 26}
+      />
 
       <Audio src={staticFile("audio/scene1.wav")} volume={1} />
       <SubtleSfx file="whoosh.wav" atFrame={4} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
-      <SubtleSfx file="pop.wav" atFrame={34} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
-      <SubtleSfx file="chime.wav" atFrame={66} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+      <SubtleSfx file="pop.wav" atFrame={b2 + 2} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
+      <SubtleSfx file="chime.wav" atFrame={b3 + 4} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+      <SubtleSfx file="tick.wav" atFrame={b4 + 2} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
     </LightAdShell>
   );
 };
 
 // =========================================================================
-// SCENE 2 (CHAOS -> ORGANIZED BOARD): Messy chats snap into Task Board
+// SCENE 2 (CHAOS -> ORGANIZED SHEET): 5 Voice-Synced Beats (~18.8s)
 // =========================================================================
-const CHAOS_BUBBLES = [
-  { id: "c1", fromSide: "right", icon: Mail, color: C.indigo, title: "إيميل عميل جديد", sub: "ali.dev@gmail.com" },
-  { id: "c2", fromSide: "left", icon: Wallet, color: C.emerald, title: "تحويل فودافون كاش", sub: "350 EGP · صورة إيصال" },
-  { id: "c3", fromSide: "right", icon: MessageCircle, color: C.amber, title: "الطلب لسه متفعلش؟", sub: "وسط 240 شات مفتوح" },
+const CHAOS_STORM = [
+  { id: "q1", fromSide: "right", tilt: -2.2, icon: Mail, color: C.indigo, title: "مين بعت الإيميل؟", sub: "client.pro@gmail.com" },
+  { id: "q2", fromSide: "left", tilt: 2.0, icon: Wallet, color: C.emerald, title: "مين حوّل فودافون كاش؟", sub: "350 EGP · صورة إيصال" },
+  { id: "q3", fromSide: "right", tilt: -1.6, icon: MessageCircle, color: C.amber, title: "إيه الطلبات اللي لسه متفعلتش؟", sub: "رسالة وسط 240 شات" },
+  { id: "q4", fromSide: "left", tilt: 1.8, icon: CalendarClock, color: C.danger, title: "ميعاد تسليم متأخر!", sub: "طلب بدون متابعة من ساعتين" },
 ];
 
-const TASK_ROWS = [
-  { id: "r1", client: "أحمد محمود", service: "اشتراك شهري", status: "جاهز للتفعيل", tone: "emerald" },
+const SHEET_ROWS = [
+  { id: "r1", client: "أحمد محمود", service: "اشتراك سنوي", status: "جاهز للتفعيل", tone: "emerald" },
   { id: "r2", client: "سارة خالد", service: "تجديد باقة", status: "قيد الانتظار", tone: "amber" },
   { id: "r3", client: "كريم حسن", service: "خدمة رقمية", status: "تم التسليم", tone: "indigo" },
+  { id: "r4", client: "ندى طارق", service: "تفعيل فوري", status: "مؤكد بالكامل", tone: "emerald" },
 ];
 
-const ChaosBubbleCard = ({ item, index, snapFrame }) => {
+const ChaosStormCard = ({ item, index, startFrame, collapseFrame }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const Icon = item.icon;
 
-  const snapP = spring({
-    frame: Math.max(0, frame - snapFrame),
+  const collapseP = spring({
+    frame: Math.max(0, frame - collapseFrame),
     fps,
     config: LIGHT_AD_THEME.spring.snappy,
   });
-  const op = interpolate(snapP, [0, 0.65, 1], [1, 0.25, 0], {
+  const pullY = interpolate(collapseP, [0, 1], [0, 75 - index * 22]);
+  const sc = interpolate(collapseP, [0, 1], [1, 0.72]);
+  const rot = interpolate(collapseP, [0, 1], [item.tilt, 0]);
+  const op = interpolate(collapseP, [0, 0.65, 1], [1, 0.3, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const ty = interpolate(snapP, [0, 1], [0, 36]);
-  const sc = interpolate(snapP, [0, 1], [1, 0.86]);
 
-  if (frame >= snapFrame + 22) return null;
+  if (frame >= collapseFrame + 22) return null;
+  const Icon = item.icon;
 
   return (
-    <GlideCard fromSide={item.fromSide} delay={6 + index * 6} distance={54}>
+    <GlideCard fromSide={item.fromSide} delay={startFrame + index * 12} distance={60}>
       <div
-        dir="rtl"
         style={{
           background: C.cardBg,
           border: `1.5px solid ${C.borderStrong}`,
-          borderRadius: 18,
-          padding: "13px 16px",
+          borderRadius: 16,
+          padding: "11px 14px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
+          gap: 10,
           opacity: op,
-          transform: `translate3d(0, ${ty}px, 0) scale(${sc})`,
-          boxShadow: "0 8px 20px rgba(15, 23, 42, 0.05)",
+          transform: `translate3d(0, ${pullY}px, 0) scale(${sc}) rotate(${rot}deg)`,
+          boxShadow: "0 8px 20px rgba(15, 23, 42, 0.06)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: 12,
-              background: `${item.color}16`,
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              background: `${item.color}18`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
             }}
           >
-            <Icon size={20} color={item.color} />
+            <Icon size={18} color={item.color} />
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <span style={{ fontFamily: FONT_CAIRO, fontSize: 17, fontWeight: 800, color: C.textPrimary }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            <span style={{ fontFamily: FONT_CAIRO, fontSize: 15.5, fontWeight: 800, color: C.textPrimary }}>
               {item.title}
             </span>
-            <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textMuted }}>
+            <span style={{ fontFamily: FONT_CAIRO, fontSize: 12.5, fontWeight: 500, color: C.textMuted }}>
               {item.sub}
             </span>
           </div>
         </div>
-        <Clock size={18} color={C.textMuted} />
+        <BiDiBadge color={item.color} bg={`${item.color}14`} border={`${item.color}44`} style={{ fontSize: 12 }}>
+          غير مرتب
+        </BiDiBadge>
       </div>
     </GlideCard>
   );
 };
 
-const TaskBoardRow = ({ row, index, boardStart }) => {
+const SheetRowItem = ({ row, index, boardStart, highlightFrame }) => {
+  const frame = useCurrentFrame();
+  const isRowHighlighted = index === 0 && frame >= highlightFrame;
+
   const pillStyle =
     row.tone === "emerald"
       ? { color: C.emeraldText, bg: C.emeraldSoft, border: C.emeraldBorder }
@@ -362,25 +453,24 @@ const TaskBoardRow = ({ row, index, boardStart }) => {
       : { color: C.indigoText, bg: C.indigoSoft, border: C.indigoBorder };
 
   return (
-    <GlideCard fromSide={index % 2 === 0 ? "right" : "left"} delay={boardStart + 6 + index * 5} distance={36}>
+    <GlideCard fromSide={index % 2 === 0 ? "right" : "left"} delay={boardStart + 6 + index * 5} distance={34}>
       <div
-        dir="rtl"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          background: C.cardSubtle,
-          border: `1px solid ${C.border}`,
-          borderRadius: 14,
-          padding: "12px 14px",
-          gap: 10,
+          background: isRowHighlighted ? C.emeraldSoft : C.cardSubtle,
+          border: `1.5px solid ${isRowHighlighted ? C.emerald : C.border}`,
+          borderRadius: 13,
+          padding: "10px 13px",
+          gap: 8,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <span style={{ fontFamily: FONT_CAIRO, fontSize: 16.5, fontWeight: 800, color: C.textPrimary }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+          <span style={{ fontFamily: FONT_CAIRO, fontSize: 15.5, fontWeight: 800, color: C.textPrimary }}>
             {row.client}
           </span>
-          <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textSecondary }}>
+          <span style={{ fontFamily: FONT_CAIRO, fontSize: 12.5, fontWeight: 500, color: C.textSecondary }}>
             {row.service}
           </span>
         </div>
@@ -390,11 +480,10 @@ const TaskBoardRow = ({ row, index, boardStart }) => {
             color: pillStyle.color,
             border: `1.5px solid ${pillStyle.border}`,
             borderRadius: 999,
-            padding: "5px 12px",
+            padding: "4px 11px",
             fontFamily: FONT_CAIRO,
-            fontSize: 13.5,
+            fontSize: 13,
             fontWeight: 800,
-            flexShrink: 0,
           }}
         >
           {row.status}
@@ -405,143 +494,252 @@ const TaskBoardRow = ({ row, index, boardStart }) => {
 };
 
 const Scene2ChaosToBoard = ({ duration }) => {
-  const snapFrame = Math.min(138, Math.round(duration * 0.36));
-  const boardStart = snapFrame + 14;
+  const frame = useCurrentFrame();
+  const b2 = Math.round(duration * 0.18); // ~102f: 4 chaos questions glide in
+  const b3 = Math.round(duration * 0.44); // ~248f: engine suction
+  const b4 = Math.round(duration * 0.58); // ~328f: Google Sheet unfolds
+  const b5 = Math.round(duration * 0.80); // ~452f: cursor click + 100% organized
+
+  const dashOffset = -(frame * 2.5) % 24;
+  const orgProg = interpolate(frame, [b5 + 6, b5 + 36], [0, 100], {
+    easing: Easing.bezier(...LIGHT_AD_THEME.bezier.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const cameraKeyframes = [
+    { f: 0, scale: 1.0, x: 0, y: 0 },
+    { f: b2, scale: 1.04, x: 0, y: 10 },
+    { f: b3, scale: 1.08, x: 0, y: 0 },
+    { f: b4, scale: 1.0, x: 0, y: 0 },
+    { f: b5, scale: 1.06, x: 0, y: -14 },
+  ];
+
+  const beats = [
+    { from: 0, to: b2, text: "التوهان بين مئات الشاتات", highlight: "الشاتات", color: C.danger },
+    { from: b2, to: b3, text: "إيميلات + فودافون كاش + متابعة", highlight: "كاش", color: C.indigo },
+    { from: b3, to: b4, text: "الأتمتة بتجمع كل ده", highlight: "بتجمع", color: C.emerald },
+    { from: b4, to: b5, text: "جدول مهام واضح ومرتب", highlight: "جدول", color: C.emerald },
+    { from: b5, to: duration, text: "0 طلبات ضايعة · مواعيد مظبوطة", highlight: "مظبوطة", color: C.indigo },
+  ];
 
   return (
-    <LightAdShell badge="تنظيم الطلبات والمهام" accentColor={C.emerald} sceneNum={2} totalScenes={TOTAL_SCENES}>
-      <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16, paddingTop: 6 }}>
-        <KineticArabicLine
-          text="من زحمة الشاتات لجدول مهام منظم"
-          delay={4}
-          stepFrames={3}
-          highlightWord="منظم"
-          highlightColor={C.emerald}
-          fontSize={31}
-        />
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {CHAOS_BUBBLES.map((item, idx) => (
-            <ChaosBubbleCard key={item.id} item={item} index={idx} snapFrame={snapFrame} />
-          ))}
-        </div>
-
-        <GlideCard fromSide="up" delay={boardStart} distance={42} preset="bouncy">
-          <BreathingFloat amplitude={0.01} periodFrames={70}>
+    <LightAdShell badge="تنظيم الطلبات والمهام" accentColor={C.emerald} sceneNum={2} totalScenes={TOTAL_SCENES} beats={beats}>
+      <CameraRig keyframes={cameraKeyframes}>
+        <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12, paddingTop: 4 }}>
+          {/* Beat 1: Counter alert banner */}
+          <GlideCard fromSide="down" delay={2} distance={26}>
             <div
-              dir="rtl"
               style={{
-                background: C.cardBg,
-                border: `2px solid ${C.emeraldBorder}`,
-                borderRadius: 24,
-                padding: "18px 18px",
-                boxShadow: "0 16px 34px rgba(16, 185, 129, 0.10)",
+                background: frame >= b4 ? C.emeraldSoft : C.dangerSoft,
+                border: `1.5px solid ${frame >= b4 ? C.emeraldBorder : C.dangerBorder}`,
+                borderRadius: 16,
+                padding: "10px 16px",
                 display: "flex",
-                flexDirection: "column",
-                gap: 12,
+                alignItems: "center",
+                justifyContent: "space-between",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span style={{ fontFamily: FONT_CAIRO, fontSize: 16, fontWeight: 800, color: frame >= b4 ? C.emeraldText : C.danger }}>
+                {frame >= b4 ? "تم فرز وترتيب كل المحادثات تلقائياً" : "فوضى الرسائل اليومية بدون نظام"}
+              </span>
+              {frame >= b4 ? (
+                <BiDiBadge color={C.emeraldText} bg="#FFFFFF" border={C.emeraldBorder} style={{ fontSize: 14 }}>
+                  0 ضايع
+                </BiDiBadge>
+              ) : (
+                <AnimatedCounter from={0} to={247} startFrame={6} durationFrames={32} prefix="+" suffix=" شات" color={C.danger} fontSize={20} />
+              )}
+            </div>
+          </GlideCard>
+
+          {/* Beat 2: Chaos storm collapsing at b3 */}
+          {frame < b3 + 22 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {CHAOS_STORM.map((item, idx) => (
+                <ChaosStormCard key={item.id} item={item} index={idx} startFrame={b2} collapseFrame={b3} />
+              ))}
+            </div>
+          )}
+
+          {/* Beat 3: Smart Engine suction arcs */}
+          {frame >= b3 - 8 && frame < b4 + 14 && (
+            <GlideCard fromSide="up" delay={b3 - 6} distance={22} preset="bouncy">
+              <div
+                style={{
+                  background: C.indigoSoft,
+                  border: `2px solid ${C.indigoBorder}`,
+                  borderRadius: 20,
+                  padding: "14px 18px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <svg width="100%" height="26" viewBox="0 0 600 26">
+                  <path d="M 60 4 Q 180 22 300 22" fill="none" stroke={C.emerald} strokeWidth="3" strokeDasharray="6 6" strokeDashoffset={dashOffset} />
+                  <path d="M 540 4 Q 420 22 300 22" fill="none" stroke={C.indigo} strokeWidth="3" strokeDasharray="6 6" strokeDashoffset={dashOffset} />
+                  <circle cx="300" cy="20" r="5" fill={C.emerald} />
+                </svg>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 10,
-                      background: C.emeraldSoft,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <ListChecks size={20} color={C.emerald} />
-                  </div>
-                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 18, fontWeight: 800, color: C.textPrimary }}>
-                    جدول المهام التلقائي
+                  <Cpu size={22} color={C.indigo} />
+                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 17.5, fontWeight: 800, color: C.indigoText }}>
+                    محرك الأتمتة الذكي يفرز ويصنّف الآن...
                   </span>
                 </div>
-                <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 12.5 }}>
-                  Google Sheet Sync
-                </BiDiBadge>
               </div>
+            </GlideCard>
+          )}
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                {TASK_ROWS.map((row, idx) => (
-                  <TaskBoardRow key={row.id} row={row} index={idx} boardStart={boardStart} />
-                ))}
-              </div>
-            </div>
-          </BreathingFloat>
-        </GlideCard>
-      </div>
+          {/* Beat 4 -> 5: Sleek Google Sheet / Task Board */}
+          {frame >= b4 - 6 && (
+            <GlideCard fromSide="up" delay={b4} distance={38} preset="bouncy">
+              <BreathingFloat amplitude={0.01} periodFrames={66}>
+                <div
+                  style={{
+                    position: "relative",
+                    background: C.cardBg,
+                    border: `2px solid ${C.emeraldBorder}`,
+                    borderRadius: 22,
+                    padding: "16px 16px",
+                    boxShadow: "0 16px 36px rgba(16, 185, 129, 0.12)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 10,
+                  }}
+                >
+                  <ShineSweep triggerFrame={b5 + 14} durationFrames={22} borderRadius={22} />
+
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                      <div
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 10,
+                          background: C.emeraldSoft,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <ListChecks size={19} color={C.emerald} />
+                      </div>
+                      <span style={{ fontFamily: FONT_CAIRO, fontSize: 17.5, fontWeight: 800, color: C.textPrimary }}>
+                        جدول المهام التلقائي
+                      </span>
+                    </div>
+                    <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 12.5 }}>
+                      Google Sheet · Live
+                    </BiDiBadge>
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {SHEET_ROWS.map((row, idx) => (
+                      <SheetRowItem key={row.id} row={row} index={idx} boardStart={b4} highlightFrame={b5 + 6} />
+                    ))}
+                  </div>
+
+                  {frame >= b5 && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 4 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 800 }}>
+                        <span style={{ color: C.emeraldText }}>اكتمال الترتيب التلقائي</span>
+                        <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 12.5 }}>
+                          {`${Math.round(orgProg)}%`}
+                        </BiDiBadge>
+                      </div>
+                      <div style={{ height: 9, borderRadius: 999, background: C.cardSubtle, overflow: "hidden" }}>
+                        <div style={{ width: `${orgProg}%`, height: "100%", background: C.emerald, borderRadius: 999 }} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </BreathingFloat>
+            </GlideCard>
+          )}
+        </div>
+      </CameraRig>
+
+      <AnimatedCursor
+        waypoints={[
+          { f: b5 - 12, x: 540, y: 490 },
+          { f: b5 + 4, x: 220, y: 270 },
+          { f: b5 + 24, x: 220, y: 270 },
+        ]}
+        clickFrames={[b5 + 6]}
+        rippleColor={C.emerald}
+        enterFrame={b5 - 12}
+        exitFrame={b5 + 40}
+      />
 
       <Sequence from={6} durationInFrames={Math.max(10, duration - 6)}>
         <Audio src={staticFile("audio/scene2.wav")} volume={1} />
       </Sequence>
       <SubtleSfx file="whoosh.wav" atFrame={6} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
-      <SubtleSfx file="pop.wav" atFrame={12} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
-      <SubtleSfx file="pop.wav" atFrame={18} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
-      <SubtleSfx file="chime.wav" atFrame={boardStart} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+      <SubtleSfx file="pop.wav" atFrame={b2} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
+      <SubtleSfx file="pop.wav" atFrame={b2 + 24} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
+      <SubtleSfx file="whoosh.wav" atFrame={b3} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
+      <SubtleSfx file="chime.wav" atFrame={b4 + 4} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+      <SubtleSfx file="tick.wav" atFrame={b5 + 6} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
     </LightAdShell>
   );
 };
 
 // =========================================================================
-// SCENE 3 (SMART ALERTS & SCHEDULE): Notification toast + Checklist ticking off
+// SCENE 3 (ALERTS & SCHEDULE): 4 Voice-Synced Beats (~14.2s)
 // =========================================================================
-const CHECKLIST_ITEMS = [
-  { id: "t1", title: "تفعيل اشتراك العميل المميز", time: "10:15 AM", triggerOffset: 54 },
-  { id: "t2", title: "مراجعة تحويل فودافون كاش المؤكد", time: "10:30 AM", triggerOffset: 84 },
-  { id: "t3", title: "تسليم بيانات الحساب بضغطة واحدة", time: "10:45 AM", triggerOffset: 114 },
+const PRIORITY_TASKS = [
+  { id: "p1", title: "تفعيل اشتراك العميل المميز", time: "10:15 AM" },
+  { id: "p2", title: "مراجعة تحويل فودافون كاش المؤكد", time: "10:30 AM" },
+  { id: "p3", title: "تسليم بيانات الحساب بضغطة واحدة", time: "10:45 AM" },
 ];
 
-const PriorityChecklistRow = ({ item, index }) => {
+const PriorityRow = ({ item, index, startFrame, tickFrame }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const isTicked = frame >= item.triggerOffset;
-  const tickP = spring({
-    frame: Math.max(0, frame - item.triggerOffset),
+  const isDone = frame >= tickFrame;
+  const p = spring({
+    frame: Math.max(0, frame - tickFrame),
     fps,
     config: LIGHT_AD_THEME.spring.bouncy,
   });
-  const checkScale = isTicked ? interpolate(tickP, [0, 1], [0.7, 1]) : 1;
+  const checkScale = isDone ? interpolate(p, [0, 1], [0.7, 1]) : 1;
 
   return (
-    <GlideCard fromSide="right" delay={26 + index * 6} distance={40}>
+    <GlideCard fromSide="right" delay={startFrame + index * 6} distance={36}>
       <div
-        dir="rtl"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
-          background: isTicked ? C.emeraldSoft : C.cardBg,
-          border: `1.5px solid ${isTicked ? C.emeraldBorder : C.border}`,
-          borderRadius: 18,
-          padding: "16px 18px",
-          boxShadow: "0 6px 18px rgba(15, 23, 42, 0.04)",
+          gap: 10,
+          background: isDone ? C.emeraldSoft : C.cardSubtle,
+          border: `1.5px solid ${isDone ? C.emeraldBorder : C.border}`,
+          borderRadius: 15,
+          padding: "12px 14px",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ transform: `scale(${checkScale})`, display: "flex", alignItems: "center" }}>
-            <CheckCircle2 size={26} color={isTicked ? C.emerald : C.borderStrong} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ transform: `scale(${checkScale})`, display: "flex" }}>
+            <CheckCircle2 size={23} color={isDone ? C.emerald : C.borderStrong} />
           </div>
           <span
             style={{
               fontFamily: FONT_CAIRO,
-              fontSize: 17.5,
-              fontWeight: 700,
-              color: isTicked ? C.emeraldText : C.textPrimary,
+              fontSize: 16,
+              fontWeight: 800,
+              color: isDone ? C.emeraldText : C.textPrimary,
             }}
           >
             {item.title}
           </span>
         </div>
         <BiDiBadge
-          color={isTicked ? C.emeraldText : C.textMuted}
-          bg={isTicked ? "#FFFFFF" : C.cardSubtle}
-          border={isTicked ? C.emeraldBorder : C.border}
-          style={{ fontSize: 13 }}
+          color={isDone ? C.emeraldText : C.textMuted}
+          bg="#FFFFFF"
+          border={isDone ? C.emeraldBorder : C.border}
+          style={{ fontSize: 12.5 }}
         >
           {item.time}
         </BiDiBadge>
@@ -550,312 +748,553 @@ const PriorityChecklistRow = ({ item, index }) => {
   );
 };
 
-const Scene3AlertsSchedule = ({ duration }) => (
-  <LightAdShell badge="أولويات وتنبيهات ذكية" accentColor={C.indigo} sceneNum={3} totalScenes={TOTAL_SCENES}>
-    <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20, paddingTop: 10 }}>
-      <KineticArabicLine
-        text="تدخل تنفّذ وتسلّم في ثانية"
-        delay={4}
-        stepFrames={3}
-        highlightWord="ثانية"
-        highlightColor={C.indigo}
-        fontSize={34}
-      />
+const Scene3AlertsSchedule = ({ duration }) => {
+  const frame = useCurrentFrame();
+  const b2 = Math.round(duration * 0.24); // ~102f: Toast notification pops
+  const b3 = Math.round(duration * 0.48); // ~204f: Cursor ticks 3 tasks
+  const b4 = Math.round(duration * 0.78); // ~332f: Delivered in 3s payoff
 
-      <GlideCard fromSide="down" delay={10} distance={38} preset="bouncy">
-        <BreathingFloat amplitude={0.012} periodFrames={60}>
-          <div
-            dir="rtl"
-            style={{
-              background: C.cardBg,
-              border: `2px solid ${C.indigoBorder}`,
-              borderRadius: 22,
-              padding: "18px 20px",
-              boxShadow: "0 16px 32px rgba(79, 70, 229, 0.12)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 14,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+  const t1 = b3 + 12;
+  const t2 = b3 + 42;
+  const t3 = b3 + 72;
+
+  const doneCount = (frame >= t1 ? 1 : 0) + (frame >= t2 ? 1 : 0) + (frame >= t3 ? 1 : 0);
+  const bellTilt = frame >= b2 && frame <= b2 + 24 ? Math.sin(frame * 1.1) * 12 : 0;
+
+  const cameraKeyframes = [
+    { f: 0, scale: 1.0, x: 0, y: 0 },
+    { f: b2, scale: 1.06, x: 0, y: 24 },
+    { f: b3, scale: 1.02, x: 0, y: -12 },
+    { f: b4, scale: 1.05, x: 0, y: -20 },
+  ];
+
+  const beats = [
+    { from: 0, to: b2, text: "فرز ذكي للطلبات الجاهزة فقط", highlight: "الجاهزة", color: C.emerald },
+    { from: b2, to: b3, text: "تنبيه فوري للي محتاج تدخلك", highlight: "تنبيه", color: C.indigo },
+    { from: b3, to: b4, text: "أولويات ومواعيد شغلك مرتبة", highlight: "أولويات", color: C.emerald },
+    { from: b4, to: duration, text: "تدخل تنفّذ وتسلّم في ثانية", highlight: "ثانية", color: C.indigo },
+  ];
+
+  return (
+    <LightAdShell badge="أولويات وتنبيهات ذكية" accentColor={C.indigo} sceneNum={3} totalScenes={TOTAL_SCENES} beats={beats}>
+      <CameraRig keyframes={cameraKeyframes}>
+        <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14, paddingTop: 6 }}>
+          {/* Beat 1: Auto-Filter Funnel Pill */}
+          <GlideCard fromSide="right" delay={4} distance={36}>
+            <div
+              style={{
+                background: C.cardBg,
+                border: `1.5px solid ${C.border}`,
+                borderRadius: 18,
+                padding: "11px 16px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                boxShadow: "0 8px 20px rgba(15, 23, 42, 0.04)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <Filter size={19} color={C.indigo} />
+                <span style={{ fontFamily: FONT_CAIRO, fontSize: 15, fontWeight: 700, color: C.textMuted }}>
+                  تصفية تلقائية: 48 رسالة عادية
+                </span>
+              </div>
+              <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 13 }}>
+                3 جاهز للتنفيذ
+              </BiDiBadge>
+            </div>
+          </GlideCard>
+
+          {/* Beat 2: Notification Toast */}
+          <GlideCard fromSide="down" delay={b2 - 14} distance={36} preset="bouncy">
+            <BreathingFloat amplitude={0.011} periodFrames={56}>
               <div
                 style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
-                  background: C.indigoSoft,
+                  position: "relative",
+                  background: C.cardBg,
+                  border: `2px solid ${C.indigoBorder}`,
+                  borderRadius: 22,
+                  padding: "16px 18px",
+                  boxShadow: "0 16px 34px rgba(79, 70, 229, 0.12)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                }}
+              >
+                <ShineSweep triggerFrame={b2 + 8} durationFrames={20} borderRadius={22} />
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 13,
+                        background: C.indigoSoft,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        transform: `rotate(${bellTilt}deg)`,
+                      }}
+                    >
+                      <BellRing size={22} color={C.indigo} />
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      <span style={{ fontFamily: FONT_CAIRO, fontSize: 17, fontWeight: 800, color: C.indigoText }}>
+                        طلب جاهز للتفعيل: إيميل + تحويل مؤكد
+                      </span>
+                      <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textSecondary }}>
+                        محتاج تدخلك فقط — كل البيانات جاهزة قدامك
+                      </span>
+                    </div>
+                  </div>
+                  <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 12.5 }}>
+                    الآن
+                  </BiDiBadge>
+                </div>
+
+                <div style={{ display: "flex", gap: 8 }}>
+                  <BiDiBadge color={C.indigoText} bg={C.indigoSoft} border={C.indigoBorder} style={{ fontSize: 12 }}>
+                    Email Verified ✓
+                  </BiDiBadge>
+                  <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 12 }}>
+                    Vodafone Cash ✓
+                  </BiDiBadge>
+                </div>
+              </div>
+            </BreathingFloat>
+          </GlideCard>
+
+          {/* Beat 3: Priority Checklist */}
+          <GlideCard fromSide="up" delay={b3 - 26} distance={30}>
+            <div
+              style={{
+                background: C.cardBg,
+                border: `1.5px solid ${C.border}`,
+                borderRadius: 22,
+                padding: "16px 16px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+                boxShadow: "0 10px 24px rgba(15, 23, 42, 0.05)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <CalendarClock size={20} color={C.indigo} />
+                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 17.5, fontWeight: 800, color: C.textPrimary }}>
+                    أولويات ومواعيد اليوم
+                  </span>
+                </div>
+                <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 13 }}>
+                  {`${doneCount} / 3`}
+                </BiDiBadge>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+                <PriorityRow item={PRIORITY_TASKS[0]} index={0} startFrame={b3 - 18} tickFrame={t1} />
+                <PriorityRow item={PRIORITY_TASKS[1]} index={1} startFrame={b3 - 18} tickFrame={t2} />
+                <PriorityRow item={PRIORITY_TASKS[2]} index={2} startFrame={b3 - 18} tickFrame={t3} />
+              </div>
+            </div>
+          </GlideCard>
+
+          {/* Beat 4: Payoff Banner */}
+          {frame >= b4 - 4 && (
+            <GlideCard fromSide="up" delay={b4} distance={20} preset="bouncy">
+              <div
+                style={{
+                  position: "relative",
+                  background: C.emerald,
+                  color: "#FFFFFF",
+                  borderRadius: 16,
+                  padding: "12px 18px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  flexShrink: 0,
+                  gap: 10,
+                  fontFamily: FONT_CAIRO,
+                  fontSize: 17.5,
+                  fontWeight: 800,
+                  boxShadow: "0 10px 24px rgba(16, 185, 129, 0.25)",
                 }}
               >
-                <BellRing size={24} color={C.indigo} />
+                <ShineSweep triggerFrame={b4 + 6} durationFrames={20} borderRadius={16} />
+                <Zap size={20} color="#FFFFFF" />
+                <span>تم التنفيذ والتسليم في 3 ثوانٍ</span>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                <span style={{ fontFamily: FONT_CAIRO, fontSize: 18, fontWeight: 800, color: C.indigoText }}>
-                  طلب جاهز للتفعيل: إيميل + تحويل مؤكد
-                </span>
-                <span style={{ fontFamily: FONT_CAIRO, fontSize: 14.5, fontWeight: 500, color: C.textSecondary }}>
-                  تمت مطابقة الإيصال والبيانات تلقائياً — جاهز لتدخلك الآن
-                </span>
-              </div>
-            </div>
-            <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 13 }}>
-              الآن
-            </BiDiBadge>
-          </div>
-        </BreathingFloat>
-      </GlideCard>
-
-      <div
-        dir="rtl"
-        style={{
-          background: C.cardBg,
-          border: `1.5px solid ${C.border}`,
-          borderRadius: 24,
-          padding: "20px 18px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 14,
-          boxShadow: "0 10px 24px rgba(15, 23, 42, 0.05)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <CalendarClock size={22} color={C.indigo} />
-            <span style={{ fontFamily: FONT_CAIRO, fontSize: 19, fontWeight: 800, color: C.textPrimary }}>
-              جدول الأولويات والمواعيد اليومي
-            </span>
-          </div>
-          <BiDiBadge style={{ fontSize: 13 }}>3 / 3</BiDiBadge>
+            </GlideCard>
+          )}
         </div>
+      </CameraRig>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {CHECKLIST_ITEMS.map((item, idx) => (
-            <PriorityChecklistRow key={item.id} item={item} index={idx} />
-          ))}
-        </div>
-      </div>
-    </div>
+      <AnimatedCursor
+        waypoints={[
+          { f: t1 - 12, x: 180, y: 470 },
+          { f: t1, x: 565, y: 425 },
+          { f: t2, x: 565, y: 492 },
+          { f: t3, x: 565, y: 558 },
+          { f: t3 + 18, x: 565, y: 558 },
+        ]}
+        clickFrames={[t1, t2, t3]}
+        rippleColor={C.emerald}
+        enterFrame={t1 - 12}
+        exitFrame={t3 + 22}
+      />
 
-    <Sequence from={6} durationInFrames={Math.max(10, duration - 6)}>
-      <Audio src={staticFile("audio/scene3.wav")} volume={1} />
-    </Sequence>
-    <SubtleSfx file="whoosh.wav" atFrame={8} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
-    <SubtleSfx file="tick.wav" atFrame={54} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
-    <SubtleSfx file="tick.wav" atFrame={84} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
-    <SubtleSfx file="chime.wav" atFrame={114} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
-  </LightAdShell>
-);
-
-// =========================================================================
-// SCENE 4 (SIDE-LINE SAFETY & CONTROL): Dual phones + manual takeover toggle
-// =========================================================================
-const ManualControlSwitch = ({ switchFrame = 92 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const p = spring({
-    frame: Math.max(0, frame - switchFrame),
-    fps,
-    config: LIGHT_AD_THEME.spring.bouncy,
-  });
-
-  const knobX = interpolate(p, [0, 1], [0, -30]);
-  const isManual = frame >= switchFrame;
-
-  return (
-    <GlideCard fromSide="up" delay={30} distance={32}>
-      <div
-        dir="rtl"
-        style={{
-          background: C.cardBg,
-          border: `2px solid ${isManual ? C.emeraldBorder : C.indigoBorder}`,
-          borderRadius: 22,
-          padding: "20px 22px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          boxShadow: "0 12px 28px rgba(15, 23, 42, 0.06)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: isManual ? C.emeraldSoft : C.indigoSoft,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <SlidersHorizontal size={22} color={isManual ? C.emerald : C.indigo} />
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <span style={{ fontFamily: FONT_CAIRO, fontSize: 19, fontWeight: 800, color: C.textPrimary }}>
-              التحكم كامل في إيدك
-            </span>
-            <span style={{ fontFamily: FONT_CAIRO, fontSize: 14, fontWeight: 500, color: C.textSecondary }}>
-              {isManual ? "تم تفعيل الرد اليدوي الفوري بنقرة واحدة" : "وضع الأتمتة الذكي يعمل الآن — جاهز للتدخل"}
-            </span>
-          </div>
-        </div>
-
-        <div
-          style={{
-            width: 68,
-            height: 36,
-            borderRadius: 999,
-            background: isManual ? C.emerald : C.indigo,
-            padding: 4,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            flexShrink: 0,
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              width: 28,
-              height: 28,
-              borderRadius: 999,
-              background: "#FFFFFF",
-              transform: `translate3d(${knobX}px, 0, 0)`,
-              boxShadow: "0 2px 6px rgba(15, 23, 42, 0.2)",
-            }}
-          />
-        </div>
-      </div>
-    </GlideCard>
+      <Sequence from={6} durationInFrames={Math.max(10, duration - 6)}>
+        <Audio src={staticFile("audio/scene3.wav")} volume={1} />
+      </Sequence>
+      <SubtleSfx file="whoosh.wav" atFrame={6} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
+      <SubtleSfx file="pop.wav" atFrame={b2} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
+      <SubtleSfx file="tick.wav" atFrame={t1} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
+      <SubtleSfx file="tick.wav" atFrame={t2} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
+      <SubtleSfx file="tick.wav" atFrame={t3} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
+      <SubtleSfx file="chime.wav" atFrame={b4 + 2} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+    </LightAdShell>
   );
 };
 
-const Scene4SafetyControl = ({ duration }) => (
-  <LightAdShell badge="أمان كامل وتحكم بشري" accentColor={C.emerald} sceneNum={4} totalScenes={TOTAL_SCENES}>
-    <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20, paddingTop: 12 }}>
-      <KineticArabicLine
-        text="رقمك الأساسي في أمان تام"
-        delay={4}
-        stepFrames={3}
-        highlightWord="أمان"
-        highlightColor={C.emerald}
-        fontSize={34}
-      />
-
-      <div style={{ display: "flex", gap: 16, alignItems: "stretch" }}>
-        <GlideCard fromSide="right" delay={12} distance={64} style={{ flex: 1 }}>
-          <BreathingFloat amplitude={0.015} periodFrames={56} style={{ height: "100%" }}>
-            <div
-              dir="rtl"
-              style={{
-                height: "100%",
-                boxSizing: "border-box",
-                background: C.cardBg,
-                border: `2px solid ${C.emeraldBorder}`,
-                borderRadius: 24,
-                padding: "24px 18px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                gap: 14,
-                boxShadow: "0 14px 30px rgba(16, 185, 129, 0.10)",
-              }}
-            >
-              <div
-                style={{
-                  width: 68,
-                  height: 68,
-                  borderRadius: 20,
-                  background: C.emeraldSoft,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <ShieldCheck size={38} color={C.emerald} />
-              </div>
-              <span style={{ fontFamily: FONT_CAIRO, fontSize: 21, fontWeight: 800, color: C.textPrimary }}>
-                رقمك الأساسي
-              </span>
-              <span style={{ fontFamily: FONT_CAIRO, fontSize: 15, fontWeight: 500, color: C.textSecondary, lineHeight: 1.5 }}>
-                معزول ومؤمّن بالكامل بدون أي ربط أو مخاطرة
-              </span>
-              <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 13 }}>
-                100% Protected
-              </BiDiBadge>
-            </div>
-          </BreathingFloat>
-        </GlideCard>
-
-        <GlideCard fromSide="left" delay={18} distance={64} style={{ flex: 1 }}>
-          <BreathingFloat amplitude={0.015} periodFrames={62} style={{ height: "100%" }}>
-            <div
-              dir="rtl"
-              style={{
-                height: "100%",
-                boxSizing: "border-box",
-                background: C.cardBg,
-                border: `2px solid ${C.indigoBorder}`,
-                borderRadius: 24,
-                padding: "24px 18px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                gap: 14,
-                boxShadow: "0 14px 30px rgba(79, 70, 229, 0.10)",
-              }}
-            >
-              <div
-                style={{
-                  width: 68,
-                  height: 68,
-                  borderRadius: 20,
-                  background: C.indigoSoft,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Smartphone size={36} color={C.indigo} />
-              </div>
-              <span style={{ fontFamily: FONT_CAIRO, fontSize: 21, fontWeight: 800, color: C.textPrimary }}>
-                خط جانبي للنظام
-              </span>
-              <span style={{ fontFamily: FONT_CAIRO, fontSize: 15, fontWeight: 500, color: C.textSecondary, lineHeight: 1.5 }}>
-                يدير الطلبات والتنبيهات بسلاسة على مدار الساعة
-              </span>
-              <BiDiBadge color={C.indigoText} bg={C.indigoSoft} border={C.indigoBorder} style={{ fontSize: 13 }}>
-                Dedicated Line
-              </BiDiBadge>
-            </div>
-          </BreathingFloat>
-        </GlideCard>
-      </div>
-
-      <ManualControlSwitch switchFrame={92} />
+// =========================================================================
+// SCENE 4 (SIDE-LINE SAFETY & HUMAN CONTROL): 4 Voice-Synced Beats (~12.8s)
+// =========================================================================
+const SecurityBadge = ({ label, index, startFrame }) => (
+  <GlideCard fromSide="up" delay={startFrame + index * 5} distance={16} style={{ flex: 1 }}>
+    <div
+      style={{
+        background: C.emeraldSoft,
+        border: `1px solid ${C.emeraldBorder}`,
+        borderRadius: 12,
+        padding: "8px 6px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 5,
+        fontFamily: FONT_CAIRO,
+        fontSize: 13,
+        fontWeight: 800,
+        color: C.emeraldText,
+      }}
+    >
+      <Lock size={14} color={C.emerald} />
+      <span>{label}</span>
     </div>
-
-    <Sequence from={6} durationInFrames={Math.max(10, duration - 6)}>
-      <Audio src={staticFile("audio/scene4.wav")} volume={1} />
-    </Sequence>
-    <SubtleSfx file="whoosh.wav" atFrame={12} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
-    <SubtleSfx file="pop.wav" atFrame={92} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
-  </LightAdShell>
+  </GlideCard>
 );
 
+const Scene4SafetyControl = ({ duration }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const b2 = Math.round(duration * 0.30); // ~115f: 3 protection badges stagger in
+  const b3 = Math.round(duration * 0.52); // ~199f: cursor flips manual control switch
+  const b4 = Math.round(duration * 0.80); // ~306f: instant takeover confirmation
+
+  const clickSwitchFrame = b3 + 22;
+  const swP = spring({
+    frame: Math.max(0, frame - clickSwitchFrame),
+    fps,
+    config: LIGHT_AD_THEME.spring.bouncy,
+  });
+  const knobX = interpolate(swP, [0, 1], [0, -30]);
+  const isManual = frame >= clickSwitchFrame;
+
+  const shieldPulse = 1 + 0.04 * Math.sin(frame * 0.16);
+
+  const cameraKeyframes = [
+    { f: 0, scale: 1.0, x: 0, y: 0 },
+    { f: b2, scale: 1.05, x: 0, y: 18 },
+    { f: b3, scale: 1.04, x: 0, y: -22 },
+    { f: b4, scale: 1.0, x: 0, y: 0 },
+  ];
+
+  const beats = [
+    { from: 0, to: b2, text: "خط جانبي مخصص للنظام", highlight: "جانبي", color: C.indigo },
+    { from: b2, to: b3, text: "رقمك الأساسي بدون أي مخاطرة", highlight: "الأساسي", color: C.emerald },
+    { from: b3, to: b4, text: "تتدخل وترد بنفسك في ثانية", highlight: "بنفسك", color: C.emerald },
+    { from: b4, to: duration, text: "التحكم كامل في إيدك دائماً", highlight: "كامل", color: C.indigo },
+  ];
+
+  return (
+    <LightAdShell badge="أمان كامل وتحكم بشري" accentColor={C.emerald} sceneNum={4} totalScenes={TOTAL_SCENES} beats={beats}>
+      <CameraRig keyframes={cameraKeyframes}>
+        <div dir="rtl" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14, paddingTop: 6 }}>
+          <KineticArabicLine
+            text="رقمك الأساسي في أمان تام"
+            delay={4}
+            stepFrames={3}
+            highlightWord="أمان"
+            highlightColor={C.emerald}
+            fontSize={32}
+          />
+
+          {/* Beat 1: Dual Phones with Isolation Barrier */}
+          <div style={{ display: "flex", gap: 12, alignItems: "stretch" }}>
+            <GlideCard fromSide="right" delay={10} distance={56} style={{ flex: 1 }}>
+              <BreathingFloat amplitude={0.013} periodFrames={54} style={{ height: "100%" }}>
+                <div
+                  style={{
+                    height: "100%",
+                    boxSizing: "border-box",
+                    background: C.cardBg,
+                    border: `2px solid ${C.emeraldBorder}`,
+                    borderRadius: 22,
+                    padding: "18px 14px",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    textAlign: "center",
+                    gap: 10,
+                    boxShadow: "0 12px 28px rgba(16, 185, 129, 0.10)",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 60,
+                      height: 60,
+                      borderRadius: 18,
+                      background: C.emeraldSoft,
+                      border: `1.5px solid ${C.emeraldBorder}`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      transform: `scale(${shieldPulse})`,
+                    }}
+                  >
+                    <ShieldCheck size={34} color={C.emerald} />
+                  </div>
+                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 19, fontWeight: 800, color: C.textPrimary }}>
+                    رقمك الأساسي
+                  </span>
+                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textSecondary, lineHeight: 1.45 }}>
+                    معزول ومؤمّن بالكامل بدون ربط أو مخاطرة
+                  </span>
+                  <BiDiBadge color={C.emeraldText} bg={C.emeraldSoft} border={C.emeraldBorder} style={{ fontSize: 12.5 }}>
+                    100% Protected
+                  </BiDiBadge>
+                </div>
+              </BreathingFloat>
+            </GlideCard>
+
+            <GlideCard fromSide="left" delay={16} distance={56} style={{ flex: 1 }}>
+              <BreathingFloat amplitude={0.013} periodFrames={60} style={{ height: "100%" }}>
+                <div
+                  style={{
+                    height: "100%",
+                    boxSizing: "border-box",
+                    background: C.cardBg,
+                    border: `2px solid ${C.indigoBorder}`,
+                    borderRadius: 22,
+                    padding: "18px 14px",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    textAlign: "center",
+                    gap: 10,
+                    boxShadow: "0 12px 28px rgba(79, 70, 229, 0.10)",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 60,
+                      height: 60,
+                      borderRadius: 18,
+                      background: C.indigoSoft,
+                      border: `1.5px solid ${C.indigoBorder}`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Smartphone size={32} color={C.indigo} />
+                  </div>
+                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 19, fontWeight: 800, color: C.textPrimary }}>
+                    خط جانبي للنظام
+                  </span>
+                  <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textSecondary, lineHeight: 1.45 }}>
+                    يدير الفرز والطلبات والتنبيهات 24 ساعة
+                  </span>
+                  <BiDiBadge color={C.indigoText} bg={C.indigoSoft} border={C.indigoBorder} style={{ fontSize: 12.5 }}>
+                    Dedicated Line
+                  </BiDiBadge>
+                </div>
+              </BreathingFloat>
+            </GlideCard>
+          </div>
+
+          {/* Beat 2: 3 Security Badges */}
+          {frame >= b2 - 8 && (
+            <div style={{ display: "flex", gap: 10 }}>
+              <SecurityBadge label="عزل 100%" index={0} startFrame={b2} />
+              <SecurityBadge label="بدون حظر" index={1} startFrame={b2} />
+              <SecurityBadge label="استقرار تام" index={2} startFrame={b2} />
+            </div>
+          )}
+
+          {/* Beat 3 -> 4: Manual Takeover Toggle + Live Reply Input */}
+          <GlideCard fromSide="up" delay={b3 - 14} distance={30}>
+            <div
+              style={{
+                position: "relative",
+                background: C.cardBg,
+                border: `2px solid ${isManual ? C.emeraldBorder : C.indigoBorder}`,
+                borderRadius: 22,
+                padding: "16px 18px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+                boxShadow: "0 12px 28px rgba(15, 23, 42, 0.06)",
+              }}
+            >
+              <ShineSweep triggerFrame={b4} durationFrames={20} borderRadius={22} />
+
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 12,
+                      background: isManual ? C.emeraldSoft : C.indigoSoft,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <SlidersHorizontal size={20} color={isManual ? C.emerald : C.indigo} />
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <span style={{ fontFamily: FONT_CAIRO, fontSize: 18, fontWeight: 800, color: C.textPrimary }}>
+                      التحكم كامل في إيدك
+                    </span>
+                    <span style={{ fontFamily: FONT_CAIRO, fontSize: 13.5, fontWeight: 500, color: C.textSecondary }}>
+                      {isManual ? "تم التحويل للرد اليدوي الفوري بنجاح ✓" : "النظام التلقائي يعمل الآن — تدخل في أي لحظة"}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    width: 68,
+                    height: 36,
+                    borderRadius: 999,
+                    background: isManual ? C.emerald : C.indigo,
+                    padding: 4,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    flexShrink: 0,
+                    boxSizing: "border-box",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 999,
+                      background: "#FFFFFF",
+                      transform: `translate3d(${knobX}px, 0, 0)`,
+                      boxShadow: "0 2px 6px rgba(15, 23, 42, 0.22)",
+                    }}
+                  />
+                </div>
+              </div>
+
+              {isManual && (
+                <GlideCard fromSide="up" delay={clickSwitchFrame + 4} distance={14}>
+                  <div
+                    style={{
+                      background: C.emeraldSoft,
+                      border: `1px solid ${C.emeraldBorder}`,
+                      borderRadius: 14,
+                      padding: "10px 14px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span style={{ fontFamily: FONT_CAIRO, fontSize: 14, fontWeight: 700, color: C.emeraldText }}>
+                      أهلاً يا فندم! تم تفعيل طلبك فوراً...
+                    </span>
+                    <Send size={17} color={C.emerald} />
+                  </div>
+                </GlideCard>
+              )}
+            </div>
+          </GlideCard>
+        </div>
+      </CameraRig>
+
+      <AnimatedCursor
+        waypoints={[
+          { f: clickSwitchFrame - 16, x: 260, y: 430 },
+          { f: clickSwitchFrame, x: 88, y: 545 },
+          { f: clickSwitchFrame + 20, x: 88, y: 545 },
+        ]}
+        clickFrames={[clickSwitchFrame]}
+        rippleColor={C.emerald}
+        enterFrame={clickSwitchFrame - 16}
+        exitFrame={clickSwitchFrame + 28}
+      />
+
+      <Sequence from={6} durationInFrames={Math.max(10, duration - 6)}>
+        <Audio src={staticFile("audio/scene4.wav")} volume={1} />
+      </Sequence>
+      <SubtleSfx file="whoosh.wav" atFrame={10} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
+      <SubtleSfx file="tick.wav" atFrame={b2 + 4} volume={LIGHT_AD_THEME.sfxVolume.tick} sceneDuration={duration} />
+      <SubtleSfx file="pop.wav" atFrame={clickSwitchFrame} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
+      <SubtleSfx file="chime.wav" atFrame={b4} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+    </LightAdShell>
+  );
+};
+
 // =========================================================================
-// SCENE 5 (CLOSING CTA): Layered Light Card + Animated Geometric Accents
+// SCENE 5 (CLOSING CTA): 3 High-Energy Beats (~7.2s)
 // =========================================================================
+const TrustChip = ({ label, index, startFrame }) => (
+  <GlideCard fromSide="up" delay={startFrame + index * 5} distance={16}>
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        background: C.indigoSoft,
+        color: C.indigoText,
+        border: `1px solid ${C.indigoBorder}`,
+        borderRadius: 999,
+        padding: "7px 14px",
+        fontFamily: FONT_CAIRO,
+        fontSize: 14,
+        fontWeight: 800,
+      }}
+    >
+      <CheckCircle2 size={15} color={C.emerald} />
+      <span>{label}</span>
+    </span>
+  </GlideCard>
+);
+
 const Scene5ClosingCta = ({ duration }) => {
   const frame = useCurrentFrame();
-  const shapeRot = (frame * 0.4) % 360;
+  const shapeRot = (frame * 0.45) % 360;
+
+  const b2 = Math.round(duration * 0.36); // ~78f: CTA pill springs + ShineSweep
+  const b3 = Math.round(duration * 0.72); // ~156f: 3 trust chips stagger in
+  const underlineW = interpolate(frame, [38, 64], [0, 100], {
+    easing: Easing.bezier(...LIGHT_AD_THEME.bezier.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const cameraKeyframes = [
+    { f: 0, scale: 0.98, x: 0, y: 8 },
+    { f: b2, scale: 1.03, x: 0, y: 0 },
+    { f: duration, scale: 1.0, x: 0, y: 0 },
+  ];
+
+  const beats = [
+    { from: 0, to: b2, text: "نظّم شغلك ووفّر وقتك", highlight: "وقتك", color: C.indigo },
+    { from: b2, to: duration, text: "خلينا نظبط النظام لشغلك", highlight: "لشغلك", color: C.emerald },
+  ];
 
   return (
     <LightAdShell
@@ -864,112 +1303,140 @@ const Scene5ClosingCta = ({ duration }) => {
       sceneNum={5}
       totalScenes={TOTAL_SCENES}
       enableExit={false}
+      beats={beats}
     >
-      <div
-        dir="rtl"
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <GlideCard fromSide="up" delay={6} distance={40} preset="bouncy" style={{ width: "100%" }}>
-          <div
-            dir="rtl"
-            style={{
-              position: "relative",
-              background: C.cardBg,
-              border: `2px solid ${C.indigoBorder}`,
-              borderRadius: 30,
-              padding: "40px 28px",
-              boxShadow: "0 20px 48px rgba(79, 70, 229, 0.13)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
-              gap: 24,
-              overflow: "hidden",
-            }}
-          >
-            <div style={{ position: "absolute", top: -26, left: -26, opacity: 0.2, pointerEvents: "none" }}>
-              <Circle radius={56} fill={C.emeraldSoft} stroke={C.emerald} strokeWidth={2} />
-            </div>
+      <CameraRig keyframes={cameraKeyframes}>
+        <div
+          dir="rtl"
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <GlideCard fromSide="up" delay={4} distance={38} preset="bouncy" style={{ width: "100%" }}>
             <div
               style={{
-                position: "absolute",
-                bottom: -24,
-                right: -24,
-                opacity: 0.18,
-                pointerEvents: "none",
-                transform: `rotate(${shapeRot}deg)`,
-              }}
-            >
-              <Polygon points={6} radius={52} cornerRadius={8} fill={C.indigoSoft} stroke={C.indigo} strokeWidth={2} />
-            </div>
-
-            <div
-              style={{
-                display: "inline-flex",
+                position: "relative",
+                background: C.cardBg,
+                border: `2px solid ${C.indigoBorder}`,
+                borderRadius: 30,
+                padding: "32px 24px",
+                boxShadow: "0 20px 48px rgba(79, 70, 229, 0.13)",
+                display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
-                gap: 8,
-                background: C.indigoSoft,
-                color: C.indigoText,
-                border: `1.5px solid ${C.indigoBorder}`,
-                borderRadius: 999,
-                padding: "7px 18px",
-                fontFamily: FONT_CAIRO,
-                fontSize: 16,
-                fontWeight: 800,
+                textAlign: "center",
+                gap: 20,
+                overflow: "hidden",
               }}
             >
-              <Sparkles size={18} color={C.indigo} />
-              <span>نظام مخصص لطبيعة شغلك</span>
-            </div>
+              <div style={{ position: "absolute", top: -26, left: -26, opacity: 0.2, pointerEvents: "none" }}>
+                <Circle radius={56} fill={C.emeraldSoft} stroke={C.emerald} strokeWidth={2} />
+              </div>
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: -24,
+                  right: -24,
+                  opacity: 0.18,
+                  pointerEvents: "none",
+                  transform: `rotate(${shapeRot}deg)`,
+                }}
+              >
+                <Polygon points={6} radius={52} cornerRadius={8} fill={C.indigoSoft} stroke={C.indigo} strokeWidth={2} />
+              </div>
 
-            <KineticArabicLine
-              text="نظّم شغلك.. وفّر وقتك.. وركّز في النمو"
-              delay={12}
-              stepFrames={3}
-              highlightWord="النمو"
-              highlightColor={C.emerald}
-              fontSize={38}
-              fontWeight={800}
-            />
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  background: C.indigoSoft,
+                  color: C.indigoText,
+                  border: `1.5px solid ${C.indigoBorder}`,
+                  borderRadius: 999,
+                  padding: "6px 16px",
+                  fontFamily: FONT_CAIRO,
+                  fontSize: 15,
+                  fontWeight: 800,
+                }}
+              >
+                <Sparkles size={17} color={C.indigo} />
+                <span>نظام مخصص لطبيعة شغلك</span>
+              </div>
 
-            <GlideCard fromSide="up" delay={26} distance={24} preset="bouncy" style={{ width: "100%", maxWidth: 440 }}>
-              <BreathingFloat amplitude={0.02} periodFrames={52}>
-                <div
-                  dir="rtl"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    background: C.emerald,
-                    color: "#FFFFFF",
-                    borderRadius: 999,
-                    padding: "20px 30px",
-                    fontFamily: FONT_CAIRO,
-                    fontSize: 26,
-                    fontWeight: 800,
-                    boxShadow: "0 14px 32px rgba(16, 185, 129, 0.30)",
-                  }}
-                >
-                  <span>تواصل معنا للتعاون</span>
-                  <ArrowLeft size={26} color="#FFFFFF" />
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                <KineticArabicLine
+                  text="نظّم شغلك.. وفّر وقتك.. وركّز في النمو"
+                  delay={8}
+                  stepFrames={3}
+                  highlightWord="النمو"
+                  highlightColor={C.emerald}
+                  fontSize={36}
+                  fontWeight={800}
+                />
+                <div style={{ width: 140, height: 5, borderRadius: 999, background: C.cardSubtle, overflow: "hidden" }}>
+                  <div style={{ width: `${underlineW}%`, height: "100%", background: C.emerald, borderRadius: 999 }} />
                 </div>
-              </BreathingFloat>
-            </GlideCard>
-          </div>
-        </GlideCard>
-      </div>
+              </div>
+
+              <GlideCard fromSide="up" delay={b2} distance={24} preset="bouncy" style={{ width: "100%", maxWidth: 440 }}>
+                <BreathingFloat amplitude={0.02} periodFrames={50}>
+                  <div
+                    style={{
+                      position: "relative",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 12,
+                      background: C.emerald,
+                      color: "#FFFFFF",
+                      borderRadius: 999,
+                      padding: "18px 28px",
+                      fontFamily: FONT_CAIRO,
+                      fontSize: 25,
+                      fontWeight: 800,
+                      boxShadow: "0 14px 32px rgba(16, 185, 129, 0.30)",
+                    }}
+                  >
+                    <ShineSweep triggerFrame={b2 + 12} durationFrames={22} borderRadius={999} />
+                    <span>تواصل معنا للتعاون</span>
+                    <ArrowLeft size={25} color="#FFFFFF" />
+                  </div>
+                </BreathingFloat>
+              </GlideCard>
+
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
+                <TrustChip label="تنظيم مهام" index={0} startFrame={b3} />
+                <TrustChip label="أمان رقمك" index={1} startFrame={b3} />
+                <TrustChip label="تسليم سريع" index={2} startFrame={b3} />
+              </div>
+            </div>
+          </GlideCard>
+        </div>
+      </CameraRig>
+
+      <AnimatedCursor
+        waypoints={[
+          { f: b2 - 8, x: 520, y: 630 },
+          { f: b2 + 14, x: 350, y: 515 },
+          { f: b2 + 34, x: 350, y: 515 },
+        ]}
+        clickFrames={[b2 + 14]}
+        rippleColor={C.indigo}
+        enterFrame={b2 - 8}
+        exitFrame={b2 + 40}
+      />
 
       <Sequence from={6} durationInFrames={Math.max(10, duration - 6)}>
         <Audio src={staticFile("audio/scene5.wav")} volume={1} />
       </Sequence>
-      <SubtleSfx file="chime.wav" atFrame={10} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
+      <SubtleSfx file="whoosh.wav" atFrame={8} volume={LIGHT_AD_THEME.sfxVolume.whoosh} sceneDuration={duration} />
+      <SubtleSfx file="pop.wav" atFrame={b2 + 14} volume={LIGHT_AD_THEME.sfxVolume.pop} sceneDuration={duration} />
+      <SubtleSfx file="chime.wav" atFrame={b2 + 16} volume={LIGHT_AD_THEME.sfxVolume.chime} sceneDuration={duration} />
     </LightAdShell>
   );
 };

@@ -50,3 +50,21 @@ When rules across the 3 skills conflict, resolve strictly in this order:
 - **Security & CI Build:**
   - Heavy `npm install` and Chromium rendering run strictly on GitHub Actions (`mngx808/video-factory`).
   - ZERO API keys, `.secrets`, or `keys.json` committed to Git.
+
+---
+
+## V2 High-Retention SaaS Motion-Graphics Rules (Mandatory for All Future Ads)
+
+1. **2-Second Visual Beat Law (Anti-Static Rule):**
+   - Never leave the canvas static for more than `2.2s` (`66` frames @ `30fps`) without a distinct visual beat, state change, cursor click, numeric counter, or camera motion.
+   - Divide every scene longer than `5s` into `3–5` voice-synced sub-beats proportional to the narration timeline.
+2. **Virtual Camera Choreography (`CameraRig`):**
+   - Use smooth clamped `scale` pushes (`1.00–1.12`), `(x, y)` spotlight pans, and subtle 3D perspective (`perspective(1100px)`) to guide viewer attention across sub-beats—never leave scenes as flat motionless slides.
+3. **Interactive SaaS Micro-UX:**
+   - Animate real SaaS interactions: `AnimatedCursor` + expanding `ClickRipple` on active buttons/rows/toggles, diagonal pure-gradient `ShineSweep` (zero heavy CSS `blur()`), animated dashed SVG data-flow arcs (`strokeDashoffset` + moving packets), and `tabular-nums` spring/bezier counters.
+4. **Voice-Synced Kinetic Beat Captions (`SyncedBeatCaption`):**
+   - Anchor concise `3–5` word RTL Arabic captions in the bottom safe zone synced to each `2–3s` narration beat, highlighting one keyword per beat.
+5. **Full-Timeline Subtle SFX Punctuation:**
+   - Trigger procedural Node.js SFX (`whoosh`, `pop`, `tick`, `chime` strictly at **`0.12–0.17` volume**) across all major sub-beats throughout the scene so pacing stays tactile while Egyptian Arabic VO stays 100% crystal clear.
+6. **Strict QA Invariants:**
+   - Keep `direction: "rtl"`, `@remotion/google-fonts/Cairo` (`500`, `700`, `800`), ZERO positive `letter-spacing` on Arabic, ZERO `scaleX` on text, ZERO heavy `blur()`, ZERO hooks inside `.map()`, clamped frame-driven `interpolate()`, and `TransitionSeries` overlap subtraction.
