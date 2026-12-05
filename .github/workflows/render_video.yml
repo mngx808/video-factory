@@ -42,6 +42,26 @@ on:
         required: false
         type: string
         default: "0"
+      fps:
+        description: Composition FPS (24 or 30)
+        required: false
+        type: string
+        default: "24"
+      pad_sec:
+        description: Breathing padding per scene in seconds
+        required: false
+        type: string
+        default: "0.55"
+      transition_frames:
+        description: Overlap frames per TransitionSeries transition (0 if sequential)
+        required: false
+        type: string
+        default: "0"
+      voice_style:
+        description: TTS direction style (msa_tech or egyptian_b2b)
+        required: false
+        type: string
+        default: "msa_tech"
 
 permissions:
   contents: read
@@ -121,8 +141,12 @@ jobs:
         working-directory: remotion
         run: |
           set -euo pipefail
-          if [ ! -x node_modules/.bin/remotion ]; then
-            npm install --no-audit --no-fund --prefer-offline
+          if [ ! -x node_modules/.bin/remotion ] || \
+             [ ! -d node_modules/@remotion/transitions ] || \
+             [ ! -d node_modules/@remotion/shapes ] || \
+             [ ! -d node_modules/@remotion/google-fonts ] || \
+             [ ! -d node_modules/lucide-react ]; then
+            npm install --no-audit --no-fund
           fi
           npx remotion browser ensure
 
@@ -147,13 +171,28 @@ jobs:
           GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
           LESSON_ID: ${{ inputs.lesson_id }}
           MIN_DURATION_SEC: ${{ inputs.min_duration_sec }}
+          FPS_VAL: ${{ inputs.fps }}
+          PAD_SEC: ${{ inputs.pad_sec }}
+          TRANSITION_FRAMES: ${{ inputs.transition_frames }}
+          VOICE_STYLE: ${{ inputs.voice_style }}
         run: |
           set -euo pipefail
           CLIPS_FILE="lessons/${LESSON_ID}.json"
           if [ -f "$CLIPS_FILE" ]; then
-            python3 scripts/ci_generate_tts.py --clips-json "$CLIPS_FILE" --min-total-sec "${MIN_DURATION_SEC:-0}"
+            python3 scripts/ci_generate_tts.py \
+              --clips-json "$CLIPS_FILE" \
+              --fps "${FPS_VAL:-24}" \
+              --pad-sec "${PAD_SEC:-0.55}" \
+              --transition-frames "${TRANSITION_FRAMES:-0}" \
+              --voice-style "${VOICE_STYLE:-msa_tech}" \
+              --min-total-sec "${MIN_DURATION_SEC:-0}"
           else
-            python3 scripts/ci_generate_tts.py --min-total-sec "${MIN_DURATION_SEC:-0}"
+            python3 scripts/ci_generate_tts.py \
+              --fps "${FPS_VAL:-24}" \
+              --pad-sec "${PAD_SEC:-0.55}" \
+              --transition-frames "${TRANSITION_FRAMES:-0}" \
+              --voice-style "${VOICE_STYLE:-msa_tech}" \
+              --min-total-sec "${MIN_DURATION_SEC:-0}"
           fi
 
       - name: Save TTS audio clips cache (including partial progress)
@@ -181,6 +220,9 @@ jobs:
       - name: Generate programmatic SFX kit
         run: |
           set -euo pipefail
+          if [ -f "scripts/gen_ad_sfx.mjs" ]; then
+            node scripts/gen_ad_sfx.mjs
+          fi
           if [ -f "scripts/generate_ad_sfx.py" ]; then
             python3 scripts/generate_ad_sfx.py
           fi

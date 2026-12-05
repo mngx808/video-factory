@@ -13,6 +13,7 @@ import { SdVideo04Light } from "./scenes/SdVideo04Light";
 import { SdVideo05Light } from "./scenes/SdVideo05Light";
 import { B2bMihwarAd } from "./scenes/B2bMihwarAd";
 import { DEFAULT_B2B_AD_VARIANT } from "./scenes/b2bAdTheme";
+import { AutomationAdEg } from "./scenes/AutomationAdEg";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -171,6 +172,14 @@ export const RemotionRoot = () => {
         width={1080}
         height={1350}
         defaultProps={{ variant: DEFAULT_B2B_AD_VARIANT }}
+      />
+      <Composition
+        id="AutomationAdEg4x5"
+        component={AutomationAdEg}
+        durationInFrames={timings.totalFrames || 1760}
+        fps={timings.fps || 30}
+        width={720}
+        height={900}
       />
     </>
   );

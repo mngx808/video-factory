@@ -39,6 +39,14 @@ STYLE_BASE = (
     "اقرأ النص العربي التالي بأسلوب مدرب تقني فصيح، واضح، وحيوي، بنبرة شابة واثقة "
     "وإيقاع طبيعي سلس دون توقفات طويلة أو صمت ممتد بين الجمل، مع نطق سليم للمصطلحات الإنجليزية: "
 )
+STYLE_EGYPTIAN_B2B = (
+    "اقرأ النص التالي باللهجة المصرية الطبيعية بأسلوب واضح، واثق، وعملي ومقنع كخبير أتمتة وأعمال، "
+    "بإيقاع طبيعي سلس دون توقفات طويلة أو صمت ممتد بين الجمل: "
+)
+VOICE_STYLES = {
+    "msa_tech": STYLE_BASE,
+    "egyptian_b2b": STYLE_EGYPTIAN_B2B,
+}
 STYLE_RETRY_HINTS = [
     "",
     "حافظ على تدفق الكلام بسلاسة مستمرة دون أي وقفة صمت تتجاوز نصف ثانية: ",
@@ -170,12 +178,13 @@ def extract_pcm_to_raw_wav(resp_data: dict, raw_wav: Path) -> None:
             wf.writeframes(raw_bytes)
 
 
-def format_tts_prompt(model: str, script_text: str, attempt: int) -> str:
+def format_tts_prompt(model: str, script_text: str, attempt: int, voice_style: str = "msa_tech") -> str:
     """Build per-model TTS text: Gemini 3.8 TTS reads input verbatim, while 3.1/2.5 preview accept style direction."""
     clean_model = model.removeprefix("models/")
     if clean_model.startswith(LITERAL_TTS_MODEL_PREFIXES):
         return script_text
-    return f"{STYLE_BASE}{STYLE_RETRY_HINTS[attempt]}{script_text}"
+    base_style = VOICE_STYLES.get(voice_style, STYLE_BASE)
+    return f"{base_style}{STYLE_RETRY_HINTS[attempt]}{script_text}"
 
 
 def clean_wav_natural_1x(raw_wav: Path, out_wav: Path) -> None:
@@ -284,6 +293,7 @@ def generate_tts_with_rpm_wait(
     attempt: int = 0,
     tiers: Optional[list[tuple[str, str]]] = None,
     timeout: int = 120,
+    voice_style: str = "msa_tech",
 ) -> tuple[dict, str, str, str]:
     """Call Gemini TTS rotator tier-by-tier, sleeping once on short RPM cooldown before stepping down or failing."""
     target_tiers = list(tiers) if tiers is not None else list(rot.tts_tier_chain)
@@ -291,7 +301,7 @@ def generate_tts_with_rpm_wait(
 
     for model, voice in target_tiers:
         single_tier = [(model, voice)]
-        tier_text = format_tts_prompt(model, script_text, attempt)
+        tier_text = format_tts_prompt(model, script_text, attempt, voice_style=voice_style)
         try:
             return rot.generate_tts_with_fallback(text=tier_text, tiers=single_tier, timeout=timeout)
         except QuotaExhaustedError as exc:
@@ -328,6 +338,8 @@ def build_timings(
     width: int,
     height: int,
     min_total_sec: float = 0.0,
+    pad_sec: float = 0.55,
+    transition_frames: int = 0,
 ) -> dict:
     """Compute timings.json matching Lesson3ModernLight, generic quiz lessons, or sequential scenes."""
     def sec_to_f(sec: float, pad_sec: float = 0.45) -> int:
@@ -420,15 +432,19 @@ def build_timings(
         }
     else:
         for cid in clip_ids:
-            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=0.55)
+            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=pad_sec)
             scenes[cid] = {"from": cursor, "duration": dur_f}
             cursor += dur_f
+        overlap_total = max(0, len(clip_ids) - 1) * max(0, transition_frames)
+        effective_total = max(1, cursor - overlap_total)
         if min_total_sec > 0 and clip_ids:
             min_frames = int(math.ceil(min_total_sec * fps))
-            if cursor < min_frames:
-                extra_f = min_frames - cursor
+            if effective_total < min_frames:
+                extra_f = min_frames - effective_total
                 scenes[clip_ids[-1]]["duration"] += extra_f
                 cursor += extra_f
+                effective_total = max(1, cursor - overlap_total)
+        cursor = effective_total
         n = len(clip_ids)
         if n >= 3:
             i1 = max(1, n // 3)
@@ -438,9 +454,9 @@ def build_timings(
             p2_end = scenes[clip_ids[i2 - 1]]["from"] + scenes[clip_ids[i2 - 1]]["duration"] - 1
             p3_start = scenes[clip_ids[i2]]["from"]
             chunks = {
-                "part1": [0, p1_end],
-                "part2": [p2_start, p2_end],
-                "part3": [p3_start, cursor - 1],
+                "part1": [0, min(p1_end, cursor - 1)],
+                "part2": [min(p2_start, cursor - 1), min(p2_end, cursor - 1)],
+                "part3": [min(p3_start, cursor - 1), cursor - 1],
             }
         else:
             t1 = max(1, cursor // 3)
@@ -451,7 +467,7 @@ def build_timings(
                 "part3": [t2, max(t2, cursor - 1)],
             }
 
-    return {
+    out_obj = {
         "fps": fps,
         "width": width,
         "height": height,
@@ -460,6 +476,9 @@ def build_timings(
         "scenes": scenes,
         "chunks": chunks,
     }
+    if transition_frames > 0:
+        out_obj["transitionFrames"] = transition_frames
+    return out_obj
 
 
 def main() -> None:
@@ -473,6 +492,9 @@ def main() -> None:
     parser.add_argument("--width", type=int, default=720)
     parser.add_argument("--height", type=int, default=900)
     parser.add_argument("--min-total-sec", type=float, default=0.0)
+    parser.add_argument("--pad-sec", type=float, default=0.55)
+    parser.add_argument("--transition-frames", type=int, default=0)
+    parser.add_argument("--voice-style", choices=sorted(VOICE_STYLES.keys()), default="msa_tech")
     args = parser.parse_args()
 
     audio_dir = Path(args.audio_dir)
@@ -527,6 +549,7 @@ def main() -> None:
                         script_text=script_text,
                         attempt=attempt,
                         timeout=120,
+                        voice_style=args.voice_style,
                     )
                     locked_tier = (model_used, voice_used)
                 else:
@@ -537,6 +560,7 @@ def main() -> None:
                             attempt=attempt,
                             tiers=[locked_tier],
                             timeout=120,
+                            voice_style=args.voice_style,
                         )
                     except QuotaExhaustedError:
                         print(
@@ -550,6 +574,7 @@ def main() -> None:
                             attempt=attempt,
                             tiers=None,
                             timeout=120,
+                            voice_style=args.voice_style,
                         )
                         locked_tier = (model_used, voice_used)
 
@@ -604,6 +629,8 @@ def main() -> None:
         args.width,
         args.height,
         min_total_sec=args.min_total_sec,
+        pad_sec=args.pad_sec,
+        transition_frames=args.transition_frames,
     )
     timings_out.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
 
