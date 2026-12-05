@@ -62,6 +62,11 @@ on:
         required: false
         type: string
         default: "msa_tech"
+      cache_only_tts:
+        description: Reuse cached audio clips without calling Gemini TTS APIs
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -175,9 +180,14 @@ jobs:
           PAD_SEC: ${{ inputs.pad_sec }}
           TRANSITION_FRAMES: ${{ inputs.transition_frames }}
           VOICE_STYLE: ${{ inputs.voice_style }}
+          CACHE_ONLY_TTS: ${{ inputs.cache_only_tts }}
         run: |
           set -euo pipefail
           CLIPS_FILE="lessons/${LESSON_ID}.json"
+          CACHE_FLAG=""
+          if [ "${CACHE_ONLY_TTS:-false}" = "true" ]; then
+            CACHE_FLAG="--cache-only"
+          fi
           if [ -f "$CLIPS_FILE" ]; then
             python3 scripts/ci_generate_tts.py \
               --clips-json "$CLIPS_FILE" \
@@ -185,14 +195,16 @@ jobs:
               --pad-sec "${PAD_SEC:-0.55}" \
               --transition-frames "${TRANSITION_FRAMES:-0}" \
               --voice-style "${VOICE_STYLE:-msa_tech}" \
-              --min-total-sec "${MIN_DURATION_SEC:-0}"
+              --min-total-sec "${MIN_DURATION_SEC:-0}" \
+              $CACHE_FLAG
           else
             python3 scripts/ci_generate_tts.py \
               --fps "${FPS_VAL:-24}" \
               --pad-sec "${PAD_SEC:-0.55}" \
               --transition-frames "${TRANSITION_FRAMES:-0}" \
               --voice-style "${VOICE_STYLE:-msa_tech}" \
-              --min-total-sec "${MIN_DURATION_SEC:-0}"
+              --min-total-sec "${MIN_DURATION_SEC:-0}" \
+              $CACHE_FLAG
           fi
 
       - name: Save TTS audio clips cache (including partial progress)

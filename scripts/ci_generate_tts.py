@@ -495,6 +495,7 @@ def main() -> None:
     parser.add_argument("--pad-sec", type=float, default=0.55)
     parser.add_argument("--transition-frames", type=int, default=0)
     parser.add_argument("--voice-style", choices=sorted(VOICE_STYLES.keys()), default="msa_tech")
+    parser.add_argument("--cache-only", action="store_true", help="Reuse cached .wav clips without calling Gemini TTS")
     args = parser.parse_args()
 
     audio_dir = Path(args.audio_dir)
@@ -508,8 +509,12 @@ def main() -> None:
     clips = load_clips(args.clips_json.strip() or None)
     ensure_sfx(audio_dir)
 
-    rot = GeminiKeyRotator()
-    print(f"ROTATOR_READY: {len(rot.keys)} key(s), 4-tier chain={rot.tts_tier_chain}", flush=True)
+    rot = None
+    if args.cache_only:
+        print("CACHE_ONLY_MODE: reusing cached audio clips (zero Gemini TTS API calls)", flush=True)
+    else:
+        rot = GeminiKeyRotator()
+        print(f"ROTATOR_READY: {len(rot.keys)} key(s), 4-tier chain={rot.tts_tier_chain}", flush=True)
 
     manifest = (
         json.loads(manifest_out.read_text(encoding="utf-8"))
@@ -535,6 +540,10 @@ def main() -> None:
                     passed_count += 1
                     print(f"[CACHE_HIT] {clip_id}.wav ({dur:.2f}s) QC=PASS", flush=True)
                     continue
+
+            if args.cache_only:
+                print(f"[CACHE_ONLY_FAIL] Missing or QC-failed cached audio for {clip_id}: {out_wav}", flush=True)
+                sys.exit(1)
 
             locked_tier = None
             last_qc_out = ""

@@ -40,6 +40,11 @@ export const LIGHT_AD_THEME = {
     amberSoft: "#FFFBEB",
     amberBorder: "#FDE68A",
     amberText: "#B45309",
+    waHeader: "#075E54",
+    waChatBg: "#EFEAE2",
+    waOutgoing: "#D9FDD3",
+    waBlueTick: "#38BDF8",
+    vodafoneRed: "#E60000",
   },
   spring: {
     snappy: { damping: 16, stiffness: 230, mass: 0.75 },
@@ -53,9 +58,9 @@ export const LIGHT_AD_THEME = {
     easeInOutCubic: [0.65, 0, 0.35, 1],
   },
   sfxVolume: {
-    whoosh: 0.14,
-    pop: 0.15,
-    tick: 0.13,
-    chime: 0.17,
+    whoosh: 0.15,
+    pop: 0.17,
+    tick: 0.15,
+    chime: 0.19,
   },
 };

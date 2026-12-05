@@ -11,6 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Circle, Polygon, Rect, Star } from "@remotion/shapes";
+import { CheckCheck, Wifi } from "lucide-react";
 import { FONT_CAIRO, LIGHT_AD_THEME } from "./automationAdTheme";
 
 const C = LIGHT_AD_THEME.colors;
@@ -45,7 +46,7 @@ const sampleTrack = (frame, keyframes, field, fallback) => {
 };
 
 /**
- * Virtual camera rig (clamped zoom, pan, and subtle 3D perspective).
+ * Virtual camera rig (clamped zoom 1.0->1.18, pan, and subtle 3D perspective).
  */
 export const CameraRig = ({ keyframes = [], children, style = {} }) => {
   const frame = useCurrentFrame();
@@ -83,7 +84,7 @@ const ClickRipple = ({ clickFrame, x, y, color = C.emerald }) => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const op = interpolate(frame, [clickFrame, clickFrame + 4, clickFrame + 18], [0, 0.75, 0], {
+  const op = interpolate(frame, [clickFrame, clickFrame + 4, clickFrame + 18], [0, 0.78, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -150,7 +151,7 @@ export const AnimatedCursor = ({
   }
 
   return (
-    <AbsoluteFill style={{ pointerEvents: "none", zIndex: 40, opacity: fadeIn * fadeOut }}>
+    <AbsoluteFill style={{ pointerEvents: "none", zIndex: 45, opacity: fadeIn * fadeOut }}>
       {clickFrames.map((cf) => {
         const cx = sampleTrack(cf, waypoints, "x", x);
         const cy = sampleTrack(cf, waypoints, "y", y);
@@ -209,13 +210,235 @@ export const ShineSweep = ({ triggerFrame = 10, durationFrames = 22, borderRadiu
           bottom: -20,
           width: "55%",
           background:
-            "linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.52) 50%, rgba(255,255,255,0) 100%)",
+            "linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%)",
           transform: `translate3d(${pct}%, 0, 0)`,
         }}
       />
     </div>
   );
 };
+
+/**
+ * Window-gated radial spark particle burst for payoff moments.
+ */
+export const SparkBurst = ({ triggerFrame = 0, color = C.emerald, accent = C.indigo }) => {
+  const frame = useCurrentFrame();
+  if (frame < triggerFrame || frame > triggerFrame + 28) return null;
+
+  const dist = interpolate(frame, [triggerFrame, triggerFrame + 26], [12, 92], {
+    easing: Easing.bezier(...LIGHT_AD_THEME.bezier.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const op = interpolate(frame, [triggerFrame, triggerFrame + 5, triggerFrame + 26], [0, 0.95, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const sc = interpolate(frame, [triggerFrame, triggerFrame + 10, triggerFrame + 26], [0.4, 1.1, 0.3], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const angles = [0, 60, 120, 180, 240, 300];
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: op,
+      }}
+    >
+      {angles.map((deg, idx) => {
+        const rad = (deg * Math.PI) / 180;
+        const tx = Math.cos(rad) * dist;
+        const ty = Math.sin(rad) * dist;
+        const fill = idx % 2 === 0 ? color : accent;
+        return (
+          <div
+            key={deg}
+            style={{
+              position: "absolute",
+              transform: `translate3d(${tx}px, ${ty}px, 0) scale(${sc})`,
+            }}
+          >
+            <Star points={4} innerRadius={4} outerRadius={10} fill={fill} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * Animated WhatsApp-style typing dots (...).
+ */
+export const TypingDots = ({ color = C.textMuted }) => {
+  const frame = useCurrentFrame();
+  return (
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+      {[0, 1, 2].map((i) => {
+        const y = Math.sin(frame * 0.34 + i * 1.1) * 2.6;
+        return (
+          <span
+            key={i}
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: 999,
+              background: color,
+              transform: `translate3d(0, ${y}px, 0)`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * Realistic smartphone mockup with bezel, Dynamic Island, status bar, WhatsApp header, and 3D tilt.
+ */
+export const RealisticPhoneMockup = ({
+  title = "واتساب الأعمال",
+  subtitle = "متصل الآن",
+  unreadCount = null,
+  headerColor = C.waHeader,
+  bodyBg = C.waChatBg,
+  rotateY = 0,
+  rotateX = 0,
+  width = "100%",
+  maxWidth = 520,
+  showWaHeader = true,
+  shineFrame = -1,
+  borderColor = "#334155",
+  children,
+}) => (
+  <div
+    style={{
+      width,
+      maxWidth,
+      margin: "0 auto",
+      background: "#0F172A",
+      border: `3px solid ${borderColor}`,
+      borderRadius: 34,
+      padding: 8,
+      boxShadow: "0 20px 44px rgba(15, 23, 42, 0.22)",
+      transform: `perspective(1100px) rotateY(${rotateY}deg) rotateX(${rotateX}deg)`,
+      position: "relative",
+    }}
+  >
+    {shineFrame >= 0 && <ShineSweep triggerFrame={shineFrame} durationFrames={22} borderRadius={34} />}
+    <div
+      style={{
+        background: bodyBg,
+        borderRadius: 26,
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* Status Bar + Dynamic Island */}
+      <div
+        dir="ltr"
+        style={{
+          background: showWaHeader ? headerColor : "#FFFFFF",
+          color: showWaHeader ? "#FFFFFF" : C.textPrimary,
+          padding: "8px 16px 4px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontFamily: FONT_CAIRO,
+          fontSize: 11.5,
+          fontWeight: 700,
+        }}
+      >
+        <span>9:41</span>
+        <div style={{ width: 78, height: 17, borderRadius: 999, background: "#0F172A" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+          <Wifi size={12} />
+          <div
+            style={{
+              width: 18,
+              height: 9,
+              borderRadius: 3,
+              border: `1.5px solid ${showWaHeader ? "#FFFFFF" : C.textPrimary}`,
+              padding: 1,
+            }}
+          >
+            <div style={{ width: "80%", height: "100%", background: C.emerald, borderRadius: 1 }} />
+          </div>
+        </div>
+      </div>
+
+      {/* WhatsApp / App Header */}
+      {showWaHeader && (
+        <div
+          dir="rtl"
+          style={{
+            background: headerColor,
+            color: "#FFFFFF",
+            padding: "8px 14px 10px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 999,
+                background: "rgba(255,255,255,0.18)",
+                border: "1.5px solid rgba(255,255,255,0.4)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontFamily: FONT_CAIRO,
+                fontSize: 15,
+                fontWeight: 800,
+              }}
+            >
+              م
+            </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontFamily: FONT_CAIRO, fontSize: 14.5, fontWeight: 800, lineHeight: 1.2 }}>
+                {title}
+              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                <span style={{ width: 6, height: 6, borderRadius: 999, background: "#4ADE80" }} />
+                <span style={{ fontFamily: FONT_CAIRO, fontSize: 11.5, fontWeight: 500, opacity: 0.9 }}>
+                  {subtitle}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {unreadCount !== null && (
+            <BiDiBadge color="#FFFFFF" bg={C.danger} border="#FCA5A5" style={{ fontSize: 12 }}>
+              {unreadCount}
+            </BiDiBadge>
+          )}
+        </div>
+      )}
+
+      {/* Screen Content */}
+      <div style={{ padding: "12px 12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+        {children}
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * WhatsApp blue double-check icon helper.
+ */
+export const BlueTicks = ({ size = 14 }) => <CheckCheck size={size} color={C.waBlueTick} />;
 
 /**
  * Bezier-eased numeric counter with tabular-nums and BiDi isolation.
@@ -289,7 +512,7 @@ export const BiDiBadge = ({
 );
 
 /**
- * Word unit component (never calls hooks inside .map()).
+ * Word unit component (never calls hooks inside mapped callbacks).
  */
 const WordToken = ({ word, index, delay, stepFrames, highlightWord, highlightColor, baseColor }) => {
   const frame = useCurrentFrame();
@@ -436,10 +659,10 @@ export const BreathingFloat = ({ children, amplitude = 0.015, periodFrames = 54,
 };
 
 /**
- * Subtle procedural SFX cue strictly between 0.12 and 0.18 volume.
+ * Subtle procedural SFX cue strictly between 0.14 and 0.20 volume.
  */
-export const SubtleSfx = ({ file, atFrame = 0, volume = 0.14, sceneDuration = 150 }) => {
-  const clampedVol = Math.max(0.12, Math.min(0.18, volume));
+export const SubtleSfx = ({ file, atFrame = 0, volume = 0.16, sceneDuration = 150 }) => {
+  const clampedVol = Math.max(0.14, Math.min(0.20, volume));
   const safeFrom = Math.max(0, Math.min(Math.max(0, sceneDuration - 4), atFrame));
   return (
     <Sequence from={safeFrom} durationInFrames={Math.max(4, sceneDuration - safeFrom)}>
@@ -479,7 +702,7 @@ export const SyncedBeatCaption = ({ beats = [] }) => {
       lang="ar"
       style={{
         position: "absolute",
-        bottom: 24,
+        bottom: 22,
         left: 34,
         right: 34,
         zIndex: 30,
@@ -495,14 +718,14 @@ export const SyncedBeatCaption = ({ beats = [] }) => {
           background: "rgba(255, 255, 255, 0.96)",
           border: `1.5px solid ${C.borderStrong}`,
           borderRadius: 999,
-          padding: "9px 22px",
+          padding: "8px 20px",
           boxShadow: "0 10px 26px rgba(15, 23, 42, 0.09)",
           display: "inline-flex",
           flexWrap: "wrap",
           justifyContent: "center",
           gap: 7,
           fontFamily: FONT_CAIRO,
-          fontSize: 18,
+          fontSize: 17.5,
           fontWeight: 800,
           color: C.textPrimary,
         }}
@@ -707,13 +930,13 @@ const TopSceneHeader = ({ badge, sceneNum, totalScenes, accentColor }) => {
       dir="rtl"
       style={{
         position: "absolute",
-        top: 22,
+        top: 20,
         left: 34,
         right: 34,
         zIndex: 25,
         display: "flex",
         flexDirection: "column",
-        gap: 8,
+        gap: 7,
         direction: "rtl",
       }}
     >
@@ -785,10 +1008,10 @@ export const LightAdShell = ({
       style={{
         direction: "rtl",
         position: "absolute",
-        top: 76,
+        top: 72,
         left: 34,
         right: 34,
-        bottom: beats && beats.length > 0 ? 86 : 42,
+        bottom: beats && beats.length > 0 ? 82 : 38,
         display: "flex",
         flexDirection: "column",
         zIndex: 10,

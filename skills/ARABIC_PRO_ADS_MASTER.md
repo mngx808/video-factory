@@ -55,16 +55,18 @@ When rules across the 3 skills conflict, resolve strictly in this order:
 
 ## V2 High-Retention SaaS Motion-Graphics Rules (Mandatory for All Future Ads)
 
-1. **2-Second Visual Beat Law (Anti-Static Rule):**
-   - Never leave the canvas static for more than `2.2s` (`66` frames @ `30fps`) without a distinct visual beat, state change, cursor click, numeric counter, or camera motion.
+### High-Retention Motion & Visual Density Standard
+
+1. **2-Second Visual Beat Rule:**
+   - NEVER hold a single static composition for more than `2–2.5` seconds (`60–75` frames @ `30fps`). Every scene must choreograph sequential micro-beats (elements popping, state flips, camera zooms, cursor clicks, or kinetic callout badges) synced to the voiceover cadence.
    - Divide every scene longer than `5s` into `3–5` voice-synced sub-beats proportional to the narration timeline.
-2. **Virtual Camera Choreography (`CameraRig`):**
-   - Use smooth clamped `scale` pushes (`1.00–1.12`), `(x, y)` spotlight pans, and subtle 3D perspective (`perspective(1100px)`) to guide viewer attention across sub-beats—never leave scenes as flat motionless slides.
-3. **Interactive SaaS Micro-UX:**
-   - Animate real SaaS interactions: `AnimatedCursor` + expanding `ClickRipple` on active buttons/rows/toggles, diagonal pure-gradient `ShineSweep` (zero heavy CSS `blur()`), animated dashed SVG data-flow arcs (`strokeDashoffset` + moving packets), and `tabular-nums` spring/bezier counters.
-4. **Voice-Synced Kinetic Beat Captions (`SyncedBeatCaption`):**
-   - Anchor concise `3–5` word RTL Arabic captions in the bottom safe zone synced to each `2–3s` narration beat, highlighting one keyword per beat.
-5. **Full-Timeline Subtle SFX Punctuation:**
-   - Trigger procedural Node.js SFX (`whoosh`, `pop`, `tick`, `chime` strictly at **`0.12–0.17` volume**) across all major sub-beats throughout the scene so pacing stays tactile while Egyptian Arabic VO stays 100% crystal clear.
-6. **Strict QA Invariants:**
-   - Keep `direction: "rtl"`, `@remotion/google-fonts/Cairo` (`500`, `700`, `800`), ZERO positive `letter-spacing` on Arabic, ZERO `scaleX` on text, ZERO heavy `blur()`, ZERO hooks inside `.map()`, clamped frame-driven `interpolate()`, and `TransitionSeries` overlap subtraction.
+2. **Virtual Camera Rig:**
+   - Wrap scene stages in a smooth camera transform (`scale` zooms `1.0 -> 1.18` on key UI highlights, subtle pan `translateX/Y`, gentle 3D tilt `perspective(1100px) rotateY(-6deg..6deg) rotateX(2deg..6deg)` on device mockups)—never flat motionless slide layouts.
+3. **Realistic Device & UI Density:**
+   - Always render authentic-looking smartphone mockups (bezel, notch/dynamic island, status bar, WhatsApp green header `#075E54`, unread red counters, typing dots `...`, blue double-check ticks, animated cursor/tap ripple, live progress bars, animated counters) instead of sparse floating boxes.
+4. **Kinetic Arabic Highlights:**
+   - Pop bold Cairo-800 accent keywords/pills synced to spoken punchlines (strict `direction: "rtl"`, ZERO positive Arabic `letter-spacing`, ZERO `scaleX` on text, ZERO heavy CSS `blur()`, ZERO hooks inside `.map()`, all frame-driven `interpolate()` strictly clamped).
+5. **Voice-Synced Beat Captions & Tight SFX Mix:**
+   - Anchor concise `3–5` word RTL Arabic captions in the bottom safe zone synced to each narration beat, and trigger procedural Node.js SFX (`whoosh.wav`, `pop.wav`, `tick.wav`, `chime.wav`) strictly at **`0.14–0.20` volume** on every major beat and click so Arabic VO remains crystal clear.
+6. **Transition Overlap Discipline:**
+   - Subtract `<TransitionSeries.Transition>` overlap frames `(N - 1) * transitionFrames` from `totalFrames` and reuse verified cached audio (`--cache-only`) when visuals are upgraded without script changes.
