@@ -1,0 +1,111 @@
+{
+  "version": "2.0.0",
+  "totalTracks": 8,
+  "totalBytes": 2877370,
+  "tracks": [
+    {
+      "id": "corporate_clean_light",
+      "file": "corporate_clean_light.mp3",
+      "bpm": 108,
+      "musicalKey": "C maj",
+      "mood": "Bright corporate explainer / clean SaaS light mode",
+      "recommendedFor": "Arabic explainers, Python & automation tutorials",
+      "durationSec": 31.111,
+      "bytes": 374013,
+      "recommendedVolume": 0.11,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "saas_upbeat_promo",
+      "file": "saas_upbeat_promo.mp3",
+      "bpm": 120,
+      "musicalKey": "G maj",
+      "mood": "Upbeat modern SaaS ad & product launch",
+      "recommendedFor": "WhatsApp / CRM automation ads & promos",
+      "durationSec": 32,
+      "bytes": 384670,
+      "recommendedVolume": 0.11,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "fintech_dark_pulse",
+      "file": "fintech_dark_pulse.mp3",
+      "bpm": 114,
+      "musicalKey": "A min",
+      "mood": "Sleek dark-tech / fintech & crypto analytics pulse",
+      "recommendedFor": "Dark-mode trading, AI & data hubs (Refs 1, 8, 10)",
+      "durationSec": 29.474,
+      "bytes": 354577,
+      "recommendedVolume": 0.1,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "lofi_coding_focus",
+      "file": "lofi_coding_focus.mp3",
+      "bpm": 86,
+      "musicalKey": "F maj7",
+      "mood": "Warm lo-fi Rhodes chill for coding & step-by-step lessons",
+      "recommendedFor": "Python coding walkthroughs & database lessons",
+      "durationSec": 27.907,
+      "bytes": 335769,
+      "recommendedVolume": 0.11,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "kinetic_ad_drive",
+      "file": "kinetic_ad_drive.mp3",
+      "bpm": 126,
+      "musicalKey": "E min",
+      "mood": "High-energy kinetic typography & B2B hook drive",
+      "recommendedFor": "Fast 15–30s hooks & problem agitation beats",
+      "durationSec": 30.476,
+      "bytes": 366489,
+      "recommendedVolume": 0.1,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "minimal_explainer_calm",
+      "file": "minimal_explainer_calm.mp3",
+      "bpm": 96,
+      "musicalKey": "D maj",
+      "mood": "Ultra-clean minimal piano/bell bed leaving wide space for dense Arabic VO",
+      "recommendedFor": "Academic economics, software design & dense narration",
+      "durationSec": 30,
+      "bytes": 360847,
+      "recommendedVolume": 0.1,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "canva_playful_bounce",
+      "file": "canva_playful_bounce.mp3",
+      "bpm": 116,
+      "musicalKey": "F maj",
+      "mood": "Playful Canva-style bouncy pizzicato & kalimba groove",
+      "recommendedFor": "Sticker-rich explainers, quizzes & showcase reels",
+      "durationSec": 28.966,
+      "bytes": 348308,
+      "recommendedVolume": 0.11,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    },
+    {
+      "id": "ambient_horizon_pad",
+      "file": "ambient_horizon_pad.mp3",
+      "bpm": 90,
+      "musicalKey": "C maj9",
+      "mood": "Beatless evolving warm ambient pad for B2B authority & outros",
+      "recommendedFor": "B2B executive ads, summaries & calm transitions",
+      "durationSec": 29.333,
+      "bytes": 352697,
+      "recommendedVolume": 0.11,
+      "seamlessLoop": true,
+      "license": "CC0-1.0 (Generated in video-factory)"
+    }
+  ]
+}
