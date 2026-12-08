@@ -19,7 +19,25 @@ Automated Arabic educational video production pipeline combining **Remotion (`v4
 - `GEMINI_KEY_1`, `GEMINI_KEY_2`, `GEMINI_KEY_3`, `GEMINI_KEY_4`
 
 ## Running CI/CD Render
-Trigger manually from the GitHub Actions tab or via `gh`:
+Trigger a single video manually from the GitHub Actions tab or via `gh`:
 ```bash
 gh workflow run render_video.yml -f lesson_id=lesson3 -f render_mode=chunked -f run_tts=true
+```
+
+## Unattended Cloud Batch (All 9 Explainers)
+`config/batch_explainers.json` defines all 9 explainer videos (`db_video1..4`, `sd_video1..5`), orchestrated by `.github/workflows/batch_explainers.yml`:
+- **Stage 1 (`plan`):** Validates all lesson JSONs and `Root.jsx` compositions.
+- **Stage 2 (`tts_batch`):** Runs Gemini TTS + Audio QC sequentially (`max-parallel: 1`) with shared cooldown state, cache reuse, and automatic retries.
+- **Stage 3 (`render_batch`):** Renders Remotion chunks in parallel (`max-parallel: 3`) with `ffprobe` validation.
+- **Stage 4 (`summarize_and_publish`):** Generates a consolidated Markdown report and publishes rendered `.mp4` files to a GitHub Release (`explainers-batch-<run_number>`).
+
+Dispatch once and close Termux immediately:
+```bash
+gh workflow run batch_explainers.yml
+```
+
+Resume only failed videos (or render a specific subset/series):
+```bash
+gh workflow run batch_explainers.yml -f videos=database
+gh workflow run batch_explainers.yml -f videos=db_video2,sd_video4
 ```

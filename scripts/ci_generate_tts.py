@@ -294,37 +294,45 @@ def generate_tts_with_rpm_wait(
     tiers: Optional[list[tuple[str, str]]] = None,
     timeout: int = 120,
     voice_style: str = "msa_tech",
+    max_rpm_wait_sec: int = 180,
+    max_rpm_retries: int = 2,
 ) -> tuple[dict, str, str, str]:
-    """Call Gemini TTS rotator tier-by-tier, sleeping once on short RPM cooldown before stepping down or failing."""
+    """Call Gemini TTS rotator tier-by-tier, sleeping on short RPM cooldowns before stepping down."""
     target_tiers = list(tiers) if tiers is not None else list(rot.tts_tier_chain)
     errors: list[str] = []
 
     for model, voice in target_tiers:
         single_tier = [(model, voice)]
         tier_text = format_tts_prompt(model, script_text, attempt, voice_style=voice_style)
-        try:
-            return rot.generate_tts_with_fallback(text=tier_text, tiers=single_tier, timeout=timeout)
-        except QuotaExhaustedError as exc:
-            wait_sec = _earliest_tier_cooldown(rot, single_tier)
-            if wait_sec is None:
-                match = re.search(r"Earliest retry in ~(\d+)s", str(exc))
-                if match:
-                    wait_sec = float(match.group(1))
-            if wait_sec is not None and 0 < wait_sec <= 120:
-                sleep_sec = min(int(math.ceil(wait_sec)) + 5, 95)
-                print(
-                    f"[RPM_WAIT] Short quota cooldown on {model} (~{int(wait_sec)}s); sleeping {sleep_sec}s before retry...",
-                    flush=True,
-                )
-                time.sleep(sleep_sec)
-                try:
-                    return rot.generate_tts_with_fallback(text=tier_text, tiers=single_tier, timeout=timeout)
-                except QuotaExhaustedError as retry_exc:
-                    _mark_tier_rpd_exhausted(rot, model)
-                    errors.append(f"{model}({voice}): {retry_exc}")
+        for rpm_try in range(max(0, max_rpm_retries) + 1):
+            try:
+                return rot.generate_tts_with_fallback(text=tier_text, tiers=single_tier, timeout=timeout)
+            except QuotaExhaustedError as exc:
+                wait_sec = _earliest_tier_cooldown(rot, single_tier)
+                if wait_sec is None:
+                    match = re.search(r"Earliest retry in ~(\d+)s", str(exc))
+                    if match:
+                        wait_sec = float(match.group(1))
+                if wait_sec is not None and wait_sec > max_rpm_wait_sec:
+                    print(
+                        f"[RPD_STEPDOWN] {model}({voice}) cooldown ~{int(wait_sec)}s > {max_rpm_wait_sec}s; stepping down.",
+                        flush=True,
+                    )
+                    errors.append(f"{model}({voice}): {exc}")
+                    break
+                if wait_sec is not None and 0 < wait_sec <= max_rpm_wait_sec and rpm_try < max_rpm_retries:
+                    sleep_sec = min(int(math.ceil(wait_sec)) + 5, 95)
+                    print(
+                        f"[RPM_WAIT] Short quota cooldown on {model} (~{int(wait_sec)}s); "
+                        f"sleeping {sleep_sec}s (retry {rpm_try + 1}/{max_rpm_retries})...",
+                        flush=True,
+                    )
+                    time.sleep(sleep_sec)
                     continue
-            errors.append(f"{model}({voice}): {exc}")
-            continue
+                if rpm_try >= max_rpm_retries:
+                    _mark_tier_rpd_exhausted(rot, model)
+                errors.append(f"{model}({voice}): {exc}")
+                break
 
     raise QuotaExhaustedError(
         "All TTS tiers in fallback chain exhausted: " + " || ".join(errors)
@@ -481,12 +489,22 @@ def build_timings(
     return out_obj
 
 
+def _write_json_atomic(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp_path.replace(path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="CI Gemini TTS generator with Audio QC gate")
     parser.add_argument("--audio-dir", default=str(REPO_ROOT / "remotion" / "public" / "audio"))
     parser.add_argument("--timings-out", default=str(REPO_ROOT / "remotion" / "src" / "timings.json"))
     parser.add_argument("--manifest-out", default=str(REPO_ROOT / "out" / "audio_manifest.json"))
     parser.add_argument("--clips-json", default="")
+    parser.add_argument("--lesson-id", default="")
+    parser.add_argument("--state-file", default="")
+    parser.add_argument("--status-out", default=str(REPO_ROOT / "out" / "tts_status.json"))
     parser.add_argument("--inter-clip-delay", type=float, default=3.0)
     parser.add_argument("--fps", type=int, default=24)
     parser.add_argument("--width", type=int, default=720)
@@ -495,27 +513,24 @@ def main() -> None:
     parser.add_argument("--pad-sec", type=float, default=0.55)
     parser.add_argument("--transition-frames", type=int, default=0)
     parser.add_argument("--voice-style", choices=sorted(VOICE_STYLES.keys()), default="msa_tech")
+    parser.add_argument("--max-rpm-wait-sec", type=int, default=180)
+    parser.add_argument("--max-rpm-retries", type=int, default=2)
     parser.add_argument("--cache-only", action="store_true", help="Reuse cached .wav clips without calling Gemini TTS")
     args = parser.parse_args()
 
     audio_dir = Path(args.audio_dir)
     timings_out = Path(args.timings_out)
     manifest_out = Path(args.manifest_out)
+    status_out = Path(args.status_out)
+    lesson_id = args.lesson_id.strip() or (
+        Path(args.clips_json).stem if args.clips_json.strip() else "lesson3"
+    )
 
     audio_dir.mkdir(parents=True, exist_ok=True)
     timings_out.parent.mkdir(parents=True, exist_ok=True)
     manifest_out.parent.mkdir(parents=True, exist_ok=True)
 
-    clips = load_clips(args.clips_json.strip() or None)
-    ensure_sfx(audio_dir)
-
-    rot = None
-    if args.cache_only:
-        print("CACHE_ONLY_MODE: reusing cached audio clips (zero Gemini TTS API calls)", flush=True)
-    else:
-        rot = GeminiKeyRotator()
-        print(f"ROTATOR_READY: {len(rot.keys)} key(s), 4-tier chain={rot.tts_tier_chain}", flush=True)
-
+    clips: list[tuple[str, str]] = []
     manifest = (
         json.loads(manifest_out.read_text(encoding="utf-8"))
         if manifest_out.is_file()
@@ -524,133 +539,188 @@ def main() -> None:
     manifest.setdefault("clips", {})
 
     passed_count = 0
-    with tempfile.TemporaryDirectory(prefix="ci_tts_") as tmpdir:
-        tmp = Path(tmpdir)
-        for clip_id, script_text in clips:
-            out_wav = audio_dir / f"{clip_id}.wav"
+    cache_hits = 0
+    new_clips_generated = 0
+    timings: Optional[dict] = None
+    tts_status = "failed"
+    status_error = ""
 
-            if out_wav.is_file() and out_wav.stat().st_size > 4096:
-                ok, _ = run_audio_qc(out_wav, script_text)
-                if ok:
-                    dur = ffprobe_duration(out_wav)
-                    info = manifest["clips"].get(clip_id, {})
-                    info["duration_sec"] = round(dur, 3)
-                    info["qc_passed"] = True
-                    manifest["clips"][clip_id] = info
-                    passed_count += 1
-                    print(f"[CACHE_HIT] {clip_id}.wav ({dur:.2f}s) QC=PASS", flush=True)
-                    continue
+    try:
+        clips = load_clips(args.clips_json.strip() or None)
+        ensure_sfx(audio_dir)
 
-            if args.cache_only:
-                print(f"[CACHE_ONLY_FAIL] Missing or QC-failed cached audio for {clip_id}: {out_wav}", flush=True)
-                sys.exit(1)
+        rot = None
+        if args.cache_only:
+            print("CACHE_ONLY_MODE: reusing cached audio clips (zero Gemini TTS API calls)", flush=True)
+        else:
+            state_arg = args.state_file.strip()
+            rot = GeminiKeyRotator(state_path=Path(state_arg)) if state_arg else GeminiKeyRotator()
+            print(f"ROTATOR_READY: {len(rot.keys)} key(s), 4-tier chain={rot.tts_tier_chain}", flush=True)
 
-            locked_tier = None
-            last_qc_out = ""
-            success = False
-            local_raw = tmp / f"{clip_id}_raw.wav"
-            local_clean = tmp / f"{clip_id}_clean.wav"
+        with tempfile.TemporaryDirectory(prefix="ci_tts_") as tmpdir:
+            tmp = Path(tmpdir)
+            for clip_id, script_text in clips:
+                out_wav = audio_dir / f"{clip_id}.wav"
 
-            for attempt in range(3):
-                if locked_tier is None:
-                    data, key_name, model_used, voice_used = generate_tts_with_rpm_wait(
-                        rot=rot,
-                        script_text=script_text,
-                        attempt=attempt,
-                        timeout=120,
-                        voice_style=args.voice_style,
-                    )
-                    locked_tier = (model_used, voice_used)
-                else:
-                    try:
+                if out_wav.is_file() and out_wav.stat().st_size > 4096:
+                    ok, _ = run_audio_qc(out_wav, script_text)
+                    if ok:
+                        dur = ffprobe_duration(out_wav)
+                        info = manifest["clips"].get(clip_id, {})
+                        info["duration_sec"] = round(dur, 3)
+                        info["qc_passed"] = True
+                        manifest["clips"][clip_id] = info
+                        passed_count += 1
+                        cache_hits += 1
+                        print(f"[CACHE_HIT] {clip_id}.wav ({dur:.2f}s) QC=PASS", flush=True)
+                        continue
+
+                if args.cache_only:
+                    status_error = f"Missing or QC-failed cached audio for {clip_id}: {out_wav}"
+                    print(f"[CACHE_ONLY_FAIL] {status_error}", flush=True)
+                    sys.exit(1)
+
+                locked_tier = None
+                last_qc_out = ""
+                success = False
+                local_raw = tmp / f"{clip_id}_raw.wav"
+                local_clean = tmp / f"{clip_id}_clean.wav"
+
+                for attempt in range(3):
+                    if locked_tier is None:
                         data, key_name, model_used, voice_used = generate_tts_with_rpm_wait(
                             rot=rot,
                             script_text=script_text,
                             attempt=attempt,
-                            tiers=[locked_tier],
                             timeout=120,
                             voice_style=args.voice_style,
-                        )
-                    except QuotaExhaustedError:
-                        print(
-                            f"[TIER_STEPDOWN] {clip_id}: locked tier {locked_tier[0]}/{locked_tier[1]} "
-                            f"exhausted HTTP 429 quota across all keys; stepping down through 4-tier chain.",
-                            flush=True,
-                        )
-                        data, key_name, model_used, voice_used = generate_tts_with_rpm_wait(
-                            rot=rot,
-                            script_text=script_text,
-                            attempt=attempt,
-                            tiers=None,
-                            timeout=120,
-                            voice_style=args.voice_style,
+                            max_rpm_wait_sec=args.max_rpm_wait_sec,
+                            max_rpm_retries=args.max_rpm_retries,
                         )
                         locked_tier = (model_used, voice_used)
+                    else:
+                        try:
+                            data, key_name, model_used, voice_used = generate_tts_with_rpm_wait(
+                                rot=rot,
+                                script_text=script_text,
+                                attempt=attempt,
+                                tiers=[locked_tier],
+                                timeout=120,
+                                voice_style=args.voice_style,
+                                max_rpm_wait_sec=args.max_rpm_wait_sec,
+                                max_rpm_retries=args.max_rpm_retries,
+                            )
+                        except QuotaExhaustedError:
+                            print(
+                                f"[TIER_STEPDOWN] {clip_id}: locked tier {locked_tier[0]}/{locked_tier[1]} "
+                                f"exhausted HTTP 429 quota across all keys; stepping down through 4-tier chain.",
+                                flush=True,
+                            )
+                            data, key_name, model_used, voice_used = generate_tts_with_rpm_wait(
+                                rot=rot,
+                                script_text=script_text,
+                                attempt=attempt,
+                                tiers=None,
+                                timeout=120,
+                                voice_style=args.voice_style,
+                                max_rpm_wait_sec=args.max_rpm_wait_sec,
+                                max_rpm_retries=args.max_rpm_retries,
+                            )
+                            locked_tier = (model_used, voice_used)
 
-                extract_pcm_to_raw_wav(data, local_raw)
-                clean_wav_natural_1x(local_raw, local_clean)
-                ok, qc_out = run_audio_qc(local_clean, script_text)
-                last_qc_out = qc_out
+                    extract_pcm_to_raw_wav(data, local_raw)
+                    clean_wav_natural_1x(local_raw, local_clean)
+                    ok, qc_out = run_audio_qc(local_clean, script_text)
+                    last_qc_out = qc_out
 
-                if ok:
-                    dur = ffprobe_duration(local_clean)
-                    shutil.copy2(local_clean, out_wav)
-                    manifest["clips"][clip_id] = {
-                        "model": model_used,
-                        "voice": voice_used,
-                        "key": key_name,
-                        "attempt": attempt + 1,
-                        "duration_sec": round(dur, 3),
-                        "qc_passed": True,
-                    }
-                    manifest_out.write_text(
-                        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-                        encoding="utf-8",
-                    )
-                    passed_count += 1
-                    print(
-                        f"[OK] {clip_id}.wav ({dur:.2f}s) "
-                        f"tier={model_used}/{voice_used} key={key_name} try={attempt + 1} QC=PASS",
-                        flush=True,
-                    )
-                    success = True
-                    if args.inter_clip_delay > 0:
-                        time.sleep(args.inter_clip_delay)
-                    break
+                    if ok:
+                        dur = ffprobe_duration(local_clean)
+                        shutil.copy2(local_clean, out_wav)
+                        manifest["clips"][clip_id] = {
+                            "model": model_used,
+                            "voice": voice_used,
+                            "key": key_name,
+                            "attempt": attempt + 1,
+                            "duration_sec": round(dur, 3),
+                            "qc_passed": True,
+                        }
+                        manifest_out.write_text(
+                            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                            encoding="utf-8",
+                        )
+                        passed_count += 1
+                        new_clips_generated += 1
+                        print(
+                            f"[OK] {clip_id}.wav ({dur:.2f}s) "
+                            f"tier={model_used}/{voice_used} key={key_name} try={attempt + 1} QC=PASS",
+                            flush=True,
+                        )
+                        success = True
+                        if args.inter_clip_delay > 0:
+                            time.sleep(args.inter_clip_delay)
+                        break
 
-                short_reason = " | ".join(qc_out.splitlines()[-3:])[:220]
-                print(f"[QC_RETRY {attempt + 1}/3] {clip_id} ({model_used}/{voice_used}): {short_reason}", flush=True)
-                time.sleep(1.5)
+                    short_reason = " | ".join(qc_out.splitlines()[-3:])[:220]
+                    print(f"[QC_RETRY {attempt + 1}/3] {clip_id} ({model_used}/{voice_used}): {short_reason}", flush=True)
+                    time.sleep(1.5)
 
-            if not success:
-                print(f"[HARD_FAIL] {clip_id} failed Audio QC after 3 attempts:\n{last_qc_out}", flush=True)
-                sys.exit(1)
+                if not success:
+                    status_error = f"{clip_id} failed Audio QC after 3 attempts: {last_qc_out[-300:]}"
+                    print(f"[HARD_FAIL] {clip_id} failed Audio QC after 3 attempts:\n{last_qc_out}", flush=True)
+                    sys.exit(1)
 
-    manifest_out.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+        manifest_out.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
 
-    timings = build_timings(
-        clips,
-        manifest["clips"],
-        args.fps,
-        args.width,
-        args.height,
-        min_total_sec=args.min_total_sec,
-        pad_sec=args.pad_sec,
-        transition_frames=args.transition_frames,
-    )
-    timings_out.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
+        timings = build_timings(
+            clips,
+            manifest["clips"],
+            args.fps,
+            args.width,
+            args.height,
+            min_total_sec=args.min_total_sec,
+            pad_sec=args.pad_sec,
+            transition_frames=args.transition_frames,
+        )
+        timings_out.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
+        tts_status = "success"
 
-    tiers_used = sorted(
-        {f"{v.get('model', 'cached')}/{v.get('voice', 'cached')}" for v in manifest["clips"].values()}
-    )
-    print(
-        f"ALL_AUDIO_DONE: {passed_count}/{len(clips)} QC=PASS | "
-        f"tiers={tiers_used} | total={timings['totalDurationSec']}s ({timings['totalFrames']}f)",
-        flush=True,
-    )
+        tiers_used = sorted(
+            {f"{v.get('model', 'cached')}/{v.get('voice', 'cached')}" for v in manifest["clips"].values()}
+        )
+        print(
+            f"ALL_AUDIO_DONE: {passed_count}/{len(clips)} QC=PASS | "
+            f"tiers={tiers_used} | total={timings['totalDurationSec']}s ({timings['totalFrames']}f)",
+            flush=True,
+        )
+    except SystemExit as exc:
+        if not status_error and exc.code not in (None, 0):
+            status_error = f"Exited with code {exc.code}"
+        raise
+    except BaseException as exc:
+        status_error = f"{exc.__class__.__name__}: {exc}"
+        raise
+    finally:
+        tiers_used = sorted(
+            {f"{v.get('model', 'cached')}/{v.get('voice', 'cached')}" for v in manifest.get("clips", {}).values()}
+        )
+        _write_json_atomic(
+            status_out,
+            {
+                "lesson_id": lesson_id,
+                "status": tts_status,
+                "clips_total": len(clips),
+                "clips_passed": passed_count,
+                "cache_hits": cache_hits,
+                "new_clips_generated": new_clips_generated,
+                "tiers_used": tiers_used,
+                "total_duration_sec": timings["totalDurationSec"] if timings else 0.0,
+                "total_frames": timings["totalFrames"] if timings else 0,
+                "error": status_error,
+            },
+        )
 
 
 if __name__ == "__main__":

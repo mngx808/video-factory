@@ -11,6 +11,7 @@ after all keys exhaust the current tier's model quota.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import time
@@ -195,8 +196,18 @@ class GeminiKeyRotator:
         timeout: int = 90,
         key_in_query: bool = False,
         scope: str = "global",
+        ci_network_retries: Optional[int] = None,
     ) -> tuple[dict[str, Any], str]:
         """Execute a Gemini REST request, rotating to the next key on HTTP 429/quota/5xx."""
+        if ci_network_retries is None:
+            try:
+                max_net_retries = max(0, int(os.environ.get("GEMINI_CI_NETWORK_RETRIES", "0")))
+            except ValueError:
+                max_net_retries = 0
+        else:
+            max_net_retries = max(0, int(ci_network_retries))
+        net_failures = 0
+
         candidates = self._ordered_candidates(scope=scope)
         if not candidates:
             now = time.time()
@@ -255,7 +266,14 @@ class GeminiKeyRotator:
                             pass
                     if e.code == 429 and any(
                         t in err_txt.upper()
-                        for t in ("PERDAY", "PER_DAY", "DAILY", "RPD", "PER_MODEL_PER_DAY")
+                        for t in (
+                            "PERDAY",
+                            "PER_DAY",
+                            "DAILY",
+                            "RPD",
+                            "PER_MODEL_PER_DAY",
+                            "REQUESTSPERDAY",
+                        )
                     ):
                         cd = 3600.0 * 6
                     self.state.setdefault("cooldowns", {})[self._cd_key(entry["fp"], scope)] = now + cd
@@ -270,9 +288,30 @@ class GeminiKeyRotator:
                 raise RotatorError(
                     f"HTTP {e.code} on {entry['name']} ({url.split('?')[0]}): {short_err}"
                 ) from e
-            except urllib.error.URLError as e:
+            except (
+                urllib.error.URLError,
+                TimeoutError,
+                ConnectionError,
+                http.client.HTTPException,
+                json.JSONDecodeError,
+            ) as e:
+                reason = getattr(e, "reason", e)
+                if max_net_retries <= 0:
+                    raise NetworkError(
+                        f"Network error ({reason}) — stopped without retrying."
+                    ) from e
+                net_failures += 1
+                errors.append(f"{entry['name']}(fp:{entry['fp']}) NET: {reason}")
+                if net_failures <= max_net_retries:
+                    self.state.setdefault("cooldowns", {})[
+                        self._cd_key(entry["fp"], scope)
+                    ] = time.time() + 20.0
+                    self.state["next_index"] = (idx + 1) % len(self.keys)
+                    self._save_state()
+                    time.sleep(5.0)
+                    continue
                 raise NetworkError(
-                    f"Network error ({e.reason}) — stopped without retrying."
+                    f"Network error ({reason}) after {net_failures} CI attempts."
                 ) from e
 
         raise QuotaExhaustedError(
