@@ -1,23 +1,31 @@
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import {
+  AnimatedSticker,
   FONT_AR,
   LIGHT_THEME,
   LightCanvas,
   Ltr,
+  MusicBed,
   SceneStage,
+  SfxCue,
   SurfaceCard,
   UniversalChrome,
 } from "../lib";
 import {
   BurstBadgeSticker,
   DoodleBracket,
+  GuideOrbTrail,
   HandDrawnArrow,
   HandDrawnCircle,
   HandDrawnUnderline,
+  HandTapGesture,
   HighlighterSwipe,
+  MetricPopCard,
+  NotificationToastSticker,
   PointerTapSticker,
   ReactionSticker,
+  RibbonBannerSticker,
   SparkleCluster,
   SpeechBubbleSticker,
   StampSticker,
@@ -110,15 +118,42 @@ export const StickerKitShowcase = () => {
 
   return (
     <AbsoluteFill>
+      {/* Audio Layer: seamless VO-safe music bed + beat-synced SFX cues */}
+      <MusicBed
+        name="canva_playful_bounce"
+        volume={0.1}
+        fadeInFrames={18}
+        fadeOutFrames={24}
+        totalFrames={TOTAL_FRAMES}
+      />
+      <SfxCue name="whoosh_fast" at={4} leadFrames={2} volume={0.16} />
+      <SfxCue name="pop_bubble" at={36} leadFrames={2} volume={0.17} />
+      <SfxCue name="notify_whatsapp" at={122} leadFrames={2} volume={0.17} />
+      <SfxCue name="ui_confirm_1" at={152} leadFrames={2} volume={0.18} />
+      <SfxCue name="stamp_thud" at={205} leadFrames={2} volume={0.18} />
+      <SfxCue name="confetti_pop" at={210} leadFrames={2} volume={0.17} />
+
       {/* Layers 1 & 2: Modern Light animated dot-grid + orbital depth arcs */}
       <LightCanvas mood={mood} dotSpeed={0.32} />
       <ShowcaseOrbitalGeometry />
+      <GuideOrbTrail
+        waypoints={[
+          { x: 640, y: 150 },
+          { x: 110, y: 310 },
+          { x: 590, y: 510 },
+          { x: 140, y: 740 },
+        ]}
+        startFrame={6}
+        durationFrames={270}
+        color="#F45D5D"
+        trailColor="#FCA5A5"
+      />
 
       <UniversalChrome
         mood={mood}
-        lessonLabel="مكتبة الملصقات التفاعلية"
-        sectionTitle="Canva Sticker & Arrow Kit v1"
-        footerLabel="Visual DNA · 2s Beat Standard"
+        lessonLabel="مكتبة الملصقات والصوتيات"
+        sectionTitle="Canva Sticker & Audio Kit v2"
+        footerLabel="Visual DNA v2 · 85 Lottie · 95 SFX · 8 Beds"
         sceneNum={beat + 1}
         totalScenes={5}
         globalFrame={frame}
@@ -210,6 +245,20 @@ export const StickerKitShowcase = () => {
               </SpeechBubbleSticker>
             </div>
 
+            <div style={{ position: "absolute", left: 12, top: 4 }}>
+              <AnimatedSticker name="rocket" size={64} delay={18} exitFrame={118} entrance="tumble" />
+            </div>
+
+            <div style={{ position: "absolute", right: 20, top: 196 }}>
+              <RibbonBannerSticker
+                text="مكتبة كانفا متكاملة"
+                subtext="v2.0"
+                palette="larkPrism"
+                delay={54}
+                exitFrame={118}
+              />
+            </div>
+
             <div style={{ position: "absolute", left: 165, top: 6, width: 220 }}>
               <HandDrawnArrow
                 x1={190}
@@ -287,6 +336,25 @@ export const StickerKitShowcase = () => {
               </div>
             </div>
           </SurfaceCard>
+          <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 10 }}>
+            <NotificationToastSticker
+              appName="WhatsApp Bot"
+              title="رد فوري على العميل"
+              message="تم تأكيد الطلب تلقائياً"
+              badgeCount={3}
+              delay={12}
+              exitFrame={74}
+            />
+            <MetricPopCard
+              label="سرعة الاستجابة"
+              value="0.8s"
+              delta="+92%"
+              palette="stakeCoral"
+              delay={20}
+              exitFrame={74}
+            />
+            <HandTapGesture x={28} y={14} tapFrame={38} delay={16} color="#4F46E5" size={46} />
+          </div>
         </Sequence>
 
         {/* Beat 4 & 5 (175-300f): Curved/S-Curve Arrows + Burst Badge + Stamp + Sparkles + Tape */}

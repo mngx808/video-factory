@@ -3,7 +3,7 @@
  * Harmonized with v4_modern_light & Visual DNA Reference Analysis (config/visual_dna_profile.json)
  */
 
-export const STICKER_KIT_VERSION = "1.0.0";
+export const STICKER_KIT_VERSION = "2.0.0";
 
 export const STICKER_PALETTES = {
   modernLight: {
@@ -70,6 +70,39 @@ export const STICKER_PALETTES = {
     secondary: "#F472B6",
     highlight: "#BAE6FD",
     border: "#0369A1",
+    dieCut: "#FFFFFF",
+  },
+  cobaltMesh: {
+    name: "Cobalt Mesh (Ref 8)",
+    bg: "#E8EEF9",
+    tint: "#DBEAFE",
+    ink: "#050B18",
+    accent: "#3B6FE8",
+    secondary: "#38BDF8",
+    highlight: "#BFDBFE",
+    border: "#1E3A8A",
+    dieCut: "#FFFFFF",
+  },
+  larkPrism: {
+    name: "Lark Prism (Ref 9)",
+    bg: "#FFFBEB",
+    tint: "#FEF3C7",
+    ink: "#0F172A",
+    accent: "#6366F1",
+    secondary: "#EC4899",
+    highlight: "#FDE68A",
+    border: "#312E81",
+    dieCut: "#FFFFFF",
+  },
+  stakeCoral: {
+    name: "Stake Coral (Ref 10)",
+    bg: "#F5F3FF",
+    tint: "#EDE9FE",
+    ink: "#1E1B4B",
+    accent: "#F45D5D",
+    secondary: "#10B981",
+    highlight: "#FECDD3",
+    border: "#4C1D95",
     dieCut: "#FFFFFF",
   },
 };

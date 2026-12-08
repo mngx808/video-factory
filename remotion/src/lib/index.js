@@ -10,5 +10,19 @@ export {
   ConfettiBurst,
   SocialBadge,
   STICKER_CATALOG,
+  STICKER_CATEGORIES,
+  getStickersByCategory,
+  SFX_CATALOG as PROCEDURAL_SFX_CATALOG,
+  MUSIC_CATALOG as PROCEDURAL_MUSIC_CATALOG,
   HandDrawnArrow as RoughHandDrawnArrow,
 } from "./CanvaMotionKit";
+export {
+  SFX_CATALOG,
+  SFX_CATEGORIES,
+  MUSIC_CATALOG,
+  SfxCue,
+  MusicBed,
+  getSfxPath,
+  getMusicPath,
+  getSfxByCategory,
+} from "./AudioKit";

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-Programmatic Visual-Reference ("Visual DNA") Extractor for mngx808/video-factory.
+Programmatic Visual-Reference ("Visual DNA" v2.0) Extractor for mngx808/video-factory.
 
 Uses only Python 3 stdlib + local ffmpeg/ffprobe (zero external dependencies) to extract
-format, color/theme polarity, scene pacing, temporal motion cadence, and audio loudness
-across all reference MP4s, then synthesizes config/visual_dna_profile.json and
-docs/visual_dna_analysis.md.
+format, orientation, color/theme polarity, scene pacing, temporal motion cadence, and
+deep audio signature across all unique reference MP4s (MD5-deduplicated), then synthesizes
+config/visual_dna_profile.json and docs/visual_dna_analysis.md.
 """
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -28,6 +29,14 @@ def is_colorful(r: int, g: int, b: int) -> bool:
     return (max(r, g, b) - min(r, g, b)) >= 38
 
 
+def classify_orientation(w: int, h: int) -> str:
+    if w < h:
+        return "9:16 Vertical"
+    if abs(w - h) <= 16:
+        return "1:1 Square"
+    return "16:9 Widescreen"
+
+
 def classify_theme(avg_y: float) -> str:
     if avg_y >= 155.0:
         return "LIGHT"
@@ -38,12 +47,19 @@ def classify_theme(avg_y: float) -> str:
 
 def derive_role_takeaway(record: dict) -> str:
     theme = record["tone"]["theme"]
+    orient = record["format"]["orientation"]
     still = record["cadence"]["still_pct"]
     burst = record["cadence"]["burst_pct"]
     edge = record["cadence"]["edge_density"]
     flips = record["cadence"]["polarity_flips"]
     beat = record["cadence"]["median_motion_beat_sec"]
+    crest = record["audio"].get("crest_factor_db")
 
+    if orient == "9:16 Vertical" and theme in ("HYBRID/MID", "LIGHT"):
+        return (
+            f"Vertical 9:16 fintech/SaaS explainer ({flips} polarity flips, {beat}s motion beats) "
+            f"blending cobalt/light mesh typography holds ({still}% still) with dark-mode UI reveals."
+        )
     if theme == "LIGHT" and edge >= 10.0:
         return (
             f"High-edge crisp light-mode SaaS UI ({edge} edge proxy) with continuous fluid motion "
@@ -56,7 +72,7 @@ def derive_role_takeaway(record: dict) -> str:
         )
     if theme == "HYBRID/MID":
         return (
-            f"Focused pastel/violet UI card study with {still}% deliberate stillness holds "
+            f"Focused pastel/UI card & workflow study with {still}% deliberate stillness holds "
             f"and clean {beat}s motion cadence."
         )
     if burst >= 30:
@@ -69,9 +85,10 @@ def derive_role_takeaway(record: dict) -> str:
             f"Long-form 2D explainer arc with {flips} light/dark scene polarity flips, "
             f"{record['pacing']['scene_cuts']} cuts, and {still}% reading holds."
         )
+    crest_note = f", crest {crest} dB" if crest is not None else ""
     return (
         f"Dark-mode product storytelling with {still}% stillness holds for claim comprehension "
-        f"and {beat}s visual beats."
+        f"and {beat}s visual beats{crest_note}."
     )
 
 
@@ -176,8 +193,8 @@ def analyze_video(path: Path) -> dict:
             if is_colorful(r, g, b):
                 accent_counter[(qr, qg, qb)] += 1
 
-    top_base = [rgb_to_hex(*c) for c, _ in bg_counter.most_common(4)]
-    top_accents = [rgb_to_hex(*c) for c, _ in accent_counter.most_common(4)]
+    top_base = [rgb_to_hex(*c) for c, _ in bg_counter.most_common(5)]
+    top_accents = [rgb_to_hex(*c) for c, _ in accent_counter.most_common(5)]
 
     # 4. Temporal motion cadence (32x18 RGB24 @ 2fps if dur>40 else 4fps)
     cad_fps = 2.0 if dur > 40.0 else 4.0
@@ -227,22 +244,60 @@ def analyze_video(path: Path) -> dict:
 
     q_len = max(1, len(lumas) // 4)
     luma_arc = [round(statistics.mean(lumas[k * q_len : (k + 1) * q_len]), 1) for k in range(4)]
+    total_l = max(1, len(lumas))
+    dark_frames_pct = round(sum(1 for y in lumas if y < 95.0) * 100.0 / total_l, 1)
+    mid_frames_pct = round(sum(1 for y in lumas if 95.0 <= y < 155.0) * 100.0 / total_l, 1)
+    light_frames_pct = round(sum(1 for y in lumas if y >= 155.0) * 100.0 / total_l, 1)
 
-    # 5. Audio loudness
-    audio_info = {"has_audio": bool(audio_streams), "mean_volume_db": None, "max_volume_db": None}
+    # 5. Deep audio signature (loudness, crest factor, silence %)
+    audio_info = {
+        "has_audio": bool(audio_streams),
+        "channels": int(audio_streams[0].get("channels", 0)) if audio_streams else 0,
+        "sample_rate": int(audio_streams[0].get("sample_rate", 0)) if audio_streams and audio_streams[0].get("sample_rate") else 0,
+        "mean_volume_db": None,
+        "max_volume_db": None,
+        "crest_factor_db": None,
+        "silence_pct": None,
+        "audio_profile": "no_audio",
+    }
     if audio_streams:
         proc_vol = subprocess.run(
-            ["ffmpeg", "-v", "info", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+            [
+                "ffmpeg",
+                "-v",
+                "info",
+                "-i",
+                str(path),
+                "-af",
+                "volumedetect,silencedetect=n=-35dB:d=0.4",
+                "-f",
+                "null",
+                "-",
+            ],
             capture_output=True,
             text=True,
             check=True,
         )
         m_mean = re.search(r"mean_volume:\s*([-\d.]+)", proc_vol.stderr)
         m_max = re.search(r"max_volume:\s*([-\d.]+)", proc_vol.stderr)
+        sil_durs = [float(x) for x in re.findall(r"silence_duration:\s*([\d.]+)", proc_vol.stderr)]
+        sil_pct = round(min(100.0, sum(sil_durs) * 100.0 / max(0.1, dur)), 1)
+        audio_info["silence_pct"] = sil_pct
         if m_mean:
             audio_info["mean_volume_db"] = float(m_mean.group(1))
         if m_max:
             audio_info["max_volume_db"] = float(m_max.group(1))
+        if audio_info["mean_volume_db"] is not None and audio_info["max_volume_db"] is not None:
+            mean_db = audio_info["mean_volume_db"]
+            max_db = audio_info["max_volume_db"]
+            if mean_db <= -60.0:
+                audio_info["audio_profile"] = "silent_track"
+            else:
+                crest = round(max_db - mean_db, 1)
+                audio_info["crest_factor_db"] = crest
+                audio_info["audio_profile"] = (
+                    "punchy_sfx_and_music" if crest >= 12.0 else "continuous_bed_or_vo"
+                )
 
     record = {
         "filename": path.name,
@@ -250,6 +305,7 @@ def analyze_video(path: Path) -> dict:
             "width": w,
             "height": h,
             "aspect_ratio": round(w / max(1, h), 2),
+            "orientation": classify_orientation(w, h),
             "duration_sec": round(dur, 2),
             "fps": fps,
             "size_kb": size_kb,
@@ -258,6 +314,9 @@ def analyze_video(path: Path) -> dict:
             "theme": classify_theme(avg_y),
             "avg_luma_yavg": avg_y,
             "avg_saturation": avg_sat,
+            "dark_frames_pct": dark_frames_pct,
+            "mid_frames_pct": mid_frames_pct,
+            "light_frames_pct": light_frames_pct,
             "dominant_base_hex": top_base,
             "vibrant_accent_hex": top_accents,
         },
@@ -285,22 +344,29 @@ def analyze_video(path: Path) -> dict:
     return record
 
 
-def synthesize_profile(records: list[dict], refs_dir: Path) -> dict:
+def synthesize_profile(records: list[dict], refs_dir: Path, duplicates_skipped: list[dict]) -> dict:
     med_beat = round(statistics.median([r["cadence"]["median_motion_beat_sec"] for r in records]), 2)
     med_still = round(statistics.median([r["cadence"]["still_pct"] for r in records]), 1)
     med_smooth = round(statistics.median([r["cadence"]["smooth_pct"] for r in records]), 1)
     med_burst = round(statistics.median([r["cadence"]["burst_pct"] for r in records]), 1)
-    audible_means = [
-        r["audio"]["mean_volume_db"]
-        for r in records
+    audible_recs = [
+        r for r in records
         if r["audio"]["mean_volume_db"] is not None and r["audio"]["mean_volume_db"] > -60.0
     ]
+    audible_means = [r["audio"]["mean_volume_db"] for r in audible_recs]
+    audible_crests = [
+        r["audio"]["crest_factor_db"] for r in audible_recs
+        if r["audio"]["crest_factor_db"] is not None
+    ]
+    med_mean_db = round(statistics.median(audible_means), 1) if audible_means else -14.0
+    med_crest_db = round(statistics.median(audible_crests), 1) if audible_crests else 13.5
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "2.0.0",
         "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_dir": str(refs_dir),
         "reference_count": len(records),
+        "duplicates_skipped": duplicates_skipped,
         "synthesized_laws": {
             "micro_beat_target_sec": med_beat,
             "recommended_beat_window_sec": [0.75, 2.0],
@@ -310,10 +376,19 @@ def synthesize_profile(records: list[dict], refs_dir: Path) -> dict:
                 "kinetic_burst": med_burst,
             },
             "polarity_flip_note": (
-                "High-performing explainers (Refs 1, 2, 6, 7) pair clean dark/light polarity flips "
-                "or focal card contrast with 28-44% stillness holds so text/UI claims register."
+                "High-performing explainers (Refs 1, 2, 6, 7, 8, 9, 10) pair clean dark/light polarity flips "
+                "or focal card contrast with 25-44% stillness holds so text/UI claims register."
             ),
-            "audible_reference_mean_db": round(statistics.mean(audible_means), 1) if audible_means else -14.0,
+            "audible_reference_mean_db": med_mean_db,
+            "audio_dna_summary": {
+                "audible_refs": len(audible_recs),
+                "median_mean_db": med_mean_db,
+                "median_crest_factor_db": med_crest_db,
+                "target_vo_mix_guidance": (
+                    "Master SFX around -14 to -16 dB peak-limited and mix in Remotion at 0.14-0.20 volume; "
+                    "keep VO-friendly music beds with a -3 dB speech pocket at 0.08-0.12 volume."
+                ),
+            },
             "palette_clusters": {
                 "modernLight": {
                     "base": "#F8FAFC",
@@ -327,12 +402,36 @@ def synthesize_profile(records: list[dict], refs_dir: Path) -> dict:
                 "violetPop": {"base": "#7C3AED", "accent": "#8B5CF6", "tint": "#EDE9FE", "source": "Refs 3 & 7"},
                 "sunburst": {"base": "#FEF3C7", "accent": "#F59E0B", "ink": "#B45309"},
                 "coralAlert": {"base": "#FEE2E2", "accent": "#EF4444", "ink": "#991B1B"},
+                "cobaltMesh": {
+                    "base": "#E8EEF9",
+                    "dark": "#050B18",
+                    "primary": "#3B6FE8",
+                    "accent": "#38BDF8",
+                    "source": "Ref 8 (TradeLocker 9:16)",
+                },
+                "larkPrism": {
+                    "solar": "#F59E0B",
+                    "cyan": "#38BDF8",
+                    "indigo": "#6366F1",
+                    "magenta": "#EC4899",
+                    "outro": "#FFFFFF",
+                    "source": "Ref 9 (Lark Suite)",
+                },
+                "stakeCoral": {
+                    "base": "#2E1065",
+                    "surface": "#FFFFFF",
+                    "comet": "#F45D5D",
+                    "lavender": "#EDE9FE",
+                    "accent": "#10B981",
+                    "source": "Ref 10 (StakeSeeker)",
+                },
             },
             "canva_kit_mapping": {
                 "kinetic_burst_entrances": "StickerMotion (pop, stomp, tumble) in 10-16 frames with spring overshoot",
-                "micro_beat_annotations": "HandDrawnArrow (curved, loop, sCurve), HandDrawnUnderline, HandDrawnCircle",
-                "stillness_hold_anchors": "StickyNoteSticker, SpeechBubbleSticker, BurstBadgeSticker with subtle idle float/boil",
-                "payoff_accents": "StampSticker (stomp + impact micro-shake), SparkleCluster, PointerTapSticker",
+                "micro_beat_annotations": "HandDrawnArrow, HandDrawnUnderline, HandDrawnCircle, CircularSpotlightLoupe",
+                "stillness_hold_anchors": "StickyNoteSticker, SpeechBubbleSticker, BurstBadgeSticker, RibbonBannerSticker, MetricPopCard",
+                "payoff_accents": "StampSticker, SparkleCluster, PointerTapSticker, HandTapGesture, GuideOrbTrail",
+                "saas_architecture_views": "IsometricUiStack, NetworkHubGrid, AvatarRailBadge, NotificationToastSticker",
                 "arabic_rtl_emphasis": "HighlighterSwipe (rtl sweep) and HandDrawnUnderline (rtl sweep) preserving Cairo ligatures",
             },
         },
@@ -343,43 +442,59 @@ def synthesize_profile(records: list[dict], refs_dir: Path) -> dict:
 def render_markdown(profile: dict) -> str:
     laws = profile["synthesized_laws"]
     refs = profile["references"]
+    dupes = profile.get("duplicates_skipped", [])
+    aud_sum = laws.get("audio_dna_summary", {})
+    n_refs = profile["reference_count"]
+
     lines = [
-        "# Visual DNA Reference Analysis (`refs/`)",
+        "# Visual DNA Reference Analysis (`refs/` — v2.0 Deep Pass)",
         "",
         f"- **Generated:** `{profile['generated_at']}`",
         f"- **Source Directory:** `{profile['source_dir']}`",
-        f"- **Videos Analyzed:** `{profile['reference_count']}`",
-        f"- **Machine-Readable Profile:** `config/visual_dna_profile.json`",
+        f"- **Unique Videos Analyzed:** `{n_refs}` (MD5-deduplicated; `{len(dupes)}` exact duplicate skipped)" if dupes else f"- **Unique Videos Analyzed:** `{n_refs}`",
+        f"- **Machine-Readable Profile:** `config/visual_dna_profile.json` (`schema {profile['schema_version']}`)",
         "",
+    ]
+    if dupes:
+        lines.append("> **Deduplicated Files:** " + ", ".join(f"`{d['filename']}` == `{d['duplicate_of']}`" for d in dupes))
+        lines.append("")
+
+    lines.extend([
         "## 1. Executive Summary & Cross-Reference Comparison",
         "",
-        "| # | Reference | Res / FPS | Dur | Tone (`YAVG`) | Still / Smooth / Burst | Motion Beat | Cuts | Dominant Accents |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-    ]
+        "| # | Reference | Res / Orient / FPS | Dur | Tone (`YAVG`) | Still / Smooth / Burst | Motion Beat | Cuts | Audio (`Mean` / `Crest`) | Dominant Accents |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ])
 
     for idx, r in enumerate(refs, 1):
-        short = r["filename"][:38] + ("..." if len(r["filename"]) > 38 else "")
+        short = r["filename"][:36] + ("..." if len(r["filename"]) > 36 else "")
         f = r["format"]
         t = r["tone"]
         c = r["cadence"]
         p = r["pacing"]
+        a = r["audio"]
         acc = ", ".join(f"`{hx}`" for hx in t["vibrant_accent_hex"][:3]) or "—"
+        aud_cell = (
+            f"{a['mean_volume_db']}dB / {a['crest_factor_db']}dB"
+            if a["crest_factor_db"] is not None
+            else (a["audio_profile"].replace("_", " "))
+        )
         lines.append(
-            f"| {idx} | {short} | {f['width']}x{f['height']} @ {f['fps']} | {f['duration_sec']}s | "
+            f"| {idx} | {short} | {f['width']}x{f['height']} ({f['orientation'].split()[0]}) @ {f['fps']} | {f['duration_sec']}s | "
             f"{t['theme']} ({t['avg_luma_yavg']}) | {c['still_pct']}% / {c['smooth_pct']}% / {c['burst_pct']}% | "
-            f"{c['median_motion_beat_sec']}s | {p['scene_cuts']} | {acc} |"
+            f"{c['median_motion_beat_sec']}s | {p['scene_cuts']} | {aud_cell} | {acc} |"
         )
 
     lines.extend([
         "",
-        "## 2. Six Extracted Visual DNA Laws -> Remotion & Canva Kit Rules",
+        "## 2. Extracted Visual DNA Laws -> Remotion, Sticker & Audio Kit Rules",
         "",
-        f"1. **Micro-Beat Cadence (`{laws['micro_beat_target_sec']}s` median beat):** Across all 7 references, visual attention resets every `0.75s–2.0s` (median `{laws['micro_beat_target_sec']}s`), matching our 2-second visual beat standard. Use `HandDrawnArrow`, `HighlighterSwipe`, and `ReactionSticker` as beat punctuation between main cards.",
-        f"2. **Hold-Then-Pop Rhythm (`{laws['cadence_mix_median_pct']['still_hold']}%` Still / `{laws['cadence_mix_median_pct']['smooth_motion']}%` Smooth / `{laws['cadence_mix_median_pct']['kinetic_burst']}%` Burst):** References balance crisp kinetic entrances (`19–38%` bursts in Refs 1, 2, 4, 6, 7) with `28–44%` readability holds. `StickerMotion` uses `10–16f` spring entrances followed by clean holds or subtle `boil`/`breathe` idles.",
-        "3. **Crisp UI Surface Edge Density (`8.6–12.3` in Refs 2–5):** High-clarity SaaS UI videos keep sharp rectangular card boundaries, high-contrast strokes, and die-cut outlines rather than muddy gradients or heavy blurs. Our `StickyNoteSticker`, `SpeechBubbleSticker`, and `StickerPillTag` enforce crisp `2–3px` borders + hard offset shadows.",
-        "4. **Color Polarity & Accent Discipline:** Dark tech explainers (Refs 1, 4, 7) pair deep slate/obsidian bases with a single electric mint/violet accent (`#08F8B8`, `#8888F8`), while crisp light UI demos (Refs 2, 5) pair `#F8FAFC`/`#D8D8E8` bases with sky/pink/indigo accents. All 6 cluster palettes are encoded in `remotion/src/lib/stickers/tokens.js`.",
-        "5. **Contrast Polarity Flips (`2–8` flips in Refs 1, 2, 6, 7):** Top storytelling explainers alternate surface values (`LumaArc`) between problem agitation and solution payoff—mapped to `StampSticker` (`stomp` impact), `HandDrawnCircle` callouts, and `SparkleCluster` bursts.",
-        f"6. **Punchy Audio-Visual Sync (`{laws['audible_reference_mean_db']} dB` avg):** Audible references hit tightly around `-8.4 dB` to `-17.0 dB` mean loudness with sharp transient hits. Pair `StickerMotion` pop/stomp peaks with `remotion/public/sfx/*.wav` triggered `2–3` frames ahead.",
+        f"1. **Micro-Beat Cadence (`{laws['micro_beat_target_sec']}s` median beat):** Across all `{n_refs}` unique references, visual attention resets every `0.75s–2.0s` (median `{laws['micro_beat_target_sec']}s`). Use `HandDrawnArrow`, `HighlighterSwipe`, `GuideOrbTrail`, and `AnimatedSticker` as beat punctuation.",
+        f"2. **Hold-Then-Pop Rhythm (`{laws['cadence_mix_median_pct']['still_hold']}%` Still / `{laws['cadence_mix_median_pct']['smooth_motion']}%` Smooth / `{laws['cadence_mix_median_pct']['kinetic_burst']}%` Burst):** References balance crisp kinetic entrances with readability holds. `StickerMotion` uses `10–16f` spring entrances followed by clean holds or subtle `boil`/`breathe` idles.",
+        "3. **Crisp UI Surface Edge Density & Isometric Depth (Refs 2, 5, 8, 9, 10):** High-clarity SaaS UI demos combine sharp card borders (`2–3px`) with 3D-exploded stacks (`IsometricUiStack`) and perspective topology grids (`NetworkHubGrid`).",
+        "4. **Color Polarity & Chapter Mood Discipline:** All 9 palette clusters (including `cobaltMesh`, `larkPrism`, and `stakeCoral` from Refs 8–10) are encoded in `remotion/src/lib/stickers/tokens.js`.",
+        "5. **Contrast Polarity Flips & Guide Orbs (Refs 1, 2, 6, 7, 8, 10):** Long explainers anchor continuity using a traveling kinetic sphere (`GuideOrbTrail`) and intentional dark/light or accent-flash shifts.",
+        f"6. **Punchy Audio-Visual Sync (`{aud_sum.get('median_mean_db', -14.0)} dB` median mean, `{aud_sum.get('median_crest_factor_db', 13.5)} dB` median crest):** Audible refs pair crisp transient SFX (`0.14–0.20` vol) with continuous VO-safe beds (`0.08–0.12` vol) via `AudioKit.jsx` (`<SfxCue>`, `<MusicBed>`).",
         "",
         "## 3. Per-Video Visual DNA Breakdown",
         "",
@@ -392,16 +507,16 @@ def render_markdown(profile: dict) -> str:
         c = r["cadence"]
         a = r["audio"]
         vol = (
-            f"mean `{a['mean_volume_db']} dB`, max `{a['max_volume_db']} dB`"
-            if a["mean_volume_db"] is not None
-            else "no audio track"
+            f"{a['audio_profile']} (`{a['channels']}ch @ {a['sample_rate']}Hz`, mean `{a['mean_volume_db']} dB`, max `{a['max_volume_db']} dB`, crest `{a['crest_factor_db']} dB`, silence `{a['silence_pct']}%`)"
+            if a["crest_factor_db"] is not None
+            else f"{a['audio_profile']} (mean `{a['mean_volume_db']} dB`)" if a["mean_volume_db"] is not None else "no audio track"
         )
         lines.extend([
             f"### Ref {idx}: `{r['filename']}`",
-            f"- **Format:** `{f['width']}x{f['height']}` (AR `{f['aspect_ratio']}`), `{f['duration_sec']}s`, `{f['fps']} fps`, `{f['size_kb']} KB`",
-            f"- **Tone & Palette:** `{t['theme']}` (`YAVG={t['avg_luma_yavg']}/255`, `SATAVG={t['avg_saturation']}`) | Base: {', '.join(f'`{x}`' for x in t['dominant_base_hex'])} | Accents: {', '.join(f'`{x}`' for x in t['vibrant_accent_hex'])}",
+            f"- **Format:** `{f['width']}x{f['height']}` ({f['orientation']}, AR `{f['aspect_ratio']}`), `{f['duration_sec']}s`, `{f['fps']} fps`, `{f['size_kb']} KB`",
+            f"- **Tone & Palette:** `{t['theme']}` (`YAVG={t['avg_luma_yavg']}/255`, `SATAVG={t['avg_saturation']}`, Dark/Mid/Light `{t['dark_frames_pct']}%/{t['mid_frames_pct']}%/{t['light_frames_pct']}%`) | Base: {', '.join(f'`{x}`' for x in t['dominant_base_hex'])} | Accents: {', '.join(f'`{x}`' for x in t['vibrant_accent_hex'])}",
             f"- **Pacing & Cadence:** `{p['scene_cuts']}` scene cuts (`{p['cuts_per_min']}/min`), `{c['motion_beats_count']}` motion beats (median `{c['median_motion_beat_sec']}s`), Still `{c['still_pct']}%` / Smooth `{c['smooth_pct']}%` / Burst `{c['burst_pct']}%`, Polarity flips `{c['polarity_flips']}`, Edge density `{c['edge_density']}`, Luma arc `{c['luma_arc_q1_q4']}`",
-            f"- **Audio:** {vol}",
+            f"- **Audio Signature:** {vol}",
             f"- **Design Takeaway:** {r['takeaway']}",
             "",
         ])
@@ -410,7 +525,7 @@ def render_markdown(profile: dict) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Extract Visual DNA from reference MP4 videos.")
+    parser = argparse.ArgumentParser(description="Extract Visual DNA v2.0 from reference MP4 videos.")
     parser.add_argument(
         "--refs-dir",
         default=os.path.expanduser("~/storage/shared/Download/refs"),
@@ -438,12 +553,27 @@ def main() -> int:
         print(f"ERROR: no .mp4 files found in {refs_dir}", file=sys.stderr)
         return 1
 
+    seen_md5: dict[str, str] = {}
+    unique_mp4s: list[Path] = []
+    duplicates_skipped: list[dict] = []
+    for mp4 in mp4s:
+        digest = hashlib.md5(mp4.read_bytes()).hexdigest()
+        if digest in seen_md5:
+            duplicates_skipped.append({
+                "filename": mp4.name,
+                "duplicate_of": seen_md5[digest],
+                "md5": digest,
+            })
+        else:
+            seen_md5[digest] = mp4.name
+            unique_mp4s.append(mp4)
+
     records = []
-    for idx, mp4 in enumerate(mp4s, 1):
-        print(f"[{idx}/{len(mp4s)}] Analyzing {mp4.name} ...", flush=True)
+    for idx, mp4 in enumerate(unique_mp4s, 1):
+        print(f"[{idx}/{len(unique_mp4s)}] Analyzing {mp4.name} ...", flush=True)
         records.append(analyze_video(mp4))
 
-    profile = synthesize_profile(records, refs_dir)
+    profile = synthesize_profile(records, refs_dir, duplicates_skipped)
     md_text = render_markdown(profile)
 
     out_json = Path(args.out_json).expanduser().resolve()

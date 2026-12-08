@@ -898,3 +898,773 @@ export const PointerTapSticker = ({
     </StickerMotion>
   );
 };
+
+/**
+ * 10. Angled Canva promo/section ribbon banner with folded back tails.
+ */
+export const RibbonBannerSticker = ({
+  text = "ميزة جديدة",
+  subtext = "",
+  palette = "modernLight",
+  bg = null,
+  textColor = "#FFFFFF",
+  rotateDeg = -2.5,
+  rtl = true,
+  delay = 0,
+  exitFrame = null,
+  style = {},
+}) => {
+  const pal = getStickerPalette(palette);
+  const fill = bg || pal.accent;
+
+  return (
+    <StickerMotion
+      entrance="pop"
+      idle="breathe"
+      delay={delay}
+      exitFrame={exitFrame}
+      tiltDeg={rotateDeg}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "0 22px",
+        }}
+      >
+        <svg
+          width="28"
+          height="46"
+          viewBox="0 0 28 46"
+          style={{ position: "absolute", left: 0, top: 8, pointerEvents: "none" }}
+        >
+          <polygon points="0,4 28,4 28,42 0,42 10,23" fill={pal.border} opacity="0.88" />
+        </svg>
+        <svg
+          width="28"
+          height="46"
+          viewBox="0 0 28 46"
+          style={{ position: "absolute", right: 0, top: 8, pointerEvents: "none" }}
+        >
+          <polygon points="0,4 28,4 18,23 28,42 0,42" fill={pal.border} opacity="0.88" />
+        </svg>
+        <div
+          style={{
+            position: "relative",
+            background: fill,
+            color: textColor,
+            border: `2.5px solid ${pal.border}`,
+            borderRadius: 10,
+            padding: "9px 24px",
+            boxShadow: STICKER_SHADOWS.hardOffset,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+            fontFamily: rtl ? FONT_AR : FONT_MONO,
+          }}
+        >
+          <span style={{ fontSize: 19, fontWeight: 900 }}>{text}</span>
+          {subtext ? (
+            <span
+              dir="ltr"
+              style={{
+                display: "inline-block",
+                unicodeBidi: "isolate",
+                fontVariantNumeric: "tabular-nums",
+                fontFamily: FONT_MONO,
+                fontSize: 13,
+                fontWeight: 800,
+                background: "rgba(255,255,255,0.22)",
+                borderRadius: 999,
+                padding: "2px 9px",
+              }}
+            >
+              {subtext}
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </StickerMotion>
+  );
+};
+
+/**
+ * 11. Die-cut tilted price/offer tag with punched eyelet hole and tabular LTR value.
+ */
+export const PriceTagSticker = ({
+  value = "499 EGP",
+  label = "عرض الإطلاق",
+  oldValue = "",
+  palette = "sunburst",
+  rotateDeg = -5,
+  rtl = true,
+  delay = 0,
+  exitFrame = null,
+  style = {},
+}) => {
+  const pal = getStickerPalette(palette);
+
+  return (
+    <StickerMotion
+      entrance="tumble"
+      idle="float"
+      delay={delay}
+      exitFrame={exitFrame}
+      tiltDeg={rotateDeg}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          flexDirection: "column",
+          gap: 4,
+          background: pal.bg,
+          color: pal.ink,
+          border: `2.5px solid ${pal.border}`,
+          outline: `4px solid ${pal.dieCut}`,
+          borderRadius: 16,
+          padding: "12px 18px 12px 34px",
+          boxShadow: STICKER_SHADOWS.dieCut,
+          fontFamily: rtl ? FONT_AR : FONT_MONO,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 11,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 12,
+            height: 12,
+            borderRadius: 999,
+            background: "#FFFFFF",
+            border: `2.5px solid ${pal.border}`,
+          }}
+        />
+        <span style={{ fontSize: 12, fontWeight: 800, color: pal.secondary }}>{label}</span>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <span
+            dir="ltr"
+            style={{
+              display: "inline-block",
+              unicodeBidi: "isolate",
+              fontVariantNumeric: "tabular-nums",
+              fontFamily: FONT_MONO,
+              fontSize: 22,
+              fontWeight: 900,
+              color: pal.ink,
+            }}
+          >
+            {value}
+          </span>
+          {oldValue ? (
+            <span
+              dir="ltr"
+              style={{
+                display: "inline-block",
+                unicodeBidi: "isolate",
+                fontVariantNumeric: "tabular-nums",
+                fontFamily: FONT_MONO,
+                fontSize: 13,
+                fontWeight: 700,
+                textDecoration: "line-through",
+                opacity: 0.65,
+              }}
+            >
+              {oldValue}
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </StickerMotion>
+  );
+};
+
+/**
+ * 12. Animated SVG radial donut ring with clamped count-up percentage (tabular LTR).
+ */
+export const ProgressRingSticker = ({
+  percent = 92,
+  label = "نسبة الإنجاز",
+  size = 118,
+  color = "#10B981",
+  trackColor = "#E2E8F0",
+  delay = 0,
+  duration = 28,
+  rtl = true,
+  exitFrame = null,
+  style = {},
+}) => {
+  const frame = useCurrentFrame();
+  const safePercent = Math.max(0, Math.min(100, percent));
+  const progress = interpolate(frame, [delay, delay + Math.max(1, duration)], [0, 1], {
+    easing: Easing.bezier(...CANVA_BEZIER.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const currentPct = Math.round(safePercent * progress);
+  const strokeWidth = 10;
+  const r = (size - strokeWidth) / 2;
+  const circ = 2 * Math.PI * r;
+  const dashOffset = circ * (1 - (safePercent / 100) * progress);
+
+  return (
+    <StickerMotion
+      entrance="pop"
+      idle="none"
+      delay={delay}
+      exitFrame={exitFrame}
+      style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 8, ...style }}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: size,
+          height: size,
+          background: "#FFFFFF",
+          borderRadius: 999,
+          border: "2.5px solid #0F172A",
+          boxShadow: STICKER_SHADOWS.dieCut,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trackColor} strokeWidth={strokeWidth} />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={dashOffset}
+          />
+        </svg>
+        <span
+          dir="ltr"
+          style={{
+            position: "absolute",
+            display: "inline-block",
+            unicodeBidi: "isolate",
+            fontVariantNumeric: "tabular-nums",
+            fontFamily: FONT_MONO,
+            fontSize: Math.round(size * 0.23),
+            fontWeight: 900,
+            color: "#0F172A",
+          }}
+        >
+          {currentPct}%
+        </span>
+      </div>
+      {label ? (
+        <span
+          dir={rtl ? "rtl" : "ltr"}
+          lang={rtl ? "ar" : "en"}
+          style={{
+            fontFamily: rtl ? FONT_AR : FONT_MONO,
+            fontSize: 13,
+            fontWeight: 800,
+            color: "#0F172A",
+            background: "#FFFFFF",
+            border: "2px solid #0F172A",
+            borderRadius: 999,
+            padding: "2px 10px",
+          }}
+        >
+          {label}
+        </span>
+      ) : null}
+    </StickerMotion>
+  );
+};
+
+const ChecklistRowItem = ({ text, itemDelay, accent, ink, rtl }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (frame < itemDelay) {
+    return (
+      <div style={{ opacity: 0, height: 24, display: "flex", alignItems: "center" }}>
+        <span>{text}</span>
+      </div>
+    );
+  }
+  const p = spring({ frame: frame - itemDelay, fps, config: CANVA_SPRINGS.snappy });
+  const tx = interpolate(p, [0, 1], [rtl ? 16 : -16, 0]);
+  const op = interpolate(p, [0, 0.5, 1], [0, 1, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        opacity: op,
+        transform: `translate3d(${tx}px, 0, 0)`,
+      }}
+    >
+      <div
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: 6,
+          background: accent,
+          color: "#FFFFFF",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}
+      >
+        <CheckVectorIcon size={13} strokeWidth={3} />
+      </div>
+      <span style={{ fontSize: 14, fontWeight: 700, color: ink }}>{text}</span>
+    </div>
+  );
+};
+
+/**
+ * 13. Crisp bordered Canva checklist card with staggered child rows (zero hooks in .map).
+ */
+export const ChecklistCardSticker = ({
+  title = "خطوات التشغيل",
+  items = ["ربط الحساب", "ضبط الرد التلقائي", "إطلاق الحملة"],
+  palette = "modernLight",
+  delay = 0,
+  stagger = 8,
+  rtl = true,
+  exitFrame = null,
+  style = {},
+}) => {
+  const pal = getStickerPalette(palette);
+
+  return (
+    <StickerMotion
+      entrance="rise"
+      idle="none"
+      delay={delay}
+      exitFrame={exitFrame}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          background: pal.bg,
+          border: `2.5px solid ${pal.border}`,
+          borderRadius: 16,
+          padding: "14px 18px",
+          boxShadow: STICKER_SHADOWS.hardOffset,
+          fontFamily: rtl ? FONT_AR : FONT_MONO,
+          minWidth: 230,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 15,
+            fontWeight: 900,
+            color: pal.accent,
+            borderBottom: `1.5px solid ${pal.tint}`,
+            paddingBottom: 6,
+          }}
+        >
+          {title}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {items.map((item, idx) => (
+            <ChecklistRowItem
+              key={`${idx}-${item}`}
+              text={item}
+              itemDelay={delay + 8 + idx * stagger}
+              accent={pal.secondary}
+              ink={pal.ink}
+              rtl={rtl}
+            />
+          ))}
+        </div>
+      </div>
+    </StickerMotion>
+  );
+};
+
+/**
+ * 14. Live ticking urgency/quiz countdown pill with pulsing ring and tabular LTR counter.
+ */
+export const CountdownBadgeSticker = ({
+  seconds = 4,
+  label = "الوقت المتبقي",
+  palette = "coralAlert",
+  delay = 0,
+  fpsOverride = null,
+  rtl = true,
+  exitFrame = null,
+  style = {},
+}) => {
+  const frame = useCurrentFrame();
+  const { fps: videoFps } = useVideoConfig();
+  const fps = fpsOverride || videoFps;
+  const elapsedSec = Math.max(0, (frame - delay) / Math.max(1, fps));
+  const remaining = Math.max(0, Math.ceil(seconds - elapsedSec));
+  const formatted = `00:${String(remaining).padStart(2, "0")}`;
+  const pal = getStickerPalette(palette);
+  const pulse = 1 + 0.05 * Math.sin(Math.max(0, frame - delay) * 0.35);
+
+  return (
+    <StickerMotion
+      entrance="pop"
+      idle="none"
+      delay={delay}
+      exitFrame={exitFrame}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          background: pal.bg,
+          color: pal.ink,
+          border: `2.5px solid ${pal.border}`,
+          borderRadius: 999,
+          padding: "7px 16px",
+          boxShadow: STICKER_SHADOWS.dieCut,
+          fontFamily: rtl ? FONT_AR : FONT_MONO,
+        }}
+      >
+        <span style={{ fontSize: 14, fontWeight: 800 }}>{label}</span>
+        <span
+          dir="ltr"
+          style={{
+            display: "inline-block",
+            unicodeBidi: "isolate",
+            fontVariantNumeric: "tabular-nums",
+            fontFamily: FONT_MONO,
+            fontSize: 16,
+            fontWeight: 900,
+            background: pal.accent,
+            color: "#FFFFFF",
+            borderRadius: 999,
+            padding: "2px 10px",
+            transform: `scale(${remaining > 0 ? pulse : 1})`,
+          }}
+        >
+          {formatted}
+        </span>
+      </div>
+    </StickerMotion>
+  );
+};
+
+/**
+ * 15. StakeSeeker-inspired crisp pop-out KPI card with animated SVG mini-sparkline.
+ */
+export const MetricPopCard = ({
+  label = "معدل التحويل",
+  value = "+248%",
+  delta = "+34%",
+  positive = true,
+  sparkline = [18, 26, 22, 38, 34, 52, 68],
+  palette = "stakeCoral",
+  delay = 0,
+  exitFrame = null,
+  rtl = true,
+  style = {},
+}) => {
+  const frame = useCurrentFrame();
+  const pal = getStickerPalette(palette);
+  const drawProg = interpolate(frame, [delay + 6, delay + 28], [0, 1], {
+    easing: Easing.bezier(...CANVA_BEZIER.easeOutExpo),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const w = 136;
+  const h = 38;
+  const minV = Math.min(...sparkline);
+  const maxV = Math.max(...sparkline, minV + 1);
+  const pts = sparkline
+    .map((v, idx) => {
+      const px = (idx / Math.max(1, sparkline.length - 1)) * w;
+      const py = h - 4 - ((v - minV) / (maxV - minV)) * (h - 8);
+      return `${px.toFixed(1)},${py.toFixed(1)}`;
+    })
+    .join(" ");
+
+  const lineColor = positive ? "#10B981" : "#EF4444";
+
+  return (
+    <StickerMotion
+      entrance="pop"
+      idle="float"
+      delay={delay}
+      exitFrame={exitFrame}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          background: "#FFFFFF",
+          border: `2.5px solid ${pal.border}`,
+          borderRadius: 16,
+          padding: "12px 16px",
+          boxShadow: STICKER_SHADOWS.softCard,
+          fontFamily: rtl ? FONT_AR : FONT_MONO,
+          display: "flex",
+          flexDirection: "column",
+          gap: 6,
+          minWidth: 190,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <span style={{ fontSize: 13, fontWeight: 800, color: "#475569" }}>{label}</span>
+          <span
+            dir="ltr"
+            style={{
+              display: "inline-block",
+              unicodeBidi: "isolate",
+              fontVariantNumeric: "tabular-nums",
+              fontFamily: FONT_MONO,
+              fontSize: 12,
+              fontWeight: 900,
+              color: lineColor,
+              background: positive ? "#ECFDF5" : "#FEF2F2",
+              borderRadius: 999,
+              padding: "2px 8px",
+            }}
+          >
+            {delta}
+          </span>
+        </div>
+        <span
+          dir="ltr"
+          style={{
+            display: "inline-block",
+            unicodeBidi: "isolate",
+            fontVariantNumeric: "tabular-nums",
+            fontFamily: FONT_MONO,
+            fontSize: 24,
+            fontWeight: 900,
+            color: "#0F172A",
+          }}
+        >
+          {value}
+        </span>
+        <svg width={w} height={h} style={{ overflow: "visible" }}>
+          <polyline
+            fill="none"
+            stroke={lineColor}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={pts}
+            strokeDasharray="260"
+            strokeDashoffset={260 * (1 - drawProg)}
+          />
+        </svg>
+      </div>
+    </StickerMotion>
+  );
+};
+
+/**
+ * 16. Canva testimonial / insight quote card with oversized SVG quotation mark badge.
+ */
+export const QuoteCardSticker = ({
+  quote = "وفرنا ٣ ساعات يومياً في الرد على الرسائل",
+  author = "أحمد منصور",
+  role = "مدير متجر إلكتروني",
+  palette = "violetPop",
+  rotateDeg = 1.5,
+  delay = 0,
+  exitFrame = null,
+  rtl = true,
+  style = {},
+}) => {
+  const pal = getStickerPalette(palette);
+
+  return (
+    <StickerMotion
+      entrance="rise"
+      idle="none"
+      delay={delay}
+      exitFrame={exitFrame}
+      tiltDeg={rotateDeg}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          position: "relative",
+          background: "#FFFFFF",
+          border: `2.5px solid ${pal.border}`,
+          borderRadius: 18,
+          padding: "16px 18px 14px",
+          boxShadow: STICKER_SHADOWS.hardOffset,
+          fontFamily: rtl ? FONT_AR : FONT_MONO,
+          maxWidth: 320,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: -13,
+            right: rtl ? 16 : undefined,
+            left: rtl ? undefined : 16,
+            background: pal.accent,
+            color: "#FFFFFF",
+            borderRadius: 999,
+            width: 28,
+            height: 28,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: `2px solid ${pal.border}`,
+            fontFamily: FONT_MONO,
+            fontSize: 16,
+            fontWeight: 900,
+          }}
+        >
+          “
+        </div>
+        <div style={{ fontSize: 15, fontWeight: 800, color: "#0F172A", lineHeight: 1.45, marginTop: 4 }}>
+          {quote}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#475569" }}>
+          <strong style={{ color: pal.accent }}>{author}</strong>
+          {role ? <span>· {role}</span> : null}
+        </div>
+      </div>
+    </StickerMotion>
+  );
+};
+
+/**
+ * 17. Realistic floating WhatsApp/SaaS notification toast banner with unread counter pill.
+ */
+export const NotificationToastSticker = ({
+  appName = "WhatsApp Bot",
+  title = "عميل جديد سأل عن السعر",
+  message = "تم إرسال التفاصيل ورابط الحجز تلقائياً",
+  time = "الآن",
+  badgeCount = 1,
+  accentColor = "#10B981",
+  delay = 0,
+  exitFrame = null,
+  rtl = true,
+  style = {},
+}) => {
+  return (
+    <StickerMotion
+      entrance="slideRight"
+      idle="none"
+      delay={delay}
+      exitFrame={exitFrame}
+      style={style}
+    >
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        lang={rtl ? "ar" : "en"}
+        style={{
+          background: "#FFFFFF",
+          border: "2px solid #0F172A",
+          borderRadius: 16,
+          padding: "10px 14px",
+          boxShadow: STICKER_SHADOWS.dieCut,
+          fontFamily: rtl ? FONT_AR : FONT_MONO,
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          minWidth: 280,
+          maxWidth: 360,
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            width: 38,
+            height: 38,
+            borderRadius: 11,
+            background: accentColor,
+            color: "#FFFFFF",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <Zap size={20} strokeWidth={2.5} />
+          {badgeCount > 0 ? (
+            <span
+              dir="ltr"
+              style={{
+                position: "absolute",
+                top: -6,
+                left: -6,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                unicodeBidi: "isolate",
+                fontVariantNumeric: "tabular-nums",
+                fontFamily: FONT_MONO,
+                fontSize: 11,
+                fontWeight: 900,
+                background: "#EF4444",
+                color: "#FFFFFF",
+                border: "2px solid #FFFFFF",
+                borderRadius: 999,
+                minWidth: 19,
+                height: 19,
+                padding: "0 4px",
+              }}
+            >
+              {badgeCount}
+            </span>
+          ) : null}
+        </div>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+            <span
+              dir="ltr"
+              style={{
+                display: "inline-block",
+                unicodeBidi: "isolate",
+                fontFamily: FONT_MONO,
+                fontSize: 11,
+                fontWeight: 800,
+                color: accentColor,
+              }}
+            >
+              {appName}
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B" }}>{time}</span>
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 900, color: "#0F172A" }}>{title}</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>{message}</div>
+        </div>
+      </div>
+    </StickerMotion>
+  );
+};

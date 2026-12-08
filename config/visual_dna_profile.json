@@ -1,8 +1,15 @@
 {
-  "schema_version": "1.0.0",
-  "generated_at": "2026-12-08T21:36:32Z",
+  "schema_version": "2.0.0",
+  "generated_at": "2026-12-08T22:24:49Z",
   "source_dir": "/storage/emulated/0/Download/refs",
-  "reference_count": 7,
+  "reference_count": 10,
+  "duplicates_skipped": [
+    {
+      "filename": "1M  impressions - all from turning a complex product into a simple story._That_s what clean motion design does [Video] _ Diseño de supermercado_ Diseño de(.mp4",
+      "duplicate_of": "1M  impressions - all from turning a complex product into a simple story. That_s what clean motion design does [Video] _ Diseño de supermercado_ Diseño de(.mp4",
+      "md5": "9849701bb5a05cc4ddb46b0420dfecfe"
+    }
+  ],
   "synthesized_laws": {
     "micro_beat_target_sec": 1.25,
     "recommended_beat_window_sec": [
@@ -10,12 +17,18 @@
       2.0
     ],
     "cadence_mix_median_pct": {
-      "still_hold": 28.3,
-      "smooth_motion": 50.5,
-      "kinetic_burst": 20.7
+      "still_hold": 32.2,
+      "smooth_motion": 44.8,
+      "kinetic_burst": 20.9
     },
-    "polarity_flip_note": "High-performing explainers (Refs 1, 2, 6, 7) pair clean dark/light polarity flips or focal card contrast with 28-44% stillness holds so text/UI claims register.",
-    "audible_reference_mean_db": -13.6,
+    "polarity_flip_note": "High-performing explainers (Refs 1, 2, 6, 7, 8, 9, 10) pair clean dark/light polarity flips or focal card contrast with 25-44% stillness holds so text/UI claims register.",
+    "audible_reference_mean_db": -14.6,
+    "audio_dna_summary": {
+      "audible_refs": 8,
+      "median_mean_db": -14.6,
+      "median_crest_factor_db": 14.2,
+      "target_vo_mix_guidance": "Master SFX around -14 to -16 dB peak-limited and mix in Remotion at 0.14-0.20 volume; keep VO-friendly music beds with a -3 dB speech pocket at 0.08-0.12 volume."
+    },
     "palette_clusters": {
       "modernLight": {
         "base": "#F8FAFC",
@@ -50,13 +63,37 @@
         "base": "#FEE2E2",
         "accent": "#EF4444",
         "ink": "#991B1B"
+      },
+      "cobaltMesh": {
+        "base": "#E8EEF9",
+        "dark": "#050B18",
+        "primary": "#3B6FE8",
+        "accent": "#38BDF8",
+        "source": "Ref 8 (TradeLocker 9:16)"
+      },
+      "larkPrism": {
+        "solar": "#F59E0B",
+        "cyan": "#38BDF8",
+        "indigo": "#6366F1",
+        "magenta": "#EC4899",
+        "outro": "#FFFFFF",
+        "source": "Ref 9 (Lark Suite)"
+      },
+      "stakeCoral": {
+        "base": "#2E1065",
+        "surface": "#FFFFFF",
+        "comet": "#F45D5D",
+        "lavender": "#EDE9FE",
+        "accent": "#10B981",
+        "source": "Ref 10 (StakeSeeker)"
       }
     },
     "canva_kit_mapping": {
       "kinetic_burst_entrances": "StickerMotion (pop, stomp, tumble) in 10-16 frames with spring overshoot",
-      "micro_beat_annotations": "HandDrawnArrow (curved, loop, sCurve), HandDrawnUnderline, HandDrawnCircle",
-      "stillness_hold_anchors": "StickyNoteSticker, SpeechBubbleSticker, BurstBadgeSticker with subtle idle float/boil",
-      "payoff_accents": "StampSticker (stomp + impact micro-shake), SparkleCluster, PointerTapSticker",
+      "micro_beat_annotations": "HandDrawnArrow, HandDrawnUnderline, HandDrawnCircle, CircularSpotlightLoupe",
+      "stillness_hold_anchors": "StickyNoteSticker, SpeechBubbleSticker, BurstBadgeSticker, RibbonBannerSticker, MetricPopCard",
+      "payoff_accents": "StampSticker, SparkleCluster, PointerTapSticker, HandTapGesture, GuideOrbTrail",
+      "saas_architecture_views": "IsometricUiStack, NetworkHubGrid, AvatarRailBadge, NotificationToastSticker",
       "arabic_rtl_emphasis": "HighlighterSwipe (rtl sweep) and HandDrawnUnderline (rtl sweep) preserving Cairo ligatures"
     }
   },
@@ -67,6 +104,7 @@
         "width": 736,
         "height": 414,
         "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
         "duration_sec": 38.02,
         "fps": 25.0,
         "size_kb": 1667.4
@@ -75,17 +113,22 @@
         "theme": "DARK",
         "avg_luma_yavg": 53.4,
         "avg_saturation": 19.0,
+        "dark_frames_pct": 92.8,
+        "mid_frames_pct": 2.0,
+        "light_frames_pct": 5.3,
         "dominant_base_hex": [
           "#081818",
           "#080808",
           "#181818",
-          "#08F8B8"
+          "#08F8B8",
+          "#081808"
         ],
         "vibrant_accent_hex": [
           "#08F8B8",
           "#082828",
           "#083828",
-          "#08E8A8"
+          "#08E8A8",
+          "#08B888"
         ]
       },
       "pacing": {
@@ -118,10 +161,15 @@
       },
       "audio": {
         "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
         "mean_volume_db": -12.7,
-        "max_volume_db": -0.2
+        "max_volume_db": -0.2,
+        "crest_factor_db": 12.5,
+        "silence_pct": 0.0,
+        "audio_profile": "punchy_sfx_and_music"
       },
-      "takeaway": "Dark-mode product storytelling with 44.4% stillness holds for claim comprehension and 1.25s visual beats."
+      "takeaway": "Dark-mode product storytelling with 44.4% stillness holds for claim comprehension and 1.25s visual beats, crest 12.5 dB."
     },
     {
       "filename": "Acuity Studios(MP4).mp4",
@@ -129,6 +177,7 @@
         "width": 736,
         "height": 414,
         "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
         "duration_sec": 25.0,
         "fps": 60.0,
         "size_kb": 1159.0
@@ -137,17 +186,22 @@
         "theme": "HYBRID/MID",
         "avg_luma_yavg": 140.2,
         "avg_saturation": 23.7,
+        "dark_frames_pct": 32.0,
+        "mid_frames_pct": 4.0,
+        "light_frames_pct": 64.0,
         "dominant_base_hex": [
           "#080808",
           "#F8F8F8",
           "#B8D8F8",
-          "#A8C8E8"
+          "#A8C8E8",
+          "#080838"
         ],
         "vibrant_accent_hex": [
           "#B8D8F8",
           "#A8C8E8",
           "#080838",
-          "#F898C8"
+          "#F898C8",
+          "#A8D8F8"
         ]
       },
       "pacing": {
@@ -179,8 +233,13 @@
       },
       "audio": {
         "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
         "mean_volume_db": -8.4,
-        "max_volume_db": 0.0
+        "max_volume_db": 0.0,
+        "crest_factor_db": 8.4,
+        "silence_pct": 11.5,
+        "audio_profile": "continuous_bed_or_vo"
       },
       "takeaway": "Dynamic dark/light polarity contrast (4 flips) paired with crisp UI surfaces and 1.62s rhythm; ideal blueprint for high-retention ad transitions."
     },
@@ -190,6 +249,7 @@
         "width": 736,
         "height": 414,
         "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
         "duration_sec": 14.87,
         "fps": 30.0,
         "size_kb": 541.4
@@ -198,17 +258,22 @@
         "theme": "HYBRID/MID",
         "avg_luma_yavg": 137.1,
         "avg_saturation": 41.8,
+        "dark_frames_pct": 0.0,
+        "mid_frames_pct": 76.3,
+        "light_frames_pct": 23.7,
         "dominant_base_hex": [
           "#7868D8",
           "#8888F8",
           "#9888F8",
-          "#7858E8"
+          "#7858E8",
+          "#8878F8"
         ],
         "vibrant_accent_hex": [
           "#7868D8",
           "#8888F8",
           "#9888F8",
-          "#7858E8"
+          "#7858E8",
+          "#8878F8"
         ]
       },
       "pacing": {
@@ -238,10 +303,91 @@
       },
       "audio": {
         "has_audio": false,
+        "channels": 0,
+        "sample_rate": 0,
         "mean_volume_db": null,
-        "max_volume_db": null
+        "max_volume_db": null,
+        "crest_factor_db": null,
+        "silence_pct": null,
+        "audio_profile": "no_audio"
       },
-      "takeaway": "Focused pastel/violet UI card study with 37.9% deliberate stillness holds and clean 2.0s motion cadence."
+      "takeaway": "Focused pastel/UI card & workflow study with 37.9% deliberate stillness holds and clean 2.0s motion cadence."
+    },
+    {
+      "filename": "Depositing shouldn_t be complicated(MP4).mp4",
+      "format": {
+        "width": 720,
+        "height": 1280,
+        "aspect_ratio": 0.56,
+        "orientation": "9:16 Vertical",
+        "duration_sec": 30.31,
+        "fps": 29.97,
+        "size_kb": 1779.7
+      },
+      "tone": {
+        "theme": "HYBRID/MID",
+        "avg_luma_yavg": 131.4,
+        "avg_saturation": 29.1,
+        "dark_frames_pct": 24.0,
+        "mid_frames_pct": 33.9,
+        "light_frames_pct": 42.1,
+        "dominant_base_hex": [
+          "#B8C8E8",
+          "#080808",
+          "#A8B8E8",
+          "#080818",
+          "#7898D8"
+        ],
+        "vibrant_accent_hex": [
+          "#B8C8E8",
+          "#A8B8E8",
+          "#7898D8",
+          "#6888D8",
+          "#88A8E8"
+        ]
+      },
+      "pacing": {
+        "scene_cuts": 6,
+        "cuts_per_min": 11.9,
+        "median_cut_interval_sec": 5.37,
+        "cut_intervals_first_8": [
+          2.4,
+          1.64,
+          6.44,
+          1.53,
+          6.81,
+          5.37,
+          6.12
+        ]
+      },
+      "cadence": {
+        "still_pct": 51.7,
+        "smooth_pct": 28.3,
+        "burst_pct": 20.0,
+        "avg_motion_diff": 13.2,
+        "max_motion_diff": 158.9,
+        "polarity_flips": 4,
+        "motion_beats_count": 15,
+        "median_motion_beat_sec": 1.25,
+        "edge_density": 8.1,
+        "luma_arc_q1_q4": [
+          137.0,
+          141.0,
+          95.2,
+          143.1
+        ]
+      },
+      "audio": {
+        "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
+        "mean_volume_db": -15.7,
+        "max_volume_db": 0.0,
+        "crest_factor_db": 15.7,
+        "silence_pct": 0.0,
+        "audio_profile": "punchy_sfx_and_music"
+      },
+      "takeaway": "Vertical 9:16 fintech/SaaS explainer (4 polarity flips, 1.25s motion beats) blending cobalt/light mesh typography holds (51.7% still) with dark-mode UI reveals."
     },
     {
       "filename": "I create this video using my motion graphic design skills and expertise.   _motion _saas _motiondesign _motiongraphics _ Editing video_ Social media(MP4).mp4",
@@ -249,6 +395,7 @@
         "width": 736,
         "height": 414,
         "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
         "duration_sec": 14.79,
         "fps": 30.0,
         "size_kb": 703.8
@@ -257,17 +404,22 @@
         "theme": "DARK",
         "avg_luma_yavg": 37.8,
         "avg_saturation": 23.9,
+        "dark_frames_pct": 100.0,
+        "mid_frames_pct": 0.0,
+        "light_frames_pct": 0.0,
         "dominant_base_hex": [
           "#080808",
           "#180818",
           "#080818",
-          "#180828"
+          "#180828",
+          "#280828"
         ],
         "vibrant_accent_hex": [
           "#280838",
           "#380848",
           "#280828",
-          "#380838"
+          "#380838",
+          "#480858"
         ]
       },
       "pacing": {
@@ -297,10 +449,15 @@
       },
       "audio": {
         "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
         "mean_volume_db": -17.0,
-        "max_volume_db": -1.6
+        "max_volume_db": -1.6,
+        "crest_factor_db": 15.4,
+        "silence_pct": 5.4,
+        "audio_profile": "punchy_sfx_and_music"
       },
-      "takeaway": "Dark-mode product storytelling with 36.2% stillness holds for claim comprehension and 1.0s visual beats."
+      "takeaway": "Dark-mode product storytelling with 36.2% stillness holds for claim comprehension and 1.0s visual beats, crest 15.4 dB."
     },
     {
       "filename": "Motion Graphics Explainer Video Featuring UI Animation for Microsoft-Style SaaS App(MP4).mp4",
@@ -308,6 +465,7 @@
         "width": 736,
         "height": 414,
         "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
         "duration_sec": 6.66,
         "fps": 25.0,
         "size_kb": 563.9
@@ -316,17 +474,22 @@
         "theme": "LIGHT",
         "avg_luma_yavg": 177.3,
         "avg_saturation": 22.7,
+        "dark_frames_pct": 0.0,
+        "mid_frames_pct": 0.0,
+        "light_frames_pct": 100.0,
         "dominant_base_hex": [
           "#D8D8E8",
           "#C8C8E8",
           "#D8D8F8",
-          "#D8C8E8"
+          "#D8C8E8",
+          "#D8C8F8"
         ],
         "vibrant_accent_hex": [
           "#C8C8E8",
           "#D8C8F8",
           "#B8B8E8",
-          "#C8B8E8"
+          "#C8B8E8",
+          "#C8B8F8"
         ]
       },
       "pacing": {
@@ -357,8 +520,13 @@
       },
       "audio": {
         "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
         "mean_volume_db": -90.3,
-        "max_volume_db": -90.3
+        "max_volume_db": -90.3,
+        "crest_factor_db": null,
+        "silence_pct": 100.0,
+        "audio_profile": "silent_track"
       },
       "takeaway": "High-edge crisp light-mode SaaS UI (12.3 edge proxy) with continuous fluid motion (3.8% stillness) and tight 0.75s micro-beats."
     },
@@ -368,6 +536,7 @@
         "width": 720,
         "height": 1278,
         "aspect_ratio": 0.56,
+        "orientation": "9:16 Vertical",
         "duration_sec": 9.4,
         "fps": 30.0,
         "size_kb": 842.5
@@ -376,17 +545,22 @@
         "theme": "DARK",
         "avg_luma_yavg": 70.3,
         "avg_saturation": 19.8,
+        "dark_frames_pct": 89.2,
+        "mid_frames_pct": 8.1,
+        "light_frames_pct": 2.7,
         "dominant_base_hex": [
           "#080808",
           "#F8E8E8",
           "#282828",
-          "#182818"
+          "#182818",
+          "#383828"
         ],
         "vibrant_accent_hex": [
           "#484888",
           "#585888",
           "#380808",
-          "#685888"
+          "#685888",
+          "#280808"
         ]
       },
       "pacing": {
@@ -419,8 +593,13 @@
       },
       "audio": {
         "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
         "mean_volume_db": -13.6,
-        "max_volume_db": -1.2
+        "max_volume_db": -1.2,
+        "crest_factor_db": 12.4,
+        "silence_pct": 0.0,
+        "audio_profile": "punchy_sfx_and_music"
       },
       "takeaway": "Vertical kinetic typography/burst reel (38.9% burst frames, 0.75s beat gap) demonstrating fast impact entrances."
     },
@@ -430,6 +609,7 @@
         "width": 1280,
         "height": 720,
         "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
         "duration_sec": 93.0,
         "fps": 30.0,
         "size_kb": 16436.3
@@ -438,17 +618,22 @@
         "theme": "DARK",
         "avg_luma_yavg": 88.8,
         "avg_saturation": 11.7,
+        "dark_frames_pct": 67.2,
+        "mid_frames_pct": 0.5,
+        "light_frames_pct": 32.3,
         "dominant_base_hex": [
           "#080818",
           "#181818",
           "#C8B8E8",
-          "#180818"
+          "#180818",
+          "#181828"
         ],
         "vibrant_accent_hex": [
           "#C8B8E8",
           "#C8C8E8",
           "#B8A8E8",
-          "#D8C8E8"
+          "#D8C8E8",
+          "#4838A8"
         ]
       },
       "pacing": {
@@ -485,10 +670,160 @@
       },
       "audio": {
         "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
         "mean_volume_db": -16.5,
-        "max_volume_db": 0.0
+        "max_volume_db": 0.0,
+        "crest_factor_db": 16.5,
+        "silence_pct": 1.6,
+        "audio_profile": "punchy_sfx_and_music"
       },
       "takeaway": "Long-form 2D explainer arc with 8 light/dark scene polarity flips, 7 cuts, and 27.6% reading holds."
+    },
+    {
+      "filename": "[Видео] «Анимация интерфейса» _ Творческие визитные карточки_ Шаблоны дизайна брошюр(M.mp4",
+      "format": {
+        "width": 736,
+        "height": 414,
+        "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
+        "duration_sec": 36.61,
+        "fps": 25.0,
+        "size_kb": 2380.5
+      },
+      "tone": {
+        "theme": "HYBRID/MID",
+        "avg_luma_yavg": 152.8,
+        "avg_saturation": 38.4,
+        "dark_frames_pct": 6.8,
+        "mid_frames_pct": 43.8,
+        "light_frames_pct": 49.3,
+        "dominant_base_hex": [
+          "#F8F8F8",
+          "#F8B8F8",
+          "#F8C868",
+          "#F8C8F8",
+          "#F8B848"
+        ],
+        "vibrant_accent_hex": [
+          "#F8B8F8",
+          "#F8C868",
+          "#F8C8F8",
+          "#F8B848",
+          "#C8D8F8"
+        ]
+      },
+      "pacing": {
+        "scene_cuts": 1,
+        "cuts_per_min": 1.6,
+        "median_cut_interval_sec": 18.3,
+        "cut_intervals_first_8": [
+          14.16,
+          22.45
+        ]
+      },
+      "cadence": {
+        "still_pct": 17.2,
+        "smooth_pct": 40.0,
+        "burst_pct": 42.8,
+        "avg_motion_diff": 19.4,
+        "max_motion_diff": 111.9,
+        "polarity_flips": 2,
+        "motion_beats_count": 28,
+        "median_motion_beat_sec": 0.75,
+        "edge_density": 13.5,
+        "luma_arc_q1_q4": [
+          151.3,
+          141.3,
+          146.2,
+          198.5
+        ]
+      },
+      "audio": {
+        "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
+        "mean_volume_db": -18.6,
+        "max_volume_db": -0.0,
+        "crest_factor_db": 18.6,
+        "silence_pct": 3.8,
+        "audio_profile": "punchy_sfx_and_music"
+      },
+      "takeaway": "Focused pastel/UI card & workflow study with 17.2% deliberate stillness holds and clean 0.75s motion cadence."
+    },
+    {
+      "filename": "Сrypto analytics and staking hub across exchanges and wallets _ Motion graphics _  Video explainer(MP4).mp4",
+      "format": {
+        "width": 736,
+        "height": 414,
+        "aspect_ratio": 1.78,
+        "orientation": "16:9 Widescreen",
+        "duration_sec": 66.55,
+        "fps": 30.0,
+        "size_kb": 2583.8
+      },
+      "tone": {
+        "theme": "HYBRID/MID",
+        "avg_luma_yavg": 121.3,
+        "avg_saturation": 27.9,
+        "dark_frames_pct": 34.6,
+        "mid_frames_pct": 12.0,
+        "light_frames_pct": 53.4,
+        "dominant_base_hex": [
+          "#F8F8F8",
+          "#181838",
+          "#281838",
+          "#382858",
+          "#282848"
+        ],
+        "vibrant_accent_hex": [
+          "#382858",
+          "#482858",
+          "#382848",
+          "#281848",
+          "#381848"
+        ]
+      },
+      "pacing": {
+        "scene_cuts": 4,
+        "cuts_per_min": 3.6,
+        "median_cut_interval_sec": 10.1,
+        "cut_intervals_first_8": [
+          13.8,
+          9.63,
+          10.1,
+          24.1,
+          8.92
+        ]
+      },
+      "cadence": {
+        "still_pct": 42.4,
+        "smooth_pct": 30.3,
+        "burst_pct": 27.3,
+        "avg_motion_diff": 15.5,
+        "max_motion_diff": 137.8,
+        "polarity_flips": 4,
+        "motion_beats_count": 25,
+        "median_motion_beat_sec": 1.75,
+        "edge_density": 12.3,
+        "luma_arc_q1_q4": [
+          123.4,
+          112.9,
+          164.5,
+          101.0
+        ]
+      },
+      "audio": {
+        "has_audio": true,
+        "channels": 2,
+        "sample_rate": 44100,
+        "mean_volume_db": -13.1,
+        "max_volume_db": 0.0,
+        "crest_factor_db": 13.1,
+        "silence_pct": 3.0,
+        "audio_profile": "punchy_sfx_and_music"
+      },
+      "takeaway": "Dynamic dark/light polarity contrast (4 flips) paired with crisp UI surfaces and 1.75s rhythm; ideal blueprint for high-retention ad transitions."
     }
   ]
 }

@@ -19,6 +19,11 @@ Default visual and motion specification for ALL future videos in `mngx808/video-
 4. **Top/Bottom Engineering HUD (`ProgressHUD`):** Display a top-right RTL stage badge (`01 Title` -> `02 Title`) paired with a slim bottom timeline bar and milestone dots.
 5. **3–5 Word Highlighted Captions (`SmartCaption`):** Anchor concise bottom RTL captions (`3–5` words max) with one spring-popped `keyword` in accent color and an optional micro-reaction badge (`?`, `!`, `✓`).
 
-## 3. Visual DNA & Canva-Style Sticker / Hand-Drawn Arrow Kit
-- **Reference Visual DNA:** Extracted programmatically across all 7 reference videos in `docs/visual_dna_analysis.md` and `config/visual_dna_profile.json` (`1.25s` median motion beat, `28–44%` stillness holds paired with `19–38%` kinetic bursts, crisp UI edges, and contrast polarity shifts).
-- **Reusable Sticker & Arrow Kit (`remotion/src/lib/stickers/`):** Full component guide in `docs/sticker_kit_usage.md` and live demo composition `StickerKitShowcase` (`300f @ 30fps`, `720x900` 4:5) in `remotion/src/Root.jsx`.
+## 3. Visual DNA, Canva Sticker Library & Studio Audio Stack
+- **Reference Visual DNA (v2.0):** Extracted programmatically across all **10 unique reference videos** in `docs/visual_dna_analysis.md`, `config/visual_dna_profile.json`, and `skills/VISUAL_DNA_REFS.md` (`1.25s` median motion beat, `32.2%` stillness holds paired with `20.9%` kinetic bursts, 9 palette clusters, and `-14.6 dB` / `14.2 dB` crest audio profile).
+- **Reusable Sticker & Visual-DNA Kit (`remotion/src/lib/stickers/` + `CanvaMotionKit.jsx`):**
+  - **85 Lottie Stickers** across 8 categories (`remotion/public/stickers/*.json` + `catalog.json`), wired via `AnimatedSticker`, `STICKER_CATALOG`, and `getStickersByCategory()`.
+  - **17 Procedural Canva Stickers** (`CanvaStickers.jsx`), **6 Visual-DNA Studio Primitives** (`VisualDnaPrimitives.jsx`: `GuideOrbTrail`, `IsometricUiStack`, `NetworkHubGrid`, `HandTapGesture`, `AvatarRailBadge`, `CircularSpotlightLoupe`), and **5 Hand-Drawn RoughJS/Marker Tools** (`HandDrawnArrows.jsx`).
+  - Full guide in `docs/sticker_kit_usage.md` and live demo composition `StickerKitShowcase` (`300f @ 30fps`, `720x900` 4:5) in `remotion/src/Root.jsx`.
+- **Studio Audio Library (`remotion/src/lib/AudioKit.jsx`):**
+  - **95 stereo MP3 SFX** (60 Kenney CC0 + 35 Node DSP) + **8 seamless VO-safe stereo MP3 music beds** (`-3 dB` speech-pocket EQ) wired via `<SfxCue>` (`0.14–0.20` vol) and `<MusicBed>` (`0.08–0.12` vol). Full catalog in `docs/audio_library_guide.md`.

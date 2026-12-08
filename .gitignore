@@ -25,3 +25,7 @@ __pycache__/
 *.tar.gz
 *.pptx
 *.bak
+
+# Committed compressed studio audio library (SFX & VO-safe music beds)
+!remotion/public/sfx/*.mp3
+!remotion/public/music/*.mp3

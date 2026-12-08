@@ -73,11 +73,17 @@ When rules across the 3 skills conflict, resolve strictly in this order:
 
 ---
 
-## Visual DNA Reference Standard & Canva Motion Kit (Mandatory Inheritance)
+## Visual DNA Reference Standard, Sticker Kit & Studio Audio Library (Mandatory Inheritance)
 
-All future ads and explainer videos MUST inherit the visual standards documented in [`skills/VISUAL_DNA_REFS.md`](./VISUAL_DNA_REFS.md) (extracted from `Download/refs/`):
-- **Cadence & Polarity:** `0.75s–2.0s` micro-beats (`1.25s` median), `28–44%` crisp reading holds paired with `19–38%` kinetic entrances, and intentional dark/light or accent-flash polarity shifts between problem and payoff.
-- **UI & Depth Framing:** 3D-tilted SaaS/device cards (`perspective(1100px)`), luminous radial/mesh backgrounds (zero flat fills, zero heavy CSS `blur()`), thin orbital rings, and crisp pointer-click micro-interactions.
-- **Canva-Style Sticker & Hand-Drawn Kit (`remotion/src/lib/CanvaMotionKit.jsx`):**
-  - Use `AnimatedSticker` (`@remotion/lottie` + `remotion/public/stickers/*.json`), `HandDrawnArrow` (`@remotion/paths` + `roughjs`), `ConfettiBurst`, and `SocialBadge` alongside `remotion/src/lib/stickers/` to punctuate spoken punchlines and guide viewer focus.
+All future ads and explainer videos MUST inherit the visual and audio standards documented in [`skills/VISUAL_DNA_REFS.md`](./VISUAL_DNA_REFS.md) (extracted across **10 unique references / 118 adaptive keyframes** in `Download/refs/`):
+- **Cadence & Polarity:** `0.75s–2.0s` micro-beats (`1.25s` median), `28–44%` crisp reading holds paired with `19–38%` kinetic entrances, full-frame geometric shape wipes, stacked feature pills, and intentional dark/light or accent-flash polarity shifts across 9 palette clusters (`tokens.js`).
+- **UI & Depth Framing:** 3D-tilted SaaS/device cards (`perspective(1100px)`), luminous radial/mesh backgrounds (zero flat fills, zero heavy CSS `blur()`), thin orbital rings, live AI prompt typing reveals, and crisp pointer-click micro-interactions.
+- **Deep-Pass Studio Primitives (`remotion/src/lib/stickers/VisualDnaPrimitives.jsx`):** `GuideOrbTrail`, `IsometricUiStack`, `NetworkHubGrid`, `HandTapGesture`, `AvatarRailBadge`, and `CircularSpotlightLoupe`.
+- **Massive Canva-Style Sticker & Hand-Drawn Kit (`CanvaMotionKit.jsx` + `remotion/src/lib/stickers/`):**
+  - `AnimatedSticker` (`@remotion/lottie` + **150–200 curated Google Noto Lottie JSONs** in `remotion/public/stickers/` across 6 categories: `education`, `tech_ai`, `business_money`, `reactions`, `alerts_ui`, `celebration` via `STICKER_CATEGORIES` / `getStickersByCategory()`).
+  - **17 procedural Canva die-cut stickers** (`CanvaStickers.jsx`) + **5 progressive marker/RoughJS tools** (`HandDrawnArrows.jsx`) + `ConfettiBurst` & `SocialBadge`.
   - Preserve strict Arabic RTL (`dir="rtl"`, `Cairo` / `CairoLocal`, ZERO Arabic `letter-spacing`, ZERO `scaleX` on text, BiDi-isolated LTR numbers/tokens).
+- **Expanded Audio Kit & Background Music Rule (`scripts/gen_ad_sfx.mjs`, `CanvaMotionKit.jsx`, `AudioKit.jsx`):**
+  - **12 procedural WAV SFX** (`whoosh_fast`, `whoosh_soft`, `swoosh_in`, `pop`, `bubble`, `tick`, `click`, `chime`, `success`, `alert`, `error_soft`, `shimmer`) + **3 seamless ambient WAV background loops** (`bg_tech_clean.wav`, `bg_explainer_calm.wav`, `bg_upbeat_ad.wav`), plus **95 studio MP3 SFX** and **8 VO-safe MP3 beds** in `AudioKit.jsx`.
+  - **CRITICAL VO-Clarity Rule:** Background music loops (`remotion/public/music/*.wav` / `*.mp3`) MUST always stay at very low volume (**`0.06`–`0.10`**) so the Arabic voiceover remains 100% clear (SFX at `0.14–0.20`, VO at `1.0`).
+  - Strictly keep `remotion/public/audio/` reserved for Gemini TTS VO `.wav` clips only.
