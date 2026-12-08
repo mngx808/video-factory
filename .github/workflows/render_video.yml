@@ -150,6 +150,9 @@ jobs:
              [ ! -d node_modules/@remotion/transitions ] || \
              [ ! -d node_modules/@remotion/shapes ] || \
              [ ! -d node_modules/@remotion/google-fonts ] || \
+             [ ! -d node_modules/@remotion/lottie ] || \
+             [ ! -d node_modules/@remotion/paths ] || \
+             [ ! -d node_modules/roughjs ] || \
              [ ! -d node_modules/lucide-react ]; then
             npm install --no-audit --no-fund
           fi

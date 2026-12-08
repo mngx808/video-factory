@@ -14,6 +14,7 @@ import { SdVideo05Light } from "./scenes/SdVideo05Light";
 import { B2bMihwarAd } from "./scenes/B2bMihwarAd";
 import { DEFAULT_B2B_AD_VARIANT } from "./scenes/b2bAdTheme";
 import { AutomationAdEg } from "./scenes/AutomationAdEg";
+import { StickerKitShowcase } from "./scenes/StickerKitShowcase";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -178,6 +179,14 @@ export const RemotionRoot = () => {
         component={AutomationAdEg}
         durationInFrames={timings.totalFrames || 1760}
         fps={timings.fps || 30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="StickerKitShowcase"
+        component={StickerKitShowcase}
+        durationInFrames={300}
+        fps={30}
         width={720}
         height={900}
       />

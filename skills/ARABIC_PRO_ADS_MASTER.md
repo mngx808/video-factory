@@ -70,3 +70,14 @@ When rules across the 3 skills conflict, resolve strictly in this order:
    - Anchor concise `3–5` word RTL Arabic captions in the bottom safe zone synced to each narration beat, and trigger procedural Node.js SFX (`whoosh.wav`, `pop.wav`, `tick.wav`, `chime.wav`) strictly at **`0.14–0.20` volume** on every major beat and click so Arabic VO remains crystal clear.
 6. **Transition Overlap Discipline:**
    - Subtract `<TransitionSeries.Transition>` overlap frames `(N - 1) * transitionFrames` from `totalFrames` and reuse verified cached audio (`--cache-only`) when visuals are upgraded without script changes.
+
+---
+
+## Visual DNA Reference Standard & Canva Motion Kit (Mandatory Inheritance)
+
+All future ads and explainer videos MUST inherit the visual standards documented in [`skills/VISUAL_DNA_REFS.md`](./VISUAL_DNA_REFS.md) (extracted from `Download/refs/`):
+- **Cadence & Polarity:** `0.75s–2.0s` micro-beats (`1.25s` median), `28–44%` crisp reading holds paired with `19–38%` kinetic entrances, and intentional dark/light or accent-flash polarity shifts between problem and payoff.
+- **UI & Depth Framing:** 3D-tilted SaaS/device cards (`perspective(1100px)`), luminous radial/mesh backgrounds (zero flat fills, zero heavy CSS `blur()`), thin orbital rings, and crisp pointer-click micro-interactions.
+- **Canva-Style Sticker & Hand-Drawn Kit (`remotion/src/lib/CanvaMotionKit.jsx`):**
+  - Use `AnimatedSticker` (`@remotion/lottie` + `remotion/public/stickers/*.json`), `HandDrawnArrow` (`@remotion/paths` + `roughjs`), `ConfettiBurst`, and `SocialBadge` alongside `remotion/src/lib/stickers/` to punctuate spoken punchlines and guide viewer focus.
+  - Preserve strict Arabic RTL (`dir="rtl"`, `Cairo` / `CairoLocal`, ZERO Arabic `letter-spacing`, ZERO `scaleX` on text, BiDi-isolated LTR numbers/tokens).

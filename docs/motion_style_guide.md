@@ -18,3 +18,7 @@ Default visual and motion specification for ALL future videos in `mngx808/video-
 3. **SVG Connector Arcs (`ConnectorArc`):** Connect related concepts, cashflows, API calls, or database tables using animated dashed quadratic Bézier curves (`strokeDashoffset` reveal) and a floating pill label.
 4. **Top/Bottom Engineering HUD (`ProgressHUD`):** Display a top-right RTL stage badge (`01 Title` -> `02 Title`) paired with a slim bottom timeline bar and milestone dots.
 5. **3–5 Word Highlighted Captions (`SmartCaption`):** Anchor concise bottom RTL captions (`3–5` words max) with one spring-popped `keyword` in accent color and an optional micro-reaction badge (`?`, `!`, `✓`).
+
+## 3. Visual DNA & Canva-Style Sticker / Hand-Drawn Arrow Kit
+- **Reference Visual DNA:** Extracted programmatically across all 7 reference videos in `docs/visual_dna_analysis.md` and `config/visual_dna_profile.json` (`1.25s` median motion beat, `28–44%` stillness holds paired with `19–38%` kinetic bursts, crisp UI edges, and contrast polarity shifts).
+- **Reusable Sticker & Arrow Kit (`remotion/src/lib/stickers/`):** Full component guide in `docs/sticker_kit_usage.md` and live demo composition `StickerKitShowcase` (`300f @ 30fps`, `720x900` 4:5) in `remotion/src/Root.jsx`.
