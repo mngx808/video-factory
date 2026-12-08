@@ -1,4 +1,4 @@
-name: Batch Render All 9 Explainers (Unattended)
+name: Batch Render 9 Explainers (Unattended)
 
 on:
   workflow_dispatch:
@@ -33,15 +33,15 @@ on:
         type: boolean
         default: false
       publish_release:
-        description: "Publish rendered MP4s into a GitHub Release for one-click download"
+        description: "Publish rendered MP4s into a GitHub Release for 1-click download"
         required: false
         type: boolean
         default: true
       release_tag:
-        description: "Optional custom Release tag (defaults to explainers-batch-<run_number>)"
+        description: "GitHub Release tag (defaults to batch-9-explainers)"
         required: false
         type: string
-        default: ""
+        default: "batch-9-explainers"
       retention_days:
         description: "Artifact retention days (1-90)"
         required: false
@@ -52,7 +52,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: batch-explainers-${{ github.ref }}
+  group: batch-render-9-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -80,33 +80,49 @@ jobs:
         id: tag_step
         env:
           CUSTOM_TAG: ${{ inputs.release_tag }}
-          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
           TAG="${CUSTOM_TAG// /}"
           if [ -z "$TAG" ]; then
-            TAG="explainers-batch-${RUN_NUMBER}"
+            TAG="batch-9-explainers"
           fi
           echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
 
-  tts_batch:
+  render:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 3
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg and libsndfile
+      - name: Install system dependencies (FFmpeg & Chromium libs)
         run: |
           set -euo pipefail
+          ASOUND_PKG=$(apt-cache show libasound2t64 >/dev/null 2>&1 && echo libasound2t64 || echo libasound2)
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg libsndfile1
+          sudo apt-get install -y -qq --no-install-recommends \
+            ffmpeg \
+            libsndfile1 \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libpango-1.0-0 \
+            libcairo2 \
+            "$ASOUND_PKG"
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -131,13 +147,62 @@ jobs:
             scripts/ci_render_video.py \
             scripts/summarize_batch.py
 
-      - name: Restore shared Gemini rotator cooldown state
-        uses: actions/cache/restore@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
         with:
-          path: out/rotator_state.json
-          key: rotator-state-${{ github.run_id }}-
+          node-version: "20"
+
+      - name: Cache Remotion dependencies & Headless Chrome
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            remotion/node_modules
+          key: ${{ runner.os }}-remotion-deps-${{ hashFiles('remotion/package.json') }}
           restore-keys: |
-            rotator-state-${{ github.run_id }}-
+            ${{ runner.os }}-remotion-deps-
+
+      - name: Install Remotion deps & ensure Chrome Headless Shell
+        working-directory: remotion
+        run: |
+          set -euo pipefail
+          if [ ! -x node_modules/.bin/remotion ] || \
+             [ ! -d node_modules/@remotion/transitions ] || \
+             [ ! -d node_modules/@remotion/shapes ] || \
+             [ ! -d node_modules/@remotion/google-fonts ] || \
+             [ ! -d node_modules/lucide-react ]; then
+            npm install --no-audit --no-fund
+          fi
+          npx remotion browser ensure
+
+      - name: Restore Gemini keys to runner temp path
+        env:
+          GEMINI_KEYS_JSON_VAL: ${{ secrets.GEMINI_KEYS_JSON }}
+        run: |
+          set -euo pipefail
+          python3 - << 'EOF'
+          import json
+          import os
+          from pathlib import Path
+
+          raw = os.environ.get("GEMINI_KEYS_JSON_VAL", "").strip()
+          if not raw:
+              print("GEMINI_KEYS_JSON secret not set; falling back to GEMINI_KEY_1..4 env vars.")
+              raise SystemExit(0)
+
+          parsed = json.loads(raw)
+          out_path = Path(os.environ["RUNNER_TEMP"]) / "gemini_keys.json"
+          out_path.parent.mkdir(parents=True, exist_ok=True)
+          fd = os.open(out_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w", encoding="utf-8") as fh:
+              json.dump(parsed, fh)
+          os.chmod(out_path, 0o600)
+
+          gh_env = Path(os.environ["GITHUB_ENV"])
+          with gh_env.open("a", encoding="utf-8") as efh:
+              efh.write(f"GEMINI_KEYS_PATH={out_path}\n")
+          print("Restored temporary Gemini keys file for this runner.")
+          EOF
 
       - name: Restore cached TTS audio clips
         id: tts_cache
@@ -151,7 +216,7 @@ jobs:
             ${{ runner.os }}-tts-audio-${{ matrix.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', matrix.lesson_id)) }}-
             ${{ runner.os }}-tts-audio-${{ matrix.lesson_id }}-
 
-      - name: Generate Gemini TTS & run per-clip Audio QC (with auto-resume)
+      - name: Generate Gemini TTS & run per-clip Audio QC (with auto-retry)
         env:
           GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
           GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
@@ -159,10 +224,12 @@ jobs:
           GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
           GEMINI_CI_NETWORK_RETRIES: "2"
           LESSON_ID: ${{ matrix.lesson_id }}
+          MATRIX_INDEX: ${{ matrix.index }}
           FPS_VAL: ${{ matrix.fps }}
           PAD_SEC: ${{ matrix.pad_sec }}
           VOICE_STYLE: ${{ matrix.voice_style }}
           CACHE_ONLY_TTS: ${{ inputs.cache_only_tts }}
+          CACHE_HIT: ${{ steps.tts_cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
           CACHE_FLAG=""
@@ -170,18 +237,25 @@ jobs:
           if [ "${CACHE_ONLY_TTS:-false}" = "true" ]; then
             CACHE_FLAG="--cache-only"
             MAX_ATTEMPTS=1
+          elif [ "${CACHE_HIT:-false}" != "true" ]; then
+            STAGGER=$(( (MATRIX_INDEX % 3) * 6 ))
+            if [ "$STAGGER" -gt 0 ]; then
+              echo "[STAGGER] Waiting ${STAGGER}s before initial TTS call for $LESSON_ID..."
+              sleep "$STAGGER"
+            fi
           fi
 
           ATTEMPT=1
           while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
-            echo "[TTS_JOB_ATTEMPT $ATTEMPT/$MAX_ATTEMPTS] $LESSON_ID"
+            echo "[TTS_ATTEMPT $ATTEMPT/$MAX_ATTEMPTS] $LESSON_ID (fps=${FPS_VAL:-30})"
             if python3 scripts/ci_generate_tts.py \
               --lesson-id "$LESSON_ID" \
               --clips-json "lessons/${LESSON_ID}.json" \
-              --fps "${FPS_VAL:-24}" \
+              --fps "${FPS_VAL:-30}" \
+              --width 720 \
+              --height 900 \
               --pad-sec "${PAD_SEC:-0.55}" \
               --voice-style "${VOICE_STYLE:-msa_tech}" \
-              --state-file out/rotator_state.json \
               --status-out out/tts_status.json \
               --max-rpm-wait-sec 240 \
               --max-rpm-retries 3 \
@@ -189,14 +263,14 @@ jobs:
               exit 0
             fi
             if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
-              echo "[TTS_JOB_RETRY] $LESSON_ID failed on attempt $ATTEMPT; sleeping 60s before resuming..."
+              echo "[TTS_RETRY] $LESSON_ID failed on attempt $ATTEMPT; sleeping 60s before resuming..."
               sleep 60
             fi
             ATTEMPT=$((ATTEMPT + 1))
           done
           exit 1
 
-      - name: Check if TTS cache should be saved
+      - name: Check if TTS cache needs saving
         if: always()
         id: cache_check
         env:
@@ -222,9 +296,7 @@ jobs:
           cache_hit = os.environ.get("CACHE_HIT", "") == "true"
 
           save_tts = bool(wavs) and (new_clips > 0 or tts_status != "success" or not cache_hit)
-          save_rotator = Path("out/rotator_state.json").is_file()
           print(f"save_tts={'true' if save_tts else 'false'}")
-          print(f"save_rotator={'true' if save_rotator else 'false'}")
           EOF
 
       - name: Save TTS audio clips cache (including partial progress)
@@ -237,14 +309,6 @@ jobs:
             out/audio_manifest.json
           key: ${{ runner.os }}-tts-audio-${{ matrix.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', matrix.lesson_id)) }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Save shared Gemini rotator cooldown state
-        if: always() && steps.cache_check.outputs.save_rotator == 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: out/rotator_state.json
-          key: rotator-state-${{ github.run_id }}-${{ matrix.lesson_id }}-${{ github.run_attempt }}
-
       - name: Validate expected audio clips via audio_qc_gate.py
         env:
           LESSON_ID: ${{ matrix.lesson_id }}
@@ -252,11 +316,12 @@ jobs:
           set -euo pipefail
           python3 - << 'EOF'
           import json
+          import os
           import subprocess
           import sys
           from pathlib import Path
 
-          lid = Path("lessons") / (f"{__import__('os').environ['LESSON_ID']}.json")
+          lid = Path("lessons") / f"{os.environ['LESSON_ID']}.json"
           clips = json.loads(lid.read_text(encoding="utf-8"))
           wavs = []
           missing = []
@@ -278,149 +343,7 @@ jobs:
           sys.exit(proc.returncode)
           EOF
 
-      - name: Upload TTS handoff bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: tts-bundle-${{ matrix.lesson_id }}
-          path: |
-            remotion/public/audio
-            remotion/src/timings.json
-            out/audio_manifest.json
-            out/tts_status.json
-          retention-days: 2
-          if-no-files-found: error
-
-      - name: Upload TTS status report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tts-status-${{ matrix.lesson_id }}
-          path: out/tts_status.json
-          retention-days: 7
-          if-no-files-found: warn
-
-  render_batch:
-    needs: [plan, tts_batch]
-    if: ${{ always() && needs.plan.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download TTS handoff bundle
-        id: dl_tts
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: tts-bundle-${{ matrix.lesson_id }}
-          path: .
-
-      - name: Verify TTS handoff bundle
-        id: verify_tts
-        env:
-          LESSON_ID: ${{ matrix.lesson_id }}
-          COMPOSITION_ID: ${{ matrix.composition_id }}
-          OUTPUT_NAME: ${{ matrix.output_name }}
-          RENDER_MODE: ${{ inputs.render_mode }}
-        run: |
-          set -euo pipefail
-          python3 - << 'EOF' >> "$GITHUB_OUTPUT"
-          import json
-          import os
-          from pathlib import Path
-
-          has_timings = Path("remotion/src/timings.json").is_file()
-          audio_dir = Path("remotion/public/audio")
-          has_wavs = audio_dir.is_dir() and any(audio_dir.glob("*.wav"))
-          if has_timings and has_wavs:
-              print("has_tts=true")
-          else:
-              out_status = Path("out/render_status.json")
-              out_status.parent.mkdir(parents=True, exist_ok=True)
-              out_status.write_text(
-                  json.dumps(
-                      {
-                          "lesson_id": os.environ["LESSON_ID"],
-                          "composition_id": os.environ["COMPOSITION_ID"],
-                          "output_name": os.environ["OUTPUT_NAME"],
-                          "render_mode": os.environ["RENDER_MODE"],
-                          "status": "skipped_tts_failed",
-                          "duration_sec": 0.0,
-                          "size_bytes": 0,
-                          "size_mb": 0.0,
-                          "chunks_rendered": [],
-                          "error": "TTS handoff bundle missing (tts_batch failed)",
-                      },
-                      indent=2,
-                  ) + "\n",
-                  encoding="utf-8",
-              )
-              print("has_tts=false")
-          EOF
-
-      - name: Install system dependencies (FFmpeg & Chromium libs)
-        if: steps.verify_tts.outputs.has_tts == 'true'
-        run: |
-          set -euo pipefail
-          ASOUND_PKG=$(apt-cache show libasound2t64 >/dev/null 2>&1 && echo libasound2t64 || echo libasound2)
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends \
-            ffmpeg \
-            libsndfile1 \
-            libnss3 \
-            libatk1.0-0 \
-            libatk-bridge2.0-0 \
-            libcups2 \
-            libdrm2 \
-            libxkbcommon0 \
-            libxcomposite1 \
-            libxdamage1 \
-            libxfixes3 \
-            libxrandr2 \
-            libgbm1 \
-            libpango-1.0-0 \
-            libcairo2 \
-            "$ASOUND_PKG"
-
-      - name: Set up Node.js 20
-        if: steps.verify_tts.outputs.has_tts == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Cache Remotion dependencies & Headless Chrome
-        if: steps.verify_tts.outputs.has_tts == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.npm
-            remotion/node_modules
-          key: ${{ runner.os }}-remotion-deps-${{ hashFiles('remotion/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-remotion-deps-
-
-      - name: Install Remotion deps & ensure Chrome Headless Shell
-        if: steps.verify_tts.outputs.has_tts == 'true'
-        working-directory: remotion
-        run: |
-          set -euo pipefail
-          if [ ! -x node_modules/.bin/remotion ] || \
-             [ ! -d node_modules/@remotion/transitions ] || \
-             [ ! -d node_modules/@remotion/shapes ] || \
-             [ ! -d node_modules/@remotion/google-fonts ] || \
-             [ ! -d node_modules/lucide-react ]; then
-            npm install --no-audit --no-fund
-          fi
-          npx remotion browser ensure
-
       - name: Generate programmatic SFX kit
-        if: steps.verify_tts.outputs.has_tts == 'true'
         run: |
           set -euo pipefail
           if [ -f "scripts/gen_ad_sfx.mjs" ]; then
@@ -430,8 +353,7 @@ jobs:
             python3 scripts/generate_ad_sfx.py
           fi
 
-      - name: Render v4_modern_light Remotion video
-        if: steps.verify_tts.outputs.has_tts == 'true'
+      - name: Render Remotion MP4 (720x900, 30fps, H.264 + AAC, auto-retry)
         run: |
           set -euo pipefail
           python3 scripts/ci_render_video.py \
@@ -444,37 +366,38 @@ jobs:
             --chunk-retries 1 \
             --status-out out/render_status.json
 
-      - name: Upload final video artifact
-        if: steps.verify_tts.outputs.has_tts == 'true'
+      - name: Scrub temporary Gemini keys file
+        if: always()
+        run: |
+          rm -f "${RUNNER_TEMP}/gemini_keys.json"
+
+      - name: Upload finished video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: video-factory-${{ matrix.lesson_id }}-${{ inputs.render_mode }}
+          name: ${{ matrix.output_name }}
           path: |
-            out/*.mp4
+            out/${{ matrix.output_name }}
             out/preview_frame.png
             out/audio_manifest.json
             remotion/src/timings.json
             out/render_status.json
+            out/tts_status.json
           retention-days: ${{ fromJson(inputs.retention_days) }}
           if-no-files-found: error
 
-      - name: Upload render status report
+      - name: Upload status report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: render-status-${{ matrix.lesson_id }}
-          path: out/render_status.json
+          name: status-${{ matrix.lesson_id }}
+          path: |
+            out/tts_status.json
+            out/render_status.json
           retention-days: 7
           if-no-files-found: warn
 
-      - name: Fail cell if TTS bundle was missing
-        if: steps.verify_tts.outputs.has_tts != 'true'
-        run: |
-          echo "ERROR: Skipping render for ${{ matrix.lesson_id }} because TTS bundle was missing."
-          exit 1
-
-  summarize_and_publish:
-    needs: [plan, tts_batch, render_batch]
+  summary:
+    needs: [plan, render]
     if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -549,7 +472,7 @@ jobs:
           if [ -s out/failed_videos.txt ]; then
             FAILED=$(tr -d '\n' < out/failed_videos.txt)
             echo "ERROR: Batch finished with failed video(s): $FAILED"
-            echo "Resume only failed videos with: gh workflow run batch_explainers.yml -f videos=$FAILED"
+            echo "Resume only failed videos with: gh workflow run batch_render_9.yml -f videos=$FAILED"
             exit 1
           fi
           echo "Batch completed with 0 failures."

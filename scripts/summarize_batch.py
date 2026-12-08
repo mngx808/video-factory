@@ -150,7 +150,7 @@ def main() -> None:
                 "",
                 "Resume only the failed videos with:",
                 "```bash",
-                f"gh workflow run batch_explainers.yml -f videos={failed_csv}",
+                f"gh workflow run batch_render_9.yml -f videos={failed_csv}",
                 "```",
                 "",
             ]

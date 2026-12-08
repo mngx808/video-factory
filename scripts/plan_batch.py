@@ -120,10 +120,11 @@ def main() -> None:
         root_jsx_text = root_jsx_path.read_text(encoding="utf-8")
 
         matrix_items: list[dict[str, Any]] = []
-        for entry in selected:
+        for idx, entry in enumerate(selected, start=1):
             clip_count = validate_video(entry, lessons_dir, root_jsx_text)
             matrix_items.append(
                 {
+                    "index": idx,
                     "lesson_id": str(entry["lesson_id"]),
                     "composition_id": str(entry["composition_id"]),
                     "output_name": str(entry["output_name"]),

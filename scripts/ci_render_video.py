@@ -53,9 +53,11 @@ def probe_media(path: Path) -> Optional[dict[str, Any]]:
     return data
 
 
-def _extract_probe_metrics(probe: Optional[dict[str, Any]], require_audio: bool = True) -> tuple[bool, float, int, str]:
+def _extract_probe_metrics(
+    probe: Optional[dict[str, Any]], require_audio: bool = True
+) -> tuple[bool, float, int, str, str]:
     if not probe:
-        return False, 0.0, 0, "ffprobe returned empty or unreadable output"
+        return False, 0.0, 0, "", "ffprobe returned empty or unreadable output"
     fmt = probe.get("format") or {}
     streams = probe.get("streams") or []
     try:
@@ -66,16 +68,17 @@ def _extract_probe_metrics(probe: Optional[dict[str, Any]], require_audio: bool 
         size = int(fmt.get("size") or 0)
     except (TypeError, ValueError):
         size = 0
-    types = [s.get("codec_type") for s in streams]
-    if "video" not in types:
-        return False, dur, size, "missing video stream"
-    if require_audio and "audio" not in types:
-        return False, dur, size, "missing audio stream"
+    by_type = {s.get("codec_type"): s.get("codec_name", "") for s in streams}
+    if "video" not in by_type:
+        return False, dur, size, "", "missing video stream"
+    if require_audio and "audio" not in by_type:
+        return False, dur, size, "", "missing audio stream"
     if dur <= 1.0:
-        return False, dur, size, f"duration too short ({dur:.2f}s)"
+        return False, dur, size, "", f"duration too short ({dur:.2f}s)"
     if size <= 10240:
-        return False, dur, size, f"file size too small ({size} bytes)"
-    return True, dur, size, ""
+        return False, dur, size, "", f"file size too small ({size} bytes)"
+    codecs = f"{by_type.get('video', '?')}+{by_type.get('audio', 'none')}"
+    return True, dur, size, codecs, ""
 
 
 def _run_remotion_render(
@@ -87,7 +90,7 @@ def _run_remotion_render(
     frame_range: Optional[str] = None,
     retries: int = 1,
     require_audio: bool = True,
-) -> tuple[float, int]:
+) -> tuple[float, int, str]:
     """Render a full video or frame range with retry + ffprobe verification."""
     last_err = ""
     for attempt in range(max(0, retries) + 1):
@@ -119,9 +122,9 @@ def _run_remotion_render(
             continue
 
         probe = probe_media(target_mp4)
-        ok, dur, size, reason = _extract_probe_metrics(probe, require_audio=require_audio)
+        ok, dur, size, codecs, reason = _extract_probe_metrics(probe, require_audio=require_audio)
         if ok:
-            return dur, size
+            return dur, size, codecs
         last_err = f"ffprobe validation failed ({reason})"
 
     raise RuntimeError(f"Failed rendering {target_mp4.name} after {retries + 1} attempt(s): {last_err}")
@@ -196,7 +199,7 @@ def main() -> None:
             for pname in part_names:
                 start_f, end_f = int(chunks[pname][0]), int(chunks[pname][1])
                 part_mp4 = chunks_dir / f"{pname}.mp4"
-                existing_ok, _, _, _ = _extract_probe_metrics(probe_media(part_mp4), require_audio=False)
+                existing_ok, _, _, _, _ = _extract_probe_metrics(probe_media(part_mp4), require_audio=False)
                 if existing_ok:
                     print(f"[CHUNK_CACHE_HIT] {part_mp4.name} ({start_f}-{end_f})", flush=True)
                 else:
@@ -239,18 +242,18 @@ def main() -> None:
                 ],
                 check=True,
             )
-            ok, duration_sec, size_bytes, reason = _extract_probe_metrics(
+            ok, duration_sec, size_bytes, codecs, reason = _extract_probe_metrics(
                 probe_media(final_mp4), require_audio=True
             )
             if not ok:
                 raise RuntimeError(f"Merged MP4 failed ffprobe validation: {reason}")
             status = "success"
             print(
-                f"[RENDER_OK] {final_mp4.name} dur={duration_sec:.2f}s size={size_bytes / 1048576:.2f}MB",
+                f"[RENDER_OK] {final_mp4.name} codecs={codecs} dur={duration_sec:.2f}s size={size_bytes / 1048576:.2f}MB",
                 flush=True,
             )
         else:
-            duration_sec, size_bytes = _run_remotion_render(
+            duration_sec, size_bytes, codecs = _run_remotion_render(
                 remotion_dir=remotion_dir,
                 composition_id=args.composition_id,
                 target_mp4=final_mp4,
@@ -262,7 +265,7 @@ def main() -> None:
             )
             status = "success"
             print(
-                f"[RENDER_OK] {final_mp4.name} dur={duration_sec:.2f}s size={size_bytes / 1048576:.2f}MB",
+                f"[RENDER_OK] {final_mp4.name} codecs={codecs} dur={duration_sec:.2f}s size={size_bytes / 1048576:.2f}MB",
                 flush=True,
             )
     except Exception as exc:
