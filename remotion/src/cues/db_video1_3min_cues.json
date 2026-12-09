@@ -1,0 +1,288 @@
+{
+  "lessonId": "db_video1",
+  "fps": 30,
+  "alignmentSource": "faster-whisper (small, ar, word_timestamps) on cached TTS audio (no TTS regeneration)",
+  "pilotRangeFrames": [0, 5400],
+  "pilotRangeSec": [0, 180],
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1268,
+      "audioDurationSec": 41.69,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 29.3, "keyword": "اتخاذ القرارات" },
+        "stickerLightbulb": { "enterSec": 24.6, "keyword": "المعلومات" },
+        "flowDiagram": {
+          "enterSec": 7.8,
+          "keyword": "في عالم اليوم... يعتمد على شريان واحد هو البيانات",
+          "rawDataHighlights": [
+            { "startSec": 14.8, "endSec": 16.0, "keyword": "هو البيانات" },
+            { "startSec": 19.8, "endSec": 24.6, "keyword": "البيانات وهي حقائق أولية أو مادة خام قبل المعالجة" }
+          ],
+          "infoHighlights": [
+            { "startSec": 24.6, "endSec": 30.9, "keyword": "والمعلومات، وهي بيانات تمت معالجتها وتنظيمها لتصبح مفيدة في اتخاذ القرارات" }
+          ],
+          "processingFlowWindows": [
+            { "startSec": 23.4, "endSec": 28.4, "keyword": "قبل المعالجة... معالجتها وتنظيمها" }
+          ],
+          "decisionFlowWindows": [
+            { "startSec": 28.4, "endSec": 30.9, "keyword": "لتصبح مفيدة في اتخاذ القرارات" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "raw_data",
+            "enterSec": 19.8,
+            "highlights": [
+              { "startSec": 19.8, "endSec": 24.6, "keyword": "البيانات وهي حقائق أولية أو مادة خام قبل المعالجة" }
+            ]
+          },
+          {
+            "id": "information",
+            "enterSec": 24.6,
+            "highlights": [
+              { "startSec": 24.6, "endSec": 30.9, "keyword": "المعلومات... اتخاذ القرارات" }
+            ]
+          }
+        ],
+        "databaseCallout": {
+          "enterSec": 31.0,
+          "highlights": [
+            { "startSec": 31.0, "endSec": 41.7, "keyword": "قاعدة البيانات... تمنع التكرار وتسهل الاسترجاع" }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1268,
+      "durationFrames": 1515,
+      "audioDurationSec": 49.94,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBooks": { "enterSec": 20.7, "keyword": "برنامج أكسيس" },
+        "pipelineContainer": { "enterSec": 2.0, "keyword": "تسلسل هرمي واضح" },
+        "pipelineArrowWindows": [
+          { "startSec": 4.7, "endSec": 19.5, "keyword": "تسلسل هرمي من الحقل إلى السجل إلى الجدول" }
+        ],
+        "pipelineNodes": [
+          {
+            "id": "field",
+            "enterSec": 4.7,
+            "highlights": [
+              { "startSec": 4.7, "endSec": 10.1, "keyword": "الحقل أو العمود" }
+            ]
+          },
+          {
+            "id": "record",
+            "enterSec": 10.3,
+            "highlights": [
+              { "startSec": 10.3, "endSec": 15.0, "keyword": "السجل أو الصف" }
+            ]
+          },
+          {
+            "id": "table",
+            "enterSec": 15.2,
+            "highlights": [
+              { "startSec": 15.2, "endSec": 18.7, "keyword": "الملف أو الجدول" }
+            ]
+          },
+          {
+            "id": "database",
+            "enterSec": 18.4,
+            "highlights": [
+              { "startSec": 18.4, "endSec": 19.5, "keyword": "السجلات المرتبطة (قاعدة البيانات)" }
+            ]
+          }
+        ],
+        "accessObjects": [
+          {
+            "id": "tables",
+            "enterSec": 24.5,
+            "highlights": [
+              { "startSec": 24.5, "endSec": 26.6, "keyword": "الجداول لتخزين البيانات" }
+            ]
+          },
+          {
+            "id": "queries",
+            "enterSec": 26.6,
+            "highlights": [
+              { "startSec": 26.6, "endSec": 28.9, "keyword": "الاستعلامات للبحث والتصفية" }
+            ]
+          },
+          {
+            "id": "forms",
+            "enterSec": 28.9,
+            "highlights": [
+              { "startSec": 28.9, "endSec": 30.8, "keyword": "النماذج لواجهات الإدخال" }
+            ]
+          },
+          {
+            "id": "reports",
+            "enterSec": 30.8,
+            "highlights": [
+              { "startSec": 30.8, "endSec": 32.3, "keyword": "التقارير للطباعة" }
+            ]
+          },
+          {
+            "id": "relations",
+            "enterSec": 32.3,
+            "highlights": [
+              { "startSec": 32.3, "endSec": 34.4, "keyword": "العلاقات لربط الجداول" }
+            ]
+          }
+        ],
+        "dbmsCard": { "enterSec": 37.5, "keyword": "قاعدة البيانات مقابل DBMS" },
+        "dbmsBoxes": [
+          {
+            "id": "users",
+            "enterSec": 47.4,
+            "highlights": [
+              { "startSec": 47.4, "endSec": 49.9, "keyword": "وصول المستخدمين والتطبيقات إليها" }
+            ]
+          },
+          {
+            "id": "dbms",
+            "enterSec": 41.4,
+            "highlights": [
+              { "startSec": 41.4, "endSec": 47.5, "keyword": "نظام إدارة قواعد البيانات DBMS فهو البرنامج الوسيط" }
+            ]
+          },
+          {
+            "id": "database",
+            "enterSec": 37.7,
+            "highlights": [
+              { "startSec": 37.7, "endSec": 41.3, "keyword": "قاعدة البيانات هي الملفات والبيانات نفسها" }
+            ]
+          }
+        ],
+        "examCallout": {
+          "enterSec": 35.0,
+          "highlights": [
+            { "startSec": 35.0, "endSec": 37.7, "keyword": "فرق جوهري في الامتحان" }
+          ]
+        }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2783,
+      "durationFrames": 1544,
+      "audioDurationSec": 50.89,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 4.7, "keyword": "معماريته إلى ثلاثة مستويات" },
+        "layers": [
+          {
+            "id": "external",
+            "enterSec": 7.7,
+            "highlights": [
+              { "startSec": 7.7, "endSec": 17.2, "keyword": "المستوى الخارجي... المستخدم النهائي والتطبيقات" }
+            ]
+          },
+          {
+            "id": "conceptual",
+            "enterSec": 17.2,
+            "highlights": [
+              { "startSec": 17.2, "endSec": 29.9, "keyword": "المستوى المفاهيمي أو المنطقي... مصمم قاعدة البيانات" },
+              { "startSec": 43.4, "endSec": 45.3, "keyword": "فصل المستوى المنطقي عن المادي" }
+            ]
+          },
+          {
+            "id": "internal",
+            "enterSec": 29.9,
+            "highlights": [
+              { "startSec": 29.9, "endSec": 42.2, "keyword": "المستوى الداخلي أو المادي... نظام التشغيل وأقراص التخزين" },
+              { "startSec": 43.4, "endSec": 45.3, "keyword": "فصل المستوى المنطقي عن المادي" }
+            ]
+          }
+        ],
+        "independenceCallout": {
+          "enterSec": 42.2,
+          "highlights": [
+            { "startSec": 42.2, "endSec": 50.9, "keyword": "الهدف الذهبي... تحقيق استقلالية البيانات" }
+          ]
+        }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4327,
+      "durationFrames": 1700,
+      "audioDurationSec": 56.11,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPencil": { "enterSec": 2.5, "keyword": "نرسم خريطة النظام" },
+        "symbols": [
+          {
+            "id": "strong_entity",
+            "enterSec": 8.0,
+            "highlights": [
+              { "startSec": 8.0, "endSec": 21.6, "keyword": "الكينونة... الكينونة القوية بمستطيل مفرد" }
+            ]
+          },
+          {
+            "id": "weak_entity",
+            "enterSec": 22.0,
+            "highlights": [
+              { "startSec": 22.0, "endSec": 30.2, "keyword": "الكينونة الضعيفة مثل أبناء الموظفين بمستطيل مزدوج" }
+            ]
+          },
+          {
+            "id": "strong_rel",
+            "enterSec": 5.0,
+            "highlights": [
+              { "startSec": 5.0, "endSec": 7.5, "keyword": "نموذج علاقات الكيانات ERD" }
+            ]
+          },
+          {
+            "id": "weak_rel",
+            "enterSec": 5.5,
+            "highlights": [
+              { "startSec": 5.5, "endSec": 7.5, "keyword": "نموذج علاقات الكيانات ERD" }
+            ]
+          },
+          {
+            "id": "simple_attr",
+            "enterSec": 35.1,
+            "highlights": [
+              { "startSec": 35.1, "endSec": 36.8, "keyword": "صفة بسيطة كالعمر" }
+            ]
+          },
+          {
+            "id": "key_attr",
+            "enterSec": 36.8,
+            "highlights": [
+              { "startSec": 36.8, "endSec": 41.4, "keyword": "صفة مفتاحية تحتها خط كالرقم القومي" }
+            ]
+          },
+          {
+            "id": "multi_attr",
+            "enterSec": 41.4,
+            "highlights": [
+              { "startSec": 41.4, "endSec": 46.1, "keyword": "صفة متعددة القيم بشكل بيضوي مزدوج كأرقام الهواتف" }
+            ]
+          },
+          {
+            "id": "comp_attr",
+            "enterSec": 46.1,
+            "highlights": [
+              { "startSec": 46.1, "endSec": 50.3, "keyword": "صفة مركبة تتفرع لأجزاء كالاسم والعنوان" }
+            ]
+          },
+          {
+            "id": "derived_attr",
+            "enterSec": 50.3,
+            "highlights": [
+              { "startSec": 50.3, "endSec": 56.1, "keyword": "الصفة المشتقة بشكل بيضوي منقط مثل العمر المحسوب" }
+            ]
+          }
+        ],
+        "goldenRuleCallout": {
+          "enterSec": 30.4,
+          "highlights": [
+            { "startSec": 30.4, "endSec": 35.0, "keyword": "أما الصفات فترسم بشكل بيضوي ولها خمسة أنواع" }
+          ]
+        }
+      }
+    }
+  }
+}

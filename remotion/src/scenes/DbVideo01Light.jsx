@@ -7,6 +7,7 @@ import {
   interpolate,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from "remotion";
 import { TransitionSeries } from "@remotion/transitions";
 import {
@@ -37,6 +38,9 @@ import {
   StaggerList,
   PulseBadge,
   Ltr,
+  getCueElementState,
+  getGroupCueStates,
+  getHighlightStrength,
 } from "../lib";
 import {
   HighlighterSwipe,
@@ -44,11 +48,113 @@ import {
 } from "../lib/stickers";
 import { HeroStage, ConnectorArc, SmartCaption } from "../components/motion";
 import timings from "../timings.json";
+import pilotCues from "../cues/db_video1_3min_cues.json";
 
 const TOTAL_SCENES = 15;
 const LESSON_LABEL = "قواعد البيانات · فيديو ١";
 const FOOTER_LABEL = "BIS Level 3 · Database Video 01 · Concepts & ERD (v4_modern_light 4:5)";
 const FOCUS_EASE = Easing.bezier(0.22, 1, 0.36, 1);
+
+const secToFrame = (sec, fps = 30) => Math.max(0, Math.round((sec || 0) * fps));
+
+/**
+ * Calm static badge (zero idle Math.sin pulse) for semantically synced scenes.
+ */
+const CalmBadge = ({ label, accent = "#4F46E5", bg = "#EEF2FF", style = {} }) => (
+  <span
+    style={{
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 6,
+      background: bg,
+      color: accent,
+      border: `1.5px solid ${accent}44`,
+      borderRadius: 999,
+      padding: "4px 12px",
+      fontFamily: FONT_AR,
+      fontSize: 13,
+      fontWeight: 700,
+      whiteSpace: "nowrap",
+      flexShrink: 0,
+      ...style,
+    }}
+  >
+    {label}
+  </span>
+);
+
+/**
+ * Canva-style progressive motion wrapper driven strictly by a semantic cue state
+ * (hidden until enterSec, spring slide-in + fade + scale 0.92->1.0, smooth scene exit).
+ */
+const CueMotionBox = ({ state, style = {}, children }) => {
+  const op = state ? state.opacity : 1;
+  const ty = state ? state.translateY : 0;
+  const sc = state ? state.scale : 1;
+  return (
+    <div
+      style={{
+        opacity: op,
+        transform: `translateY(${ty.toFixed(2)}px) scale(${sc.toFixed(4)})`,
+        transformOrigin: "center center",
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+/**
+ * Semantically synced CalloutBanner with true opacity fade-in at enterSec,
+ * spoken highlight glow, calm resting state, and smooth exit animation.
+ */
+const CueCalloutBanner = ({
+  state,
+  icon = "💡",
+  title,
+  pill = null,
+  accent = "#059669",
+  bg = "#ECFDF5",
+  style = {},
+}) => {
+  const isActive = Boolean(state && state.isActive);
+  return (
+    <CueMotionBox state={state} style={style}>
+      <SurfaceCard
+        borderAccent={isActive ? accent : `${accent}66`}
+        bg={bg}
+        padding="10px 14px"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 10,
+          boxShadow: isActive
+            ? `0 12px 24px -6px ${accent}38, 0 0 0 2px ${accent}24`
+            : undefined,
+        }}
+      >
+        <div
+          dir="rtl"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            fontFamily: FONT_AR,
+            fontSize: 14.5,
+            fontWeight: 900,
+            color: LIGHT_THEME.textPrimary,
+          }}
+        >
+          {icon && <span>{icon}</span>}
+          <span>{title}</span>
+        </div>
+        {pill && <div>{pill}</div>}
+      </SurfaceCard>
+    </CueMotionBox>
+  );
+};
 
 const getScene = (scenes, key, fallbackFrom = 0, fallbackDuration = 240) => {
   const cfg = scenes && scenes[key];
@@ -277,15 +383,67 @@ const SceneShell = ({
 );
 
 // =========================================================================
-// SCENE 01: INTRO — DATA VS INFORMATION & DATABASE
+// SCENE 01: INTRO — DATA VS INFORMATION & DATABASE (100% SEMANTIC CUE SYNC)
 // =========================================================================
 const Scene01Intro = ({ from, duration }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const p = getMoodPalette("hook_excited");
-  const infoFocus = getFocusState(frame, duration, 2, 1, {
-    introHold: 24,
-    beatTargetFrames: 100,
+  const cues = pilotCues.scenes.scene1.elements;
+
+  const headerState = getCueElementState(frame, fps, duration, cues.header, {
+    distance: 18,
+    scaleFrom: 0.96,
+    staggerExit: 3,
   });
+  const flowState = getCueElementState(frame, fps, duration, cues.flowDiagram, {
+    distance: 22,
+    scaleFrom: 0.94,
+    staggerExit: 2,
+  });
+  const compareStates = getGroupCueStates(frame, fps, duration, cues.compareCards, {
+    dimOpacity: 0.36,
+    activeScale: 1.02,
+    distance: 22,
+    scaleFrom: 0.92,
+  });
+  const calloutState = getCueElementState(frame, fps, duration, cues.databaseCallout, {
+    distance: 20,
+    scaleFrom: 0.94,
+    activeScale: 1.015,
+    staggerExit: 0,
+  });
+
+  const rawStrength = getHighlightStrength(frame, fps, cues.flowDiagram.rawDataHighlights);
+  const infoStrength = getHighlightStrength(frame, fps, cues.flowDiagram.infoHighlights);
+  const procStrength = getHighlightStrength(frame, fps, cues.flowDiagram.processingFlowWindows);
+  const decStrength = getHighlightStrength(frame, fps, cues.flowDiagram.decisionFlowWindows);
+
+  const activeStage = rawStrength >= 0.4 ? 0 : infoStrength >= 0.4 ? 2 : -1;
+  const activeFlow = procStrength >= 0.4 ? "forward" : decStrength >= 0.4 ? "return" : "none";
+
+  const compareCols = [
+    {
+      badge: "المادة الأولية",
+      title: "البيانات (Data)",
+      accent: "#4F46E5",
+      bg: "#EEF2FF",
+      items: [
+        "حقائق أولية وأرقام وكلمات خام قبل المعالجة.",
+        <>مثال: درجة <Ltr accent="#4F46E5">92</Ltr> أو اسم <Ltr accent="#4F46E5">Ahmed</Ltr> منفردة.</>,
+      ],
+    },
+    {
+      badge: "الناتج المفيد",
+      title: "المعلومات (Information)",
+      accent: "#059669",
+      bg: "#ECFDF5",
+      items: [
+        "بيانات تمت معالجتها وترتيبها لتصبح ذات معنى.",
+        "أساس التخطيط واتخاذ القرار الإداري السليم.",
+      ],
+    },
+  ];
 
   return (
     <SceneShell
@@ -296,102 +454,201 @@ const Scene01Intro = ({ from, duration }) => {
       duration={duration}
       audioFile="audio/scene1.wav"
       enterSfx="whoosh_soft"
-      guideWaypoints={[
-        { x: 640, y: 155 },
-        { x: 360, y: 270 },
-        { x: 95, y: 390 },
-      ]}
-      guideColor="#4F46E5"
     >
-      <ProceduralSfxCue name="swoosh_in" at={14} leadFrames={2} volume={0.15} />
-      <ProceduralSfxCue name="bubble" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="whoosh_soft" at={secToFrame(cues.flowDiagram.enterSec, fps)} leadFrames={2} volume={0.14} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.compareCards[0].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.compareCards[1].enterSec, fps)} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="chime" at={secToFrame(cues.databaseCallout.enterSec, fps)} leadFrames={2} volume={0.16} />
 
-      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <HeroHeader
-            mood="hook_excited"
-            badge="الفصل الأول · مفاهيم قواعد البيانات ونموذج ERD"
-            title={
-              <>
-                من البيانات الخام إلى{" "}
-                <HighlighterSwipe color="#FEF08A" delay={12} duration={14} rtl>
-                  القرار الذكي
-                </HighlighterSwipe>
-              </>
-            }
-            subtitle={
-              <>
-                البنوك والجامعات والتطبيقات تعتمد على تنظيم البيانات داخل{" "}
-                <Ltr accent={p.accent}>Database</Ltr> لمنع التكرار وتسريع الاسترجاع.
-              </>
-            }
+      <CueMotionBox state={headerState}>
+        <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <HeroHeader
+              mood="hook_excited"
+              badge="الفصل الأول · مفاهيم قواعد البيانات ونموذج ERD"
+              title={
+                <>
+                  من البيانات الخام إلى{" "}
+                  <HighlighterSwipe
+                    color="#FEF08A"
+                    delay={secToFrame(cues.highlighter.enterSec, fps)}
+                    duration={14}
+                    rtl
+                  >
+                    القرار الذكي
+                  </HighlighterSwipe>
+                </>
+              }
+              subtitle={
+                <>
+                  البنوك والجامعات والتطبيقات تعتمد على تنظيم البيانات داخل{" "}
+                  <Ltr accent={p.accent}>Database</Ltr> لمنع التكرار وتسريع الاسترجاع.
+                </>
+              }
+            />
+          </div>
+          <AnimatedSticker
+            name="lightbulb"
+            size={48}
+            delay={secToFrame(cues.stickerLightbulb.enterSec, fps)}
+            exitFrame={Math.max(20, duration - 13)}
+            exitDuration={10}
+            loop={false}
+            entrance="pop"
+            style={{ flexShrink: 0 }}
           />
         </div>
-        <AnimatedSticker name="lightbulb" size={48} delay={8} entrance="pop" style={{ flexShrink: 0 }} />
+      </CueMotionBox>
+
+      <CueMotionBox state={flowState}>
+        <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0}>
+          <AnimatedFlowDiagram
+            leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
+            rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
+            forwardLabel="PROCESSING · معالجة ذكية"
+            returnLabel="DECISION · دعم القرار"
+            activeStage={activeStage}
+            activeFlow={activeFlow}
+            forwardColor="#4F46E5"
+            returnColor="#059669"
+          />
+        </HeroStage>
+      </CueMotionBox>
+
+      <div dir="rtl" style={{ display: "flex", gap: 12, alignItems: "stretch" }}>
+        {compareCols.map((col, idx) => {
+          const st = compareStates[idx];
+          return (
+            <CueMotionBox key={col.title} state={st} style={{ flex: 1 }}>
+              <SurfaceCard
+                borderAccent={st.isActive ? col.accent : `${col.accent}55`}
+                bg={col.bg}
+                padding="13px 14px"
+                style={{
+                  height: "100%",
+                  boxSizing: "border-box",
+                  boxShadow: st.isActive
+                    ? `0 12px 26px -6px ${col.accent}3C, 0 0 0 2px ${col.accent}2A`
+                    : undefined,
+                }}
+              >
+                <div
+                  style={{
+                    display: "inline-block",
+                    background: `${col.accent}18`,
+                    color: col.accent,
+                    border: `1px solid ${col.accent}44`,
+                    borderRadius: 999,
+                    padding: "3px 10px",
+                    fontFamily: FONT_AR,
+                    fontSize: 12,
+                    fontWeight: 900,
+                    marginBottom: 6,
+                  }}
+                >
+                  {col.badge}
+                </div>
+                <div
+                  style={{
+                    fontFamily: FONT_AR,
+                    fontSize: 16,
+                    fontWeight: 900,
+                    color: LIGHT_THEME.textPrimary,
+                    marginBottom: 8,
+                  }}
+                >
+                  {col.title}
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {col.items.map((item, itemIdx) => (
+                    <div
+                      key={itemIdx}
+                      style={{
+                        fontFamily: FONT_AR,
+                        fontSize: 13.5,
+                        fontWeight: 700,
+                        color: LIGHT_THEME.textSecondary,
+                        background: "#FFFFFF",
+                        border: `1px solid ${col.accent}28`,
+                        borderRadius: 10,
+                        padding: "6px 9px",
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </SurfaceCard>
+            </CueMotionBox>
+          );
+        })}
       </div>
 
-      <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.006}>
-        <AnimatedFlowDiagram
-          leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
-          rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
-          forwardLabel="PROCESSING · معالجة ذكية"
-          returnLabel="DECISION · دعم القرار"
-          activeStage={infoFocus.isActive ? 2 : 0}
-          forwardColor="#4F46E5"
-          returnColor="#059669"
-        />
-      </HeroStage>
-
-      <FocusSplitCompare
-        delay={10}
-        frame={frame}
-        duration={duration}
-        left={{
-          badge: "المادة الأولية",
-          title: "البيانات (Data)",
-          accent: "#4F46E5",
-          bg: "#EEF2FF",
-          items: [
-            "حقائق أولية وأرقام وكلمات خام قبل المعالجة.",
-            <>مثال: درجة <Ltr accent="#4F46E5">92</Ltr> أو اسم <Ltr accent="#4F46E5">Ahmed</Ltr> منفردة.</>,
-          ],
-        }}
-        right={{
-          badge: "الناتج المفيد",
-          title: "المعلومات (Information)",
-          accent: "#059669",
-          bg: "#ECFDF5",
-          items: [
-            "بيانات تمت معالجتها وترتيبها لتصبح ذات معنى.",
-            "أساس التخطيط واتخاذ القرار الإداري السليم.",
-          ],
-        }}
-      />
-
-      <CalloutBanner
-        delay={22}
+      <CueCalloutBanner
+        state={calloutState}
         icon="🗄️"
         title="قاعدة البيانات: تجميع رقمي منظم لبيانات مترابطة يمنع التكرار ويسهّل الاسترجاع."
         accent="#0284C7"
         bg="#F0F9FF"
-        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="100% تغطية" accent="#0284C7" bg="#E0F2FE" />}
+        pill={<CalmBadge label="100% تغطية" accent="#0284C7" bg="#E0F2FE" />}
       />
     </SceneShell>
   );
 };
 
 // =========================================================================
-// SCENE 02: DB ANATOMY, 5 ACCESS OBJECTS & DB VS DBMS
+// SCENE 02: DB ANATOMY, 5 ACCESS OBJECTS & DB VS DBMS (100% SEMANTIC CUE SYNC)
 // =========================================================================
 const Scene02AnatomyDBMS = ({ from, duration }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const p = getMoodPalette("concept_thinking");
-  const pipeFocusIdx =
-    [0, 1, 2, 3].find((idx) => getFocusState(frame, duration, 4, idx).isActive) ?? 0;
+  const cues = pilotCues.scenes.scene2.elements;
 
-  const boxUsers = getFocusState(frame, duration, 3, 0, { dimOpacity: 0.32 });
-  const boxDbms = getFocusState(frame, duration, 3, 1, { dimOpacity: 0.32 });
-  const boxDb = getFocusState(frame, duration, 3, 2, { dimOpacity: 0.32 });
+  const headerState = getCueElementState(frame, fps, duration, cues.header, {
+    distance: 18,
+    scaleFrom: 0.96,
+    staggerExit: 3,
+  });
+  const pipelineContainerState = getCueElementState(frame, fps, duration, cues.pipelineContainer, {
+    distance: 18,
+    scaleFrom: 0.96,
+    staggerExit: 3,
+  });
+  const pipelineNodeStates = getGroupCueStates(frame, fps, duration, cues.pipelineNodes, {
+    dimOpacity: 0.4,
+    activeScale: 1.03,
+    distance: 16,
+    scaleFrom: 0.92,
+  });
+  const arrowActive = getHighlightStrength(frame, fps, cues.pipelineArrowWindows) >= 0.4;
+
+  const accessStates = getGroupCueStates(frame, fps, duration, cues.accessObjects, {
+    dimOpacity: 0.36,
+    activeScale: 1.03,
+    distance: 18,
+    scaleFrom: 0.92,
+  });
+
+  const examCalloutState = getCueElementState(frame, fps, duration, cues.examCallout, {
+    distance: 18,
+    scaleFrom: 0.94,
+    activeScale: 1.015,
+    staggerExit: 1,
+  });
+
+  const dbmsCardState = getCueElementState(frame, fps, duration, cues.dbmsCard, {
+    distance: 20,
+    scaleFrom: 0.94,
+    staggerExit: 0,
+  });
+  const [boxUsers, boxDbms, boxDb] = getGroupCueStates(frame, fps, duration, cues.dbmsBoxes, {
+    dimOpacity: 0.36,
+    activeScale: 1.02,
+    distance: 10,
+    scaleFrom: 0.95,
+  });
 
   const accessObjects = [
     { name: "الجداول", en: "Tables", desc: "تخزين البيانات" },
@@ -400,6 +657,9 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
     { name: "التقارير", en: "Reports", desc: "للطباعة" },
     { name: "العلاقات", en: "Relations", desc: "ربط الجداول" },
   ];
+
+  const usersToDbmsArrowOp = Math.min(boxUsers.opacity, boxDbms.opacity);
+  const dbmsToDbArrowOp = Math.min(boxDbms.opacity, boxDb.opacity);
 
   return (
     <SceneShell
@@ -411,135 +671,72 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
       audioFile="audio/scene2.wav"
       enterSfx="swoosh_in"
     >
-      <ProceduralSfxCue name="click" at={18} leadFrames={2} volume={0.16} />
-      <ProceduralSfxCue name="bubble" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.pipelineNodes[0].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.pipelineNodes[1].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.pipelineNodes[2].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.accessObjects[0].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.accessObjects[1].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.accessObjects[2].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.accessObjects[3].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.accessObjects[4].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="chime" at={secToFrame(cues.examCallout.enterSec, fps)} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="whoosh_soft" at={secToFrame(cues.dbmsCard.enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.dbmsBoxes[1].enterSec, fps)} leadFrames={2} volume={0.16} />
 
-      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <HeroHeader
-            mood="concept_thinking"
-            badge="البنية الهرمية + شكل (1-1)"
-            title="مكونات قاعدة البيانات ودور الـ DBMS"
-            subtitle={
-              <>
-                تسلسل من <Ltr accent="#0284C7">Field</Ltr> إلى <Ltr accent="#0284C7">Record</Ltr> إلى{" "}
-                <Ltr accent="#0284C7">Table</Ltr>، ووسيط الإدارة <Ltr accent="#4F46E5">DBMS</Ltr>.
-              </>
-            }
+      <CueMotionBox state={headerState}>
+        <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <HeroHeader
+              mood="concept_thinking"
+              badge="البنية الهرمية + شكل (1-1)"
+              title="مكونات قاعدة البيانات ودور الـ DBMS"
+              subtitle={
+                <>
+                  تسلسل من <Ltr accent="#0284C7">Field</Ltr> إلى <Ltr accent="#0284C7">Record</Ltr> إلى{" "}
+                  <Ltr accent="#0284C7">Table</Ltr>، ووسيط الإدارة <Ltr accent="#4F46E5">DBMS</Ltr>.
+                </>
+              }
+            />
+          </div>
+          <AnimatedSticker
+            name="books"
+            size={48}
+            delay={secToFrame(cues.stickerBooks.enterSec, fps)}
+            exitFrame={Math.max(20, duration - 13)}
+            exitDuration={10}
+            loop={false}
+            entrance="pop"
+            style={{ flexShrink: 0 }}
           />
         </div>
-        <AnimatedSticker name="books" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
-      </div>
+      </CueMotionBox>
 
-      <PipelineNodesDiagram
-        accent="#0284C7"
-        activeIndex={pipeFocusIdx}
-        nodes={[
-          { icon: "🔤", title: "حقل / عمود", sub: "Field (صفة)", color: "#0284C7" },
-          { icon: "📄", title: "سجل / صف", sub: "Record (طالب)", color: "#4F46E5" },
-          { icon: "📊", title: "ملف / جدول", sub: "Table / File", color: "#059669" },
-          { icon: "🗄️", title: "قاعدة بيانات", sub: "Database", color: "#7C3AED" },
-        ]}
-      />
-
-      <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
-        <div
-          dir="rtl"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-            marginBottom: 6,
-            fontFamily: FONT_AR,
-          }}
-        >
-          <span style={{ fontSize: 13.5, fontWeight: 900, color: "#0284C7" }}>
-            مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
-          </span>
-          <span
-            style={{
-              background: boxDbms.isActive ? "#0284C7" : "#E0F2FE",
-              color: boxDbms.isActive ? "#FFFFFF" : "#0369A1",
-              border: "1.5px solid #0284C755",
-              borderRadius: 999,
-              padding: "2px 10px",
-              fontSize: 11.5,
-              fontWeight: 900,
-              flexShrink: 0,
-            }}
-          >
-            الوسيط الإداري
-          </span>
-        </div>
-        <svg viewBox="0 0 620 112" style={{ width: "100%", height: 108, display: "block" }}>
-          <g opacity={boxUsers.opacity}>
-            <rect
-              x="8"
-              y="18"
-              width="142"
-              height="74"
-              rx="14"
-              fill={boxUsers.isActive ? "#E0E7FF" : "#EEF2FF"}
-              stroke="#4F46E5"
-              strokeWidth={boxUsers.isActive ? "3.2" : "2"}
-            />
-            <text x="79" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#1E1B4B">المستخدمون</text>
-            <text x="79" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12" fontWeight="700" fill="#4F46E5">والتطبيقات</text>
-          </g>
-
-          <path d="M 154 55 L 222 55" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="6 5" opacity={Math.max(boxUsers.opacity, boxDbms.opacity)} />
-          <polygon points="220,48 234,55 220,62" fill="#0284C7" opacity={Math.max(boxUsers.opacity, boxDbms.opacity)} />
-
-          <g opacity={boxDbms.opacity}>
-            <rect
-              x="236"
-              y="10"
-              width="150"
-              height="90"
-              rx="16"
-              fill={boxDbms.isActive ? "#BAE6FD" : "#E0F2FE"}
-              stroke="#0284C7"
-              strokeWidth={boxDbms.isActive ? "3.6" : "2.5"}
-            />
-            <text x="311" y="47" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="20" fontWeight="900" fill="#0369A1">DBMS</text>
-            <text x="311" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12.5" fontWeight="700" fill="#0F172A">البرنامج الوسيط</text>
-          </g>
-
-          <path d="M 390 55 L 458 55" stroke="#059669" strokeWidth="3.5" strokeDasharray="6 5" opacity={Math.max(boxDbms.opacity, boxDb.opacity)} />
-          <polygon points="456,48 470,55 456,62" fill="#059669" opacity={Math.max(boxDbms.opacity, boxDb.opacity)} />
-
-          <g opacity={boxDb.opacity}>
-            <rect
-              x="472"
-              y="18"
-              width="140"
-              height="74"
-              rx="14"
-              fill={boxDb.isActive ? "#D1FAE5" : "#ECFDF5"}
-              stroke="#059669"
-              strokeWidth={boxDb.isActive ? "3.2" : "2"}
-            />
-            <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
-            <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
-          </g>
-        </svg>
-      </SurfaceCard>
+      <CueMotionBox state={pipelineContainerState}>
+        <PipelineNodesDiagram
+          accent="#0284C7"
+          animateArrows={arrowActive}
+          nodeStates={pipelineNodeStates}
+          nodes={[
+            { icon: "🔤", title: "حقل / عمود", sub: "Field (صفة)", color: "#0284C7" },
+            { icon: "📄", title: "سجل / صف", sub: "Record (طالب)", color: "#4F46E5" },
+            { icon: "📊", title: "ملف / جدول", sub: "Table / File", color: "#059669" },
+            { icon: "🗄️", title: "قاعدة بيانات", sub: "Database", color: "#7C3AED" },
+          ]}
+        />
+      </CueMotionBox>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 7, fontFamily: FONT_AR }}>
         {accessObjects.map((obj, idx) => {
-          const focus = getFocusState(frame, duration, 5, idx, { dimOpacity: 0.35, activeScale: 1.02 });
+          const st = accessStates[idx];
           return (
-            <SpringReveal key={obj.en} delay={8 + idx * 6} direction="up" distance={12}>
+            <CueMotionBox key={obj.en} state={st}>
               <SurfaceCard
                 padding="8px 6px"
-                borderAccent={focus.isActive ? p.accent : LIGHT_THEME.cardBorder}
-                bg={focus.isActive ? "#F0F9FF" : "#FFFFFF"}
+                borderAccent={st.isActive ? p.accent : LIGHT_THEME.cardBorder}
+                bg={st.isActive ? "#F0F9FF" : "#FFFFFF"}
                 style={{
                   textAlign: "center",
-                  opacity: focus.opacity,
-                  transform: `scale(${focus.scale.toFixed(4)})`,
-                  boxShadow: focus.isActive ? `0 8px 18px -6px ${p.accent}44` : undefined,
+                  boxShadow: st.isActive ? `0 8px 18px -6px ${p.accent}44, 0 0 0 2px ${p.accent}22` : undefined,
                 }}
               >
                 <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{obj.name}</div>
@@ -548,27 +745,135 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
                 </div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: LIGHT_THEME.textMuted }}>{obj.desc}</div>
               </SurfaceCard>
-            </SpringReveal>
+            </CueMotionBox>
           );
         })}
       </div>
 
-      <CalloutBanner
-        delay={24}
+      <CueCalloutBanner
+        state={examCalloutState}
         icon="⚠️"
         title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
         accent="#DC2626"
         bg="#FEF2F2"
       />
+
+      <CueMotionBox state={dbmsCardState}>
+        <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
+          <div
+            dir="rtl"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 6,
+              fontFamily: FONT_AR,
+            }}
+          >
+            <span style={{ fontSize: 13.5, fontWeight: 900, color: "#0284C7" }}>
+              مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
+            </span>
+            <span
+              style={{
+                background: boxDbms.isActive ? "#0284C7" : "#E0F2FE",
+                color: boxDbms.isActive ? "#FFFFFF" : "#0369A1",
+                border: "1.5px solid #0284C755",
+                borderRadius: 999,
+                padding: "2px 10px",
+                fontSize: 11.5,
+                fontWeight: 900,
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              الوسيط الإداري
+            </span>
+          </div>
+          <svg viewBox="0 0 620 112" style={{ width: "100%", height: 108, display: "block" }}>
+            <g opacity={boxUsers.opacity}>
+              <rect
+                x="8"
+                y="18"
+                width="142"
+                height="74"
+                rx="14"
+                fill={boxUsers.isActive ? "#E0E7FF" : "#EEF2FF"}
+                stroke="#4F46E5"
+                strokeWidth={boxUsers.isActive ? "3.4" : "2"}
+              />
+              <text x="79" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#1E1B4B">المستخدمون</text>
+              <text x="79" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12" fontWeight="700" fill="#4F46E5">والتطبيقات</text>
+            </g>
+
+            <path d="M 154 55 L 222 55" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="6 5" opacity={usersToDbmsArrowOp} />
+            <polygon points="220,48 234,55 220,62" fill="#0284C7" opacity={usersToDbmsArrowOp} />
+
+            <g opacity={boxDbms.opacity}>
+              <rect
+                x="236"
+                y="10"
+                width="150"
+                height="90"
+                rx="16"
+                fill={boxDbms.isActive ? "#BAE6FD" : "#E0F2FE"}
+                stroke="#0284C7"
+                strokeWidth={boxDbms.isActive ? "3.8" : "2.5"}
+              />
+              <text x="311" y="47" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="20" fontWeight="900" fill="#0369A1">DBMS</text>
+              <text x="311" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12.5" fontWeight="700" fill="#0F172A">البرنامج الوسيط</text>
+            </g>
+
+            <path d="M 390 55 L 458 55" stroke="#059669" strokeWidth="3.5" strokeDasharray="6 5" opacity={dbmsToDbArrowOp} />
+            <polygon points="456,48 470,55 456,62" fill="#059669" opacity={dbmsToDbArrowOp} />
+
+            <g opacity={boxDb.opacity}>
+              <rect
+                x="472"
+                y="18"
+                width="140"
+                height="74"
+                rx="14"
+                fill={boxDb.isActive ? "#D1FAE5" : "#ECFDF5"}
+                stroke="#059669"
+                strokeWidth={boxDb.isActive ? "3.4" : "2"}
+              />
+              <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
+              <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
+            </g>
+          </svg>
+        </SurfaceCard>
+      </CueMotionBox>
     </SceneShell>
   );
 };
 
 // =========================================================================
-// SCENE 03: 3-LEVEL DBMS ARCHITECTURE
+// SCENE 03: 3-LEVEL DBMS ARCHITECTURE (100% SEMANTIC CUE SYNC)
 // =========================================================================
 const Scene03Architecture = ({ from, duration }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const cues = pilotCues.scenes.scene3.elements;
+
+  const headerState = getCueElementState(frame, fps, duration, cues.header, {
+    distance: 18,
+    scaleFrom: 0.96,
+    staggerExit: 3,
+  });
+  const layerStates = getGroupCueStates(frame, fps, duration, cues.layers, {
+    dimOpacity: 0.36,
+    activeScale: 1.02,
+    distance: 22,
+    scaleFrom: 0.92,
+  });
+  const calloutState = getCueElementState(frame, fps, duration, cues.independenceCallout, {
+    distance: 20,
+    scaleFrom: 0.94,
+    activeScale: 1.015,
+    staggerExit: 0,
+  });
+
   const layers = [
     {
       num: "01",
@@ -606,40 +911,51 @@ const Scene03Architecture = ({ from, duration }) => {
       audioFile="audio/scene3.wav"
       enterSfx="whoosh_soft"
     >
-      <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
-      <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.layers[0].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.layers[1].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.layers[2].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="chime" at={secToFrame(cues.independenceCallout.enterSec, fps)} leadFrames={2} volume={0.16} />
 
-      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <HeroHeader
-            mood="concept_thinking"
-            badge="شكل (1-2) · ANSI-SPARC Architecture"
-            title="ثلاثة مستويات لفصل التصميم عن التخزين"
-            subtitle={
-              <>
-                الهدف الذهبي هو تحقيق{" "}
-                <Ltr accent="#059669">Data Independence</Ltr> حتى تتطور الأقراص دون انهيار التطبيقات.
-              </>
-            }
+      <CueMotionBox state={headerState}>
+        <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <HeroHeader
+              mood="concept_thinking"
+              badge="شكل (1-2) · ANSI-SPARC Architecture"
+              title="ثلاثة مستويات لفصل التصميم عن التخزين"
+              subtitle={
+                <>
+                  الهدف الذهبي هو تحقيق{" "}
+                  <Ltr accent="#059669">Data Independence</Ltr> حتى تتطور الأقراص دون انهيار التطبيقات.
+                </>
+              }
+            />
+          </div>
+          <AnimatedSticker
+            name="gear"
+            size={48}
+            delay={secToFrame(cues.stickerGear.enterSec, fps)}
+            exitFrame={Math.max(20, duration - 13)}
+            exitDuration={10}
+            loop={false}
+            entrance="pop"
+            style={{ flexShrink: 0 }}
           />
         </div>
-        <AnimatedSticker name="gear" size={48} delay={8} entrance="pop" style={{ flexShrink: 0 }} />
-      </div>
+      </CueMotionBox>
 
       <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: 11, fontFamily: FONT_AR }}>
         {layers.map((layer, idx) => {
-          const focus = getFocusState(frame, duration, 3, idx, { dimOpacity: 0.32, activeScale: 1.02 });
+          const st = layerStates[idx];
           return (
-            <SpringReveal key={layer.num} delay={6 + idx * 10} direction="up" distance={16}>
+            <CueMotionBox key={layer.num} state={st}>
               <SurfaceCard
-                borderAccent={focus.isActive ? layer.accent : `${layer.accent}55`}
-                bg={focus.isActive ? layer.bg : "#FFFFFF"}
+                borderAccent={st.isActive ? layer.accent : `${layer.accent}55`}
+                bg={st.isActive ? layer.bg : "#FFFFFF"}
                 padding="13px 16px"
                 style={{
-                  opacity: focus.opacity,
-                  transform: `scale(${focus.scale.toFixed(4)})`,
-                  boxShadow: focus.isActive
-                    ? `0 12px 24px -6px ${layer.accent}35, 0 0 0 2px ${layer.accent}24`
+                  boxShadow: st.isActive
+                    ? `0 12px 24px -6px ${layer.accent}38, 0 0 0 2px ${layer.accent}24`
                     : undefined,
                 }}
               >
@@ -669,25 +985,25 @@ const Scene03Architecture = ({ from, duration }) => {
                   {layer.desc}
                 </div>
               </SurfaceCard>
-            </SpringReveal>
+            </CueMotionBox>
           );
         })}
       </div>
 
-      <CalloutBanner
-        delay={26}
+      <CueCalloutBanner
+        state={calloutState}
         icon="🛡️"
         title="الهدف الذهبي: فصل المستوى المنطقي عن المادي يحقق استقلالية البيانات Data Independence."
         accent="#059669"
         bg="#ECFDF5"
-        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="سؤال أساسي" accent="#059669" bg="#D1FAE5" />}
+        pill={<CalmBadge label="سؤال أساسي" accent="#059669" bg="#D1FAE5" />}
       />
     </SceneShell>
   );
 };
 
 // =========================================================================
-// SCENE 04: 9 OFFICIAL ERD SYMBOLS (SVG GRID)
+// SCENE 04: 9 OFFICIAL ERD SYMBOLS (SVG GRID · 100% SEMANTIC CUE SYNC)
 // =========================================================================
 const ErdSymbolSvg = ({ kind, stroke = "#0F172A" }) => {
   if (kind === "strong_entity") {
@@ -765,6 +1081,27 @@ const ErdSymbolSvg = ({ kind, stroke = "#0F172A" }) => {
 
 const Scene04ErdSymbols = ({ from, duration }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const cues = pilotCues.scenes.scene4.elements;
+
+  const headerState = getCueElementState(frame, fps, duration, cues.header, {
+    distance: 18,
+    scaleFrom: 0.96,
+    staggerExit: 3,
+  });
+  const symbolStates = getGroupCueStates(frame, fps, duration, cues.symbols, {
+    dimOpacity: 0.36,
+    activeScale: 1.03,
+    distance: 18,
+    scaleFrom: 0.92,
+  });
+  const calloutState = getCueElementState(frame, fps, duration, cues.goldenRuleCallout, {
+    distance: 18,
+    scaleFrom: 0.94,
+    activeScale: 1.015,
+    staggerExit: 0,
+  });
+
   const symbols = [
     { kind: "strong_entity", title: "كينونة قوية", ex: "مستطيل مفرد · الطالب", color: "#4F46E5" },
     { kind: "weak_entity", title: "كينونة ضعيفة", ex: "مستطيل مزدوج · الأبناء", color: "#DC2626" },
@@ -787,60 +1124,73 @@ const Scene04ErdSymbols = ({ from, duration }) => {
       audioFile="audio/scene4.wav"
       enterSfx="whoosh_soft"
     >
-      <ProceduralSfxCue name="tick" at={16} leadFrames={2} volume={0.15} />
-      <ProceduralSfxCue name="shimmer" at={26} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.symbols[2].enterSec, fps)} leadFrames={2} volume={0.14} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.symbols[0].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={secToFrame(cues.symbols[1].enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="chime" at={secToFrame(cues.goldenRuleCallout.enterSec, fps)} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.symbols[4].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.symbols[5].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.symbols[6].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.symbols[7].enterSec, fps)} leadFrames={1} volume={0.14} />
+      <ProceduralSfxCue name="tick" at={secToFrame(cues.symbols[8].enterSec, fps)} leadFrames={1} volume={0.14} />
 
-      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <HeroHeader
-            mood="aha_surprised"
-            badge="خريطة النظام قبل كتابة الكود"
-            title="الرموز التسعة الرسمية في نموذج ERD"
-            subtitle="احفظ شكل كل رمز ومثاله العملي: كينونة، علاقة، وخمسة أنواع من الصفات."
+      <CueMotionBox state={headerState}>
+        <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <HeroHeader
+              mood="aha_surprised"
+              badge="خريطة النظام قبل كتابة الكود"
+              title="الرموز التسعة الرسمية في نموذج ERD"
+              subtitle="احفظ شكل كل رمز ومثاله العملي: كينونة، علاقة، وخمسة أنواع من الصفات."
+            />
+          </div>
+          <AnimatedSticker
+            name="pencil"
+            size={48}
+            delay={secToFrame(cues.stickerPencil.enterSec, fps)}
+            exitFrame={Math.max(20, duration - 13)}
+            exitDuration={10}
+            loop={false}
+            entrance="pop"
+            style={{ flexShrink: 0 }}
           />
         </div>
-        <AnimatedSticker name="pencil" size={48} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
-      </div>
+      </CueMotionBox>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 9, fontFamily: FONT_AR }}>
         {symbols.map((sym, idx) => {
-          const rowFocus = getFocusState(frame, duration, 3, Math.floor(idx / 3), {
-            dimOpacity: 0.32,
-            activeScale: 1.015,
-          });
+          const st = symbolStates[idx];
           return (
-            <SpringReveal key={sym.kind} delay={4 + idx * 4} direction="up" distance={12}>
+            <CueMotionBox key={sym.kind} state={st}>
               <SurfaceCard
                 padding="9px 8px"
-                borderAccent={rowFocus.isActive ? sym.color : LIGHT_THEME.cardBorder}
-                bg={rowFocus.isActive ? `${sym.color}10` : "#FFFFFF"}
+                borderAccent={st.isActive ? sym.color : LIGHT_THEME.cardBorder}
+                bg={st.isActive ? `${sym.color}12` : "#FFFFFF"}
                 style={{
                   textAlign: "center",
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
                   gap: 4,
-                  opacity: rowFocus.opacity,
-                  transform: `scale(${rowFocus.scale.toFixed(4)})`,
-                  boxShadow: rowFocus.isActive ? `0 8px 18px -6px ${sym.color}38` : undefined,
+                  boxShadow: st.isActive ? `0 8px 18px -6px ${sym.color}42, 0 0 0 2px ${sym.color}24` : undefined,
                 }}
               >
                 <ErdSymbolSvg kind={sym.kind} stroke={sym.color} />
                 <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{sym.title}</div>
                 <div style={{ fontSize: 11.2, fontWeight: 700, color: sym.color }}>{sym.ex}</div>
               </SurfaceCard>
-            </SpringReveal>
+            </CueMotionBox>
           );
         })}
       </div>
 
-      <CalloutBanner
-        delay={24}
+      <CueCalloutBanner
+        state={calloutState}
         icon="✨"
         title="القاعدة الذهبية: المزدوج يعني اعتماد/تعدد، والخط السفلي للمفتاح، والمتقطع للمحسوب!"
         accent="#059669"
         bg="#ECFDF5"
-        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="9 رموز" accent="#7C3AED" bg="#EDE9FE" />}
+        pill={<CalmBadge label="9 رموز" accent="#7C3AED" bg="#EDE9FE" />}
       />
     </SceneShell>
   );

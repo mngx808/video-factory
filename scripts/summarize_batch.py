@@ -79,12 +79,11 @@ def main() -> None:
     for idx, entry in enumerate(selected, start=1):
         lid = str(entry["lesson_id"])
         comp = str(entry["composition_id"])
-        out_name = str(entry["output_name"])
-        out_path = Path(out_name)
-        mobile_name = f"{out_path.stem}_mobile{out_path.suffix}"
-
         tts_info = tts_by_id.get(lid) or {}
         ren_info = render_by_id.get(lid) or {}
+        out_name = str(ren_info.get("output_name") or entry["output_name"])
+        out_path = Path(out_name)
+        mobile_name = f"{out_path.stem}_mobile{out_path.suffix}"
         mp4_path = mp4_by_name.get(out_name)
         mobile_path = mp4_by_name.get(mobile_name)
 

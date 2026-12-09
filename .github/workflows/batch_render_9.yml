@@ -9,13 +9,14 @@ on:
         type: string
         default: "all"
       render_mode:
-        description: "Render mode (chunked 3-part merge, single full render, or still preview)"
+        description: "Render mode (chunked 3-part merge, single full render, 3-minute pilot preview, or still preview)"
         required: true
         type: choice
         default: chunked
         options:
           - chunked
           - full
+          - preview_3min
           - still_preview
       crf:
         description: "H.264 CRF quality (lower = higher quality)"
@@ -357,13 +358,21 @@ jobs:
           fi
 
       - name: Render Remotion MP4 (720x900, 30fps, H.264 + AAC, auto-retry)
+        env:
+          OUTPUT_NAME: ${{ matrix.output_name }}
+          RENDER_MODE: ${{ inputs.render_mode }}
         run: |
           set -euo pipefail
+          RESOLVED_OUTPUT="$OUTPUT_NAME"
+          if [ "$RENDER_MODE" = "preview_3min" ]; then
+            RESOLVED_OUTPUT="${OUTPUT_NAME%.mp4}_3min.mp4"
+          fi
+          echo "RESOLVED_OUTPUT_NAME=$RESOLVED_OUTPUT" >> "$GITHUB_ENV"
           python3 scripts/ci_render_video.py \
             --lesson-id "${{ matrix.lesson_id }}" \
             --composition-id "${{ matrix.composition_id }}" \
-            --output-name "${{ matrix.output_name }}" \
-            --render-mode "${{ inputs.render_mode }}" \
+            --output-name "$RESOLVED_OUTPUT" \
+            --render-mode "$RENDER_MODE" \
             --crf "${{ inputs.crf }}" \
             --concurrency "${{ inputs.concurrency }}" \
             --chunk-retries 1 \
@@ -371,10 +380,9 @@ jobs:
 
       - name: Compress mobile MP4 (4G Data Saver)
         if: inputs.render_mode != 'still_preview'
-        env:
-          OUTPUT_NAME: ${{ matrix.output_name }}
         run: |
           set -euo pipefail
+          OUTPUT_NAME="${RESOLVED_OUTPUT_NAME:-${{ matrix.output_name }}}"
           INPUT_MP4="out/${OUTPUT_NAME}"
           MOBILE_MP4="out/${OUTPUT_NAME%.mp4}_mobile.mp4"
           if [ ! -f "$INPUT_MP4" ]; then
@@ -396,10 +404,9 @@ jobs:
       - name: Upload finished video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.output_name }}
+          name: ${{ env.RESOLVED_OUTPUT_NAME || matrix.output_name }}
           path: |
-            out/${{ matrix.output_name }}
-            out/*_mobile.mp4
+            out/*.mp4
             out/preview_frame.png
             out/audio_manifest.json
             remotion/src/timings.json

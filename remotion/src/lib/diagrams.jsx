@@ -16,15 +16,27 @@ export const AnimatedFlowDiagram = ({
   forwardColor = "#4F46E5",
   returnColor = "#059669",
   cycleFrames = 48,
+  activeFlow = "both", // "both" | "forward" | "return" | "none"
 }) => {
   const frame = useCurrentFrame();
-  const dashOffset = -(frame * 2.2) % 24;
+  const forwardActive = activeFlow === "both" || activeFlow === "forward";
+  const returnActive = activeFlow === "both" || activeFlow === "return";
+  const forwardDash = forwardActive ? -(frame * 2.2) % 24 : 0;
+  const returnDash = returnActive ? -(frame * 2.2) % 24 : 0;
   const phase = (frame % Math.max(1, cycleFrames)) / Math.max(1, cycleFrames);
-  const packetX = interpolate(phase, [0, 1], [110, 510]);
-  const returnX = interpolate(phase, [0, 1], [510, 110]);
+  const packetX = interpolate(phase, [0, 1], [110, 510], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const returnX = interpolate(phase, [0, 1], [510, 110], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   const lCol = leftNode.color || "#4F46E5";
   const rCol = rightNode.color || "#D97706";
+  const leftOpacity = activeStage === 2 ? 0.45 : 1;
+  const rightOpacity = activeStage === 0 ? 0.45 : 1;
 
   return (
     <SurfaceCard borderAccent={`${forwardColor}44`} padding="12px 14px">
@@ -32,15 +44,26 @@ export const AnimatedFlowDiagram = ({
         <path
           d="M 105 64 L 515 64"
           stroke={forwardColor}
-          strokeWidth="4"
+          strokeWidth={forwardActive ? "4" : "2.5"}
           strokeDasharray="8 6"
-          strokeDashoffset={dashOffset}
+          strokeDashoffset={forwardDash}
+          opacity={forwardActive ? 1 : 0.45}
           fill="none"
         />
-        <polygon points="515,56 530,64 515,72" fill={forwardColor} />
-        <circle cx={packetX} cy="64" r="7" fill="#0284C7" />
+        <polygon points="515,56 530,64 515,72" fill={forwardColor} opacity={forwardActive ? 1 : 0.45} />
+        {forwardActive && <circle cx={packetX} cy="64" r="7" fill="#0284C7" />}
 
-        <rect x="195" y="16" width="230" height="32" rx="10" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.8" />
+        <rect
+          x="195"
+          y="16"
+          width="230"
+          height="32"
+          rx="10"
+          fill="#E0F2FE"
+          stroke="#0284C7"
+          strokeWidth={forwardActive ? "2.2" : "1.5"}
+          opacity={forwardActive ? 1 : 0.65}
+        />
         <text
           x="310"
           y="37"
@@ -49,6 +72,7 @@ export const AnimatedFlowDiagram = ({
           fontSize="13.2"
           fontWeight="700"
           fill="#0369A1"
+          opacity={forwardActive ? 1 : 0.7}
         >
           {forwardLabel}
         </text>
@@ -56,15 +80,26 @@ export const AnimatedFlowDiagram = ({
         <path
           d="M 515 144 L 105 144"
           stroke={returnColor}
-          strokeWidth="4"
+          strokeWidth={returnActive ? "4" : "2.5"}
           strokeDasharray="8 6"
-          strokeDashoffset={dashOffset}
+          strokeDashoffset={returnDash}
+          opacity={returnActive ? 1 : 0.45}
           fill="none"
         />
-        <polygon points="105,136 90,144 105,152" fill={returnColor} />
-        <circle cx={returnX} cy="144" r="7" fill={returnColor} />
+        <polygon points="105,136 90,144 105,152" fill={returnColor} opacity={returnActive ? 1 : 0.45} />
+        {returnActive && <circle cx={returnX} cy="144" r="7" fill={returnColor} />}
 
-        <rect x="195" y="158" width="230" height="34" rx="10" fill="#D1FAE5" stroke={returnColor} strokeWidth="1.8" />
+        <rect
+          x="195"
+          y="158"
+          width="230"
+          height="34"
+          rx="10"
+          fill="#D1FAE5"
+          stroke={returnColor}
+          strokeWidth={returnActive ? "2.2" : "1.5"}
+          opacity={returnActive ? 1 : 0.65}
+        />
         <text
           x="310"
           y="180"
@@ -73,64 +108,71 @@ export const AnimatedFlowDiagram = ({
           fontSize="13"
           fontWeight="700"
           fill="#065F46"
+          opacity={returnActive ? 1 : 0.7}
         >
           {returnLabel}
         </text>
 
-        <rect
-          x="12"
-          y="44"
-          width="96"
-          height="118"
-          rx="18"
-          fill={activeStage === 0 ? `${lCol}18` : "#FFFFFF"}
-          stroke={lCol}
-          strokeWidth={activeStage === 0 ? "3" : "2"}
-        />
-        <text x="60" y="88" textAnchor="middle" fontSize="28">
-          {leftNode.icon}
-        </text>
-        <text x="60" y="118" textAnchor="middle" fontFamily={FONT_MONO} fontSize="13" fontWeight="700" fill={LIGHT_THEME.textPrimary}>
-          {leftNode.title}
-        </text>
-        <text x="60" y="140" textAnchor="middle" fontFamily={FONT_AR} fontSize="13" fontWeight="700" fill={lCol}>
-          {leftNode.subtitle}
-        </text>
+        <g opacity={leftOpacity}>
+          <rect
+            x="12"
+            y="44"
+            width="96"
+            height="118"
+            rx="18"
+            fill={activeStage === 0 ? `${lCol}18` : "#FFFFFF"}
+            stroke={lCol}
+            strokeWidth={activeStage === 0 ? "3.2" : "2"}
+          />
+          <text x="60" y="88" textAnchor="middle" fontSize="28">
+            {leftNode.icon}
+          </text>
+          <text x="60" y="118" textAnchor="middle" fontFamily={FONT_MONO} fontSize="13" fontWeight="700" fill={LIGHT_THEME.textPrimary}>
+            {leftNode.title}
+          </text>
+          <text x="60" y="140" textAnchor="middle" fontFamily={FONT_AR} fontSize="13" fontWeight="700" fill={lCol}>
+            {leftNode.subtitle}
+          </text>
+        </g>
 
-        <rect
-          x="512"
-          y="44"
-          width="98"
-          height="118"
-          rx="18"
-          fill={activeStage === 2 ? `${rCol}1F` : "#FFFFFF"}
-          stroke={rCol}
-          strokeWidth={activeStage === 2 ? "3" : "2"}
-        />
-        <text x="561" y="88" textAnchor="middle" fontSize="28">
-          {rightNode.icon}
-        </text>
-        <text x="561" y="116" textAnchor="middle" fontFamily={FONT_MONO} fontSize="12" fontWeight="700" fill={LIGHT_THEME.textPrimary}>
-          {rightNode.title}
-        </text>
-        <text x="561" y="140" textAnchor="middle" fontFamily={FONT_AR} fontSize="13" fontWeight="700" fill={rCol}>
-          {rightNode.subtitle}
-        </text>
+        <g opacity={rightOpacity}>
+          <rect
+            x="512"
+            y="44"
+            width="98"
+            height="118"
+            rx="18"
+            fill={activeStage === 2 ? `${rCol}1F` : "#FFFFFF"}
+            stroke={rCol}
+            strokeWidth={activeStage === 2 ? "3.2" : "2"}
+          />
+          <text x="561" y="88" textAnchor="middle" fontSize="28">
+            {rightNode.icon}
+          </text>
+          <text x="561" y="116" textAnchor="middle" fontFamily={FONT_MONO} fontSize="12" fontWeight="700" fill={LIGHT_THEME.textPrimary}>
+            {rightNode.title}
+          </text>
+          <text x="561" y="140" textAnchor="middle" fontFamily={FONT_AR} fontSize="13" fontWeight="700" fill={rCol}>
+            {rightNode.subtitle}
+          </text>
+        </g>
       </svg>
     </SurfaceCard>
   );
 };
 
 /**
- * Multi-step horizontal pipeline diagram (3-4 nodes connected with animated dashed arrows).
+ * Multi-step horizontal pipeline diagram (3-4 nodes connected with optional animated dashed arrows).
  */
 export const PipelineNodesDiagram = ({
   nodes = [],
   activeIndex = 0,
   accent = "#4F46E5",
+  animateArrows = true,
+  nodeStates = null,
 }) => {
   const frame = useCurrentFrame();
-  const dashOffset = -(frame * 1.8) % 16;
+  const dashOffset = animateArrows ? -(frame * 1.8) % 16 : 0;
 
   return (
     <SurfaceCard borderAccent={`${accent}44`} padding="12px 14px">
@@ -144,8 +186,14 @@ export const PipelineNodesDiagram = ({
         }}
       >
         {nodes.map((node, idx) => {
-          const isNow = idx === activeIndex;
+          const st = Array.isArray(nodeStates) ? nodeStates[idx] : null;
+          const isNow = st ? Boolean(st.isActive) : idx === activeIndex;
           const nCol = node.color || accent;
+          const nodeOpacity = st ? st.opacity : 1;
+          const nodeTranslateY = st ? st.translateY || 0 : 0;
+          const nodeScale = st ? st.scale || 1 : isNow ? 1.03 : 1;
+          const nextSt = Array.isArray(nodeStates) ? nodeStates[idx + 1] : null;
+          const arrowOpacity = nextSt ? Math.min(nodeOpacity, nextSt.opacity) : nodeOpacity;
           return (
             <React.Fragment key={idx}>
               <div
@@ -156,7 +204,9 @@ export const PipelineNodesDiagram = ({
                   borderRadius: 14,
                   padding: "10px 8px",
                   textAlign: "center",
-                  transform: isNow ? "scale(1.03)" : "scale(1)",
+                  opacity: nodeOpacity,
+                  transform: `translateY(${nodeTranslateY.toFixed(2)}px) scale(${nodeScale.toFixed(4)})`,
+                  boxShadow: isNow ? `0 8px 18px -6px ${nCol}3A` : undefined,
                 }}
               >
                 {node.icon && <div style={{ fontSize: 22, marginBottom: 4 }}>{node.icon}</div>}
@@ -170,7 +220,12 @@ export const PipelineNodesDiagram = ({
                 )}
               </div>
               {idx < nodes.length - 1 && (
-                <svg width="28" height="20" viewBox="0 0 28 20" style={{ flexShrink: 0 }}>
+                <svg
+                  width="28"
+                  height="20"
+                  viewBox="0 0 28 20"
+                  style={{ flexShrink: 0, opacity: arrowOpacity }}
+                >
                   <path
                     d="M 2 10 L 21 10"
                     stroke={nCol}

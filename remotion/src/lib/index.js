@@ -27,3 +27,4 @@ export {
   getSfxByCategory,
 } from "./AudioKit";
 export * from "./ExplainerProKit";
+export * from "./semanticCues";
