@@ -1,0 +1,372 @@
+{
+  "lessonId": "sd_video2",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 14 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1378,
+      "audioDurationSec": 45.93,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 16.32, "keyword": "مرحلتين" },
+        "stickerLightbulb": { "enterSec": 16.32, "keyword": "يربط الفصل برسم مهم" },
+        "welcomeEndSec": 16.32,
+        "bridgeStartSec": 16.20,
+        "humanCard": {
+          "enterSec": 23.74,
+          "highlights": [
+            { "startSec": 23.74, "endSec": 34.48, "keyword": "المرحلة الأولى هي دور الإنسان" }
+          ]
+        },
+        "humanSteps": [
+          { "id": "h1", "enterSec": 26.54, "highlights": [{ "startSec": 26.54, "endSec": 28.02, "keyword": "تحديد المشكلة" }] },
+          { "id": "h2", "enterSec": 28.02, "highlights": [{ "startSec": 28.02, "endSec": 29.58, "keyword": "تحليل عناصرها" }] },
+          { "id": "h3", "enterSec": 29.58, "highlights": [{ "startSec": 29.58, "endSec": 31.12, "keyword": "وضع الخوارزمية" }] },
+          { "id": "h4", "enterSec": 31.12, "highlights": [{ "startSec": 31.12, "endSec": 34.48, "keyword": "كتابة البرنامج المصدري وإدخاله للحاسب" }] }
+        ],
+        "computerCard": {
+          "enterSec": 34.48,
+          "highlights": [
+            { "startSec": 34.48, "endSec": 45.32, "keyword": "المرحلة الثانية هي دور الحاسب" }
+          ]
+        },
+        "computerSteps": [
+          { "id": "c1", "enterSec": 36.84, "highlights": [{ "startSec": 36.84, "endSec": 38.92, "keyword": "الترجمة إلى لغة الآلة" }] },
+          { "id": "c2", "enterSec": 38.92, "highlights": [{ "startSec": 38.92, "endSec": 41.66, "keyword": "إنتاج البرنامج الهدف أو قائمة الأخطاء" }] },
+          { "id": "c3", "enterSec": 41.66, "highlights": [{ "startSec": 41.66, "endSec": 43.18, "keyword": "فحص المعطيات" }] },
+          { "id": "c4", "enterSec": 43.18, "highlights": [{ "startSec": 43.18, "endSec": 45.32, "keyword": "التنفيذ وإصدار النتائج" }] }
+        ],
+        "ruleCallout": {
+          "enterSec": 34.48,
+          "highlights": [
+            { "startSec": 34.48, "endSec": 45.32, "keyword": "الإنسان يخطط والحاسب ينفذ" }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1378,
+      "durationFrames": 1315,
+      "audioDurationSec": 43.83,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBooks": { "enterSec": 4.98, "keyword": "محمد بن موسى الخوارزمي" },
+        "planCallout": {
+          "enterSec": 19.46,
+          "highlights": [
+            { "startSec": 19.46, "endSec": 26.76, "keyword": "ليست مجرد معادلة رياضية بل خطة تشمل الإدخال والحساب والإخراج" }
+          ]
+        },
+        "exampleCard": {
+          "enterSec": 26.76,
+          "highlights": [
+            { "startSec": 26.76, "endSec": 31.72, "keyword": "حساب متوسط ثلاث درجات حرارة" }
+          ]
+        },
+        "steps": [
+          { "id": "s1", "enterSec": 31.72, "highlights": [{ "startSec": 31.72, "endSec": 33.40, "keyword": "أولاً ابدأ" }] },
+          { "id": "s2", "enterSec": 33.40, "highlights": [{ "startSec": 33.40, "endSec": 36.14, "keyword": "ثانياً اقرأ درجات الحرارة الثلاث" }] },
+          { "id": "s3", "enterSec": 36.14, "highlights": [{ "startSec": 36.14, "endSec": 40.02, "keyword": "ثالثاً احسب المتوسط" }] },
+          { "id": "s4", "enterSec": 40.02, "highlights": [{ "startSec": 40.02, "endSec": 41.88, "keyword": "رابعاً اطبع النتيجة" }] },
+          { "id": "s5", "enterSec": 41.88, "highlights": [{ "startSec": 41.88, "endSec": 43.28, "keyword": "خامساً توقف" }] }
+        ]
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2693,
+      "durationFrames": 1445,
+      "audioDurationSec": 48.17,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTarget": { "enterSec": 12.00, "keyword": "تسعة رموز قياسية" },
+        "shapes": [
+          { "id": "oval", "enterSec": 16.02, "highlights": [{ "startSec": 16.02, "endSec": 19.32, "keyword": "الشكل البيضوي للبداية أو النهاية" }] },
+          { "id": "parallelogram", "enterSec": 19.32, "highlights": [{ "startSec": 19.32, "endSec": 22.28, "keyword": "متوازي الأضلاع للإدخال أو الإخراج" }] },
+          { "id": "rect", "enterSec": 22.28, "highlights": [{ "startSec": 22.28, "endSec": 25.72, "keyword": "المستطيل للعمليات الحسابية والتخزين" }] },
+          { "id": "diamond", "enterSec": 25.72, "highlights": [{ "startSec": 25.72, "endSec": 29.00, "keyword": "المعين لاتخاذ القرار والاختيار" }] },
+          { "id": "hexagon", "enterSec": 29.00, "highlights": [{ "startSec": 29.00, "endSec": 31.82, "keyword": "الشكل السداسي للتكرار أو الدوران" }] },
+          { "id": "subroutine", "enterSec": 31.82, "highlights": [{ "startSec": 31.82, "endSec": 36.72, "keyword": "المستطيل ذو الخطين لاستدعاء برنامج فرعي" }] },
+          { "id": "arrow", "enterSec": 36.72, "highlights": [{ "startSec": 36.72, "endSec": 39.38, "keyword": "السهم لتحديد اتجاه سير البرنامج" }] },
+          { "id": "connector", "enterSec": 39.38, "highlights": [{ "startSec": 39.38, "endSec": 42.68, "keyword": "الدائرة الصغيرة كنقطة توصيل وربط" }] },
+          { "id": "comment", "enterSec": 42.68, "highlights": [{ "startSec": 42.68, "endSec": 47.54, "keyword": "القوس المفتوح المتقطع لكتابة التعليقات" }] }
+        ]
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4138,
+      "durationFrames": 1175,
+      "audioDurationSec": 39.17,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLightbulb": { "enterSec": 4.60, "keyword": "خمس فوائد رئيسية" },
+        "benefits": [
+          { "id": "b1", "enterSec": 9.12, "highlights": [{ "startSec": 9.12, "endSec": 15.16, "keyword": "أولاً تعطي صورة متكاملة لخطوات الحل" }] },
+          { "id": "b2", "enterSec": 15.16, "highlights": [{ "startSec": 15.16, "endSec": 21.36, "keyword": "ثانياً تساعد على تشخيص الأخطاء المنطقية" }] },
+          { "id": "b3", "enterSec": 21.36, "highlights": [{ "startSec": 21.36, "endSec": 27.60, "keyword": "ثالثاً تيسر إدخال التعديلات بسرعة" }] },
+          { "id": "b4", "enterSec": 27.60, "highlights": [{ "startSec": 27.60, "endSec": 33.96, "keyword": "رابعاً ضرورية عند كثرة الاحتمالات والتفرعات" }] },
+          { "id": "b5", "enterSec": 33.96, "highlights": [{ "startSec": 33.96, "endSec": 38.62, "keyword": "خامساً تعد مرجعاً جاهزاً مستقبلاً" }] }
+        ]
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 5313,
+      "durationFrames": 1431,
+      "audioDurationSec": 47.70,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 3.32, "keyword": "خرائط تدفق النظم" },
+        "compareCards": [
+          {
+            "id": "system",
+            "enterSec": 3.32,
+            "highlights": [
+              { "startSec": 3.32, "endSec": 27.52, "keyword": "SYSTEM FLOW CHART وأنظمة التحكم بالمصانع" }
+            ]
+          },
+          {
+            "id": "program",
+            "enterSec": 27.52,
+            "highlights": [
+              { "startSec": 27.52, "endSec": 36.96, "keyword": "PROGRAM FLOW CHART لحل مسألة برمجية" }
+            ]
+          }
+        ],
+        "pipelineCard": {
+          "enterSec": 36.96,
+          "highlights": [
+            { "startSec": 36.96, "endSec": 47.06, "keyword": "أربعة أنواع لخرائط تدفق البرامج" }
+          ]
+        },
+        "programTypes": [
+          { "id": "seq", "enterSec": 39.22, "highlights": [{ "startSec": 39.22, "endSec": 40.98, "keyword": "خرائط التتابع البسيط" }] },
+          { "id": "branch", "enterSec": 40.98, "highlights": [{ "startSec": 40.98, "endSec": 43.06, "keyword": "الخرائط ذات الشكل المتفرع" }] },
+          { "id": "loop1", "enterSec": 43.06, "highlights": [{ "startSec": 43.06, "endSec": 44.88, "keyword": "خرائط الدوران الواحد" }] },
+          { "id": "loopn", "enterSec": 44.88, "highlights": [{ "startSec": 44.88, "endSec": 47.06, "keyword": "خرائط الدورانات المتعددة" }] }
+        ]
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 6744,
+      "durationFrames": 1415,
+      "audioDurationSec": 47.17,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPolice": { "enterSec": 3.66, "keyword": "أسئلة الصح والخطأ" },
+        "arrowCards": [
+          {
+            "id": "process",
+            "enterSec": 15.62,
+            "highlights": [{ "startSec": 15.62, "endSec": 20.64, "keyword": "رمز المعالجة يخرج منه خط واحد فقط" }]
+          },
+          {
+            "id": "decision",
+            "enterSec": 20.64,
+            "highlights": [{ "startSec": 20.64, "endSec": 27.86, "keyword": "رمز القرار يدخل إليه خط واحد ويخرج خطان فأكثر" }]
+          },
+          {
+            "id": "terminal",
+            "enterSec": 27.86,
+            "highlights": [{ "startSec": 27.86, "endSec": 35.52, "keyword": "الرمز الطرفي به خط واحد فقط داخل أو خارج" }]
+          }
+        ],
+        "trapCallout": {
+          "enterSec": 35.52,
+          "highlights": [
+            { "startSec": 35.52, "endSec": 46.58, "keyword": "دائرة الربط وبداية واحدة واختبار بمدخلات معروفة" }
+          ]
+        }
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 8159,
+      "durationFrames": 1367,
+      "audioDurationSec": 45.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBalance": { "enterSec": 13.12, "keyword": "المميزات والعيوب" },
+        "compareCards": [
+          {
+            "id": "pros",
+            "enterSec": 0.25,
+            "highlights": [{ "startSec": 0.25, "endSec": 13.12, "keyword": "ست ميزات لخرائط التدفق" }]
+          },
+          {
+            "id": "cons",
+            "enterSec": 13.12,
+            "highlights": [{ "startSec": 13.12, "endSec": 24.56, "keyword": "أربعة عيوب عند تعقد المشكلات" }]
+          }
+        ],
+        "termCards": [
+          {
+            "id": "pseudocode",
+            "enterSec": 28.70,
+            "highlights": [{ "startSec": 28.70, "endSec": 36.78, "keyword": "سودو كود لغة الوصف شبه المكتوب" }]
+          },
+          {
+            "id": "desktracing",
+            "enterSec": 36.78,
+            "highlights": [{ "startSec": 36.78, "endSec": 44.96, "keyword": "دسك تريسنج التتبع اليدوي" }]
+          }
+        ]
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 9526,
+      "durationFrames": 1513,
+      "audioDurationSec": 50.43,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 19.56, "keyword": "فخ مهم: 48% بيان غير مؤثر" },
+        "trapBanner": {
+          "enterSec": 19.56,
+          "highlights": [{ "startSec": 19.56, "endSec": 26.80, "keyword": "نسبة 48% بيان غير مؤثر ويجب إهماله" }]
+        },
+        "orderBanner": {
+          "enterSec": 26.80,
+          "highlights": [{ "startSec": 26.80, "endSec": 29.66, "keyword": "نحسب المتغيرات بترتيب منطقي إلزامي" }]
+        },
+        "steps": [
+          { "id": "x", "enterSec": 29.66, "highlights": [{ "startSec": 29.66, "endSec": 35.66, "keyword": "إجمالي الحضور x = 700" }] },
+          { "id": "y", "enterSec": 35.66, "highlights": [{ "startSec": 35.66, "endSec": 42.02, "keyword": "عدد الأولاد y = 420" }] },
+          { "id": "z", "enterSec": 42.02, "highlights": [{ "startSec": 42.02, "endSec": 50.00, "keyword": "عدد البنات z = 280" }] }
+        ]
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 11039,
+      "durationFrames": 1503,
+      "audioDurationSec": 50.10,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 6.58, "keyword": "نبدأ بالشكل البيضوي Start" },
+        "flowchartCard": {
+          "enterSec": 6.58,
+          "startHighlights": [{ "startSec": 6.58, "endSec": 8.70, "keyword": "نبدأ بالشكل البيضوي Start" }],
+          "readHighlights": [{ "startSec": 8.70, "endSec": 16.00, "keyword": "قراءة الرقم الأول والرقم الثاني" }],
+          "decisionHighlights": [{ "startSec": 16.00, "endSec": 25.98, "keyword": "هل الرقم الثاني يساوي صفراً" }],
+          "yesHighlights": [{ "startSec": 25.98, "endSec": 33.42, "keyword": "الإجابة نعم: القسمة مستحيلة ثم النهاية" }],
+          "noHighlights": [{ "startSec": 33.42, "endSec": 44.58, "keyword": "الإجابة لا: حساب الناتج ثم الطباعة ثم النهاية" }]
+        },
+        "twoEndsCallout": {
+          "enterSec": 44.58,
+          "highlights": [{ "startSec": 44.58, "endSec": 49.46, "keyword": "بداية واحدة ونهايتان" }]
+        }
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 12542,
+      "durationFrames": 1386,
+      "audioDurationSec": 46.20,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerChart": { "enterSec": 6.86, "keyword": "Sum و N" },
+        "flowchartCard": {
+          "enterSec": 6.86,
+          "initHighlights": [{ "startSec": 6.86, "endSec": 15.00, "keyword": "تهيئة Sum = 0 و N = 0" }],
+          "incHighlights": [{ "startSec": 18.04, "endSec": 23.94, "keyword": "نزيد N بمقدار 1 ونضيفه إلى Sum" }],
+          "decisionHighlights": [{ "startSec": 23.94, "endSec": 28.84, "keyword": "هل وصل العداد N إلى 100" }],
+          "loopHighlights": [{ "startSec": 28.84, "endSec": 35.26, "keyword": "يعود السهم للأعلى قبل زيادة العداد" }],
+          "exitHighlights": [{ "startSec": 35.26, "endSec": 45.66, "keyword": "نعم: يطبع 5050 ثم النهاية" }]
+        },
+        "traceCard": {
+          "enterSec": 6.86,
+          "highlights": [{ "startSec": 18.04, "endSec": 45.66, "keyword": "التتبع اليدوي لقيم N و Sum" }]
+        }
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 13928,
+      "durationFrames": 1316,
+      "audioDurationSec": 43.87,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTarget": { "enterSec": 7.82, "keyword": "نقرأ القيم الثلاث" },
+        "flowchartCard": {
+          "enterSec": 7.82,
+          "readHighlights": [{ "startSec": 7.82, "endSec": 11.74, "keyword": "نقرأ القيم الثلاث A, B, C" }],
+          "dec1Highlights": [{ "startSec": 11.74, "endSec": 15.72, "keyword": "القرار الأول هل A أكبر من B" }],
+          "dec2Highlights": [{ "startSec": 15.72, "endSec": 25.94, "keyword": "قرار ثاني هل A أكبر من C" }],
+          "dec3Highlights": [{ "startSec": 25.94, "endSec": 40.38, "keyword": "قرار ثالث هل B أكبر من C" }],
+          "mergeHighlights": [{ "startSec": 40.38, "endSec": 43.32, "keyword": "تلتقي جميع المسارات عند النهاية" }]
+        },
+        "testCallout": {
+          "enterSec": 25.94,
+          "highlights": [{ "startSec": 25.94, "endSec": 40.38, "keyword": "B أكبر من C ونطبع B" }]
+        }
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 15244,
+      "durationFrames": 1105,
+      "audioDurationSec": 36.83,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLightbulb": { "enterSec": 6.18, "keyword": "عدم عمل اللمبة" },
+        "flowchartCard": {
+          "enterSec": 6.18,
+          "startHighlights": [{ "startSec": 6.18, "endSec": 9.12, "keyword": "اللمبة لا تعمل" }],
+          "dec1Highlights": [{ "startSec": 9.12, "endSec": 12.66, "keyword": "هل اللمبة موصلة بالفيشة" }],
+          "plugInHighlights": [{ "startSec": 13.02, "endSec": 16.36, "keyword": "لا: نصل اللمبة بالفيشة" }],
+          "dec2Highlights": [{ "startSec": 16.36, "endSec": 21.42, "keyword": "نعم: هل اللمبة محترقة" }],
+          "replaceHighlights": [{ "startSec": 21.42, "endSec": 24.92, "keyword": "نعم: نستبدل اللمبة بأخرى" }],
+          "electricianHighlights": [{ "startSec": 24.92, "endSec": 28.84, "keyword": "لا: نستدعي فنياً كهربائياً" }]
+        },
+        "conclusionCallout": {
+          "enterSec": 29.14,
+          "highlights": [{ "startSec": 29.14, "endSec": 36.24, "keyword": "تنظم أي تسلسل منطقي للقرارات" }]
+        }
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 16349,
+      "durationFrames": 1567,
+      "audioDurationSec": 52.23,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPolice": { "enterSec": 9.96, "keyword": "التمييز بين نوعي الخرائط" },
+        "traps": [
+          { "id": "t1_traffic", "enterSec": 9.96, "highlights": [{ "startSec": 9.96, "endSec": 20.06, "keyword": "إشارات المرور مثال على SYSTEM FLOW CHART" }] },
+          { "id": "t2_order", "enterSec": 20.06, "highlights": [{ "startSec": 20.06, "endSec": 27.04, "keyword": "ترتيب المعادلات إلزامي x ثم y ثم z" }] },
+          { "id": "t3_48pct", "enterSec": 27.04, "highlights": [{ "startSec": 27.04, "endSec": 33.60, "keyword": "48% بيان غير مؤثر والناتج 280" }] },
+          { "id": "t4_shapes", "enterSec": 33.60, "highlights": [{ "startSec": 33.60, "endSec": 37.02, "keyword": "عكس وظيفتي المستطيل ومتوازي الأضلاع" }] },
+          { "id": "t5_decision", "enterSec": 37.02, "highlights": [{ "startSec": 37.02, "endSec": 45.70, "keyword": "القرار يدخل إليه خط واحد ويخرج خطان فأكثر" }] },
+          { "id": "t6_syntax", "enterSec": 45.70, "highlights": [{ "startSec": 45.70, "endSec": 51.60, "keyword": "لا تمنع الأخطاء النحوية Syntax Errors" }] }
+        ]
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 17916,
+      "durationFrames": 913,
+      "audioDurationSec": 30.43,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "trophyBurst": { "enterSec": 1.18, "keyword": "أتممنا الفصل الثاني كاملاً" },
+        "milestones": [
+          { "id": "m1", "enterSec": 6.00, "highlights": [{ "startSec": 6.00, "endSec": 7.80, "keyword": "دور الإنسان والحاسب والخوارزمية" }] },
+          { "id": "m2", "enterSec": 7.80, "highlights": [{ "startSec": 7.80, "endSec": 9.60, "keyword": "الرموز التسعة وقواعد الأسهم" }] },
+          { "id": "m3", "enterSec": 9.60, "highlights": [{ "startSec": 9.60, "endSec": 11.40, "keyword": "System vs Program + Pseudo-code" }] },
+          { "id": "m4", "enterSec": 11.40, "highlights": [{ "startSec": 11.40, "endSec": 14.08, "keyword": "تتبع الخرائط الخمس بيدك" }] }
+        ],
+        "pythonPreviewSec": 14.08,
+        "quizCallout": {
+          "enterSec": 26.40,
+          "highlights": [{ "startSec": 26.40, "endSec": 29.92, "keyword": "بنك الأسئلة التفاعلي 14 سؤالاً" }]
+        }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 18829,
+      "durationFrames": 618,
+      "audioDurationSec": 20.60,
+      "elements": {
+        "countBadge": { "enterSec": 4.20, "keyword": "أمامك 14 سؤال متدرج" },
+        "catTrueFalse": { "enterSec": 6.66, "keyword": "تغطي الخوارزميات" },
+        "catMcq": { "enterSec": 8.36, "keyword": "ورموز خرائط التدفق" },
+        "catPractical": { "enterSec": 9.92, "keyword": "والأمثلة التطبيقية الخمسة" },
+        "timerBanner": { "enterSec": 12.32, "keyword": "ومع كل سؤال عداد لأربع ثوان" },
+        "readyCta": { "enterSec": 17.48, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}
