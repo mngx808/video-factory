@@ -7,9 +7,13 @@ import {
   useCurrentFrame,
 } from "remotion";
 import {
+  AnimatedSticker,
+  ConfettiBurst,
   LIGHT_THEME,
   FONT_AR,
   FONT_MONO,
+  MusicBed,
+  SfxCue,
   getMoodPalette,
   LightCanvas,
   SceneStage,
@@ -29,6 +33,25 @@ import {
   Ltr,
   useBeatIndex,
 } from "../lib";
+import {
+  AvatarRailBadge,
+  BurstBadgeSticker,
+  CircularSpotlightLoupe,
+  DoodleBracket,
+  GuideOrbTrail,
+  HandDrawnCircle,
+  HandDrawnUnderline,
+  HandTapGesture,
+  HighlighterSwipe,
+  PointerTapSticker,
+  ProgressRingSticker,
+  ReactionSticker,
+  RibbonBannerSticker,
+  SparkleCluster,
+  StampSticker,
+  StickerPillTag,
+  StickyNoteSticker,
+} from "../lib/stickers";
 import { HeroStage, ConnectorArc, SmartCaption } from "../components/motion";
 import timings from "../timings.json";
 
@@ -44,14 +67,98 @@ const getScene = (scenes, key, fallbackFrom = 0, fallbackDuration = 240) => {
   return { from: fallbackFrom, duration: fallbackDuration };
 };
 
-const SceneShell = ({ mood, sectionTitle, sceneNum, from, children, audioFile }) => {
+const OrbitalDepthBackdrop = ({ accent = "#4F46E5", secondary = "#10B981" }) => {
+  const frame = useCurrentFrame();
+  const rot = (frame * 0.22) % 360;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+      <svg
+        width="720"
+        height="900"
+        viewBox="0 0 720 900"
+        style={{ position: "absolute", inset: 0, opacity: 0.13 }}
+      >
+        <g transform={`rotate(${rot} 360 450)`}>
+          <circle
+            cx="360"
+            cy="450"
+            r="295"
+            fill="none"
+            stroke={accent}
+            strokeWidth="1.5"
+            strokeDasharray="8 14"
+          />
+          <circle
+            cx="360"
+            cy="450"
+            r="385"
+            fill="none"
+            stroke={secondary}
+            strokeWidth="1.2"
+            strokeDasharray="5 12"
+          />
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+const StudioFinishOverlay = () => {
+  const frame = useCurrentFrame();
+  const noiseSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E")`;
+  return (
+    <>
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          background:
+            "linear-gradient(180deg, rgba(79,70,229,0.03) 0%, transparent 25%, transparent 80%, rgba(15,23,42,0.05) 100%)",
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          backgroundImage: noiseSvg,
+          backgroundSize: "180px 180px",
+          backgroundPosition: `${(frame * 4) % 180}px ${(frame * 6) % 180}px`,
+          opacity: 0.025,
+        }}
+      />
+    </>
+  );
+};
+
+const SceneShell = ({
+  mood,
+  sectionTitle,
+  sceneNum,
+  from,
+  children,
+  audioFile,
+  enterSfx = "whoosh_soft",
+  guideWaypoints = null,
+  guideDuration = 120,
+  guideColor = "#F45D5D",
+}) => {
   const frame = useCurrentFrame();
   const totalFrames = timings.totalFrames || 240;
-  const fps = timings.fps || 24;
+  const fps = timings.fps || 30;
+  const palette = getMoodPalette(mood);
 
   return (
     <AbsoluteFill>
       <LightCanvas mood={mood} />
+      <OrbitalDepthBackdrop accent={palette.accent} secondary="#10B981" />
+      {guideWaypoints && (
+        <GuideOrbTrail
+          waypoints={guideWaypoints}
+          startFrame={8}
+          durationFrames={guideDuration}
+          color={guideColor}
+          trailColor="#FCA5A5"
+          orbSize={20}
+        />
+      )}
       <UniversalChrome
         mood={mood}
         lessonLabel={LESSON_LABEL}
@@ -64,6 +171,8 @@ const SceneShell = ({ mood, sectionTitle, sceneNum, from, children, audioFile })
         fps={fps}
       />
       <SceneStage gap={12}>{children}</SceneStage>
+      <StudioFinishOverlay />
+      {enterSfx && <SfxCue name={enterSfx} at={2} leadFrames={0} volume={0.14} />}
       {audioFile && <Audio src={staticFile(audioFile)} />}
     </AbsoluteFill>
   );
@@ -83,18 +192,48 @@ const Scene01Intro = ({ from, duration }) => {
       sceneNum={1}
       from={from}
       audioFile="audio/scene1.wav"
+      enterSfx="whoosh_soft"
+      guideWaypoints={[
+        { x: 640, y: 155 },
+        { x: 360, y: 270 },
+        { x: 95, y: 390 },
+      ]}
+      guideDuration={Math.min(180, Math.max(90, duration - 30))}
+      guideColor="#4F46E5"
     >
-      <HeroHeader
-        mood="hook_excited"
-        badge="الفصل الأول · مفاهيم قواعد البيانات ونموذج ERD"
-        title="من البيانات الخام إلى القرار الذكي"
-        subtitle={
-          <>
-            البنوك والجامعات والتطبيقات تعتمد على تنظيم البيانات داخل{" "}
-            <Ltr accent={p.accent}>Database</Ltr> لمنع التكرار وتسريع الاسترجاع.
-          </>
-        }
-      />
+      <SfxCue name="highlighter_swipe" at={14} leadFrames={2} volume={0.15} />
+      <SfxCue name="pop_bubble" at={26} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="hook_excited"
+            badge="الفصل الأول · مفاهيم قواعد البيانات ونموذج ERD"
+            title={
+              <>
+                من البيانات الخام إلى{" "}
+                <HighlighterSwipe color="#FEF08A" delay={12} duration={14} rtl>
+                  القرار الذكي
+                </HighlighterSwipe>
+              </>
+            }
+            subtitle={
+              <>
+                البنوك والجامعات والتطبيقات تعتمد على تنظيم البيانات داخل{" "}
+                <Ltr accent={p.accent}>Database</Ltr> لمنع التكرار وتسريع الاسترجاع.
+              </>
+            }
+          />
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4 }}>
+            <StickerPillTag label="منهجية منظمة" icon="zap" bg="#4F46E5" delay={18} idle="boil" rotateDeg={-1.5} />
+            <HandDrawnUnderline width={170} height={14} variant="double" color="#F59E0B" delay={14} rtl />
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          <AnimatedSticker name="lightbulb" size={56} delay={8} entrance="pop" />
+          <AnimatedSticker name="sparkles" size={40} delay={22} entrance="rise" />
+        </div>
+      </div>
 
       <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.006}>
         <AnimatedFlowDiagram
@@ -175,18 +314,27 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
       sceneNum={2}
       from={from}
       audioFile="audio/scene2.wav"
+      enterSfx="swoosh_in"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="البنية الهرمية + شكل (1-1)"
-        title="مكونات قاعدة البيانات ودور الـ DBMS"
-        subtitle={
-          <>
-            تسلسل من <Ltr accent="#0284C7">Field</Ltr> إلى <Ltr accent="#0284C7">Record</Ltr> إلى{" "}
-            <Ltr accent="#0284C7">Table</Ltr>، ووسيط الإدارة <Ltr accent="#4F46E5">DBMS</Ltr>.
-          </>
-        }
-      />
+      <SfxCue name="ui_maximize_1" at={18} leadFrames={2} volume={0.16} />
+      <SfxCue name="pop_bubble" at={26} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="البنية الهرمية + شكل (1-1)"
+            title="مكونات قاعدة البيانات ودور الـ DBMS"
+            subtitle={
+              <>
+                تسلسل من <Ltr accent="#0284C7">Field</Ltr> إلى <Ltr accent="#0284C7">Record</Ltr> إلى{" "}
+                <Ltr accent="#0284C7">Table</Ltr>، ووسيط الإدارة <Ltr accent="#4F46E5">DBMS</Ltr>.
+              </>
+            }
+          />
+        </div>
+        <AnimatedSticker name="books" size={52} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
+      </div>
 
       <PipelineNodesDiagram
         accent="#0284C7"
@@ -199,7 +347,7 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
         ]}
       />
 
-      <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
+      <SurfaceCard borderAccent="#0284C744" padding="10px 14px" style={{ position: "relative" }}>
         <div dir="rtl" style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: 900, color: "#0284C7", marginBottom: 6 }}>
           مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
         </div>
@@ -222,6 +370,10 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
           <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
           <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
         </svg>
+        <div style={{ position: "absolute", left: "40%", top: 34, pointerEvents: "none" }}>
+          <HandDrawnCircle width={144} height={82} color="#0284C7" strokeWidth={3} delay={16} drawDuration={18} />
+        </div>
+        <HandTapGesture x={325} y={96} tapFrame={28} delay={14} color="#0284C7" size={42} />
       </SurfaceCard>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 7, fontFamily: FONT_AR }}>
@@ -243,13 +395,18 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
         ))}
       </div>
 
-      <CalloutBanner
-        delay={24}
-        icon="⚠️"
-        title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
-        accent="#DC2626"
-        bg="#FEF2F2"
-      />
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <CalloutBanner
+            delay={24}
+            icon="⚠️"
+            title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
+            accent="#DC2626"
+            bg="#FEF2F2"
+          />
+        </div>
+        <AnimatedSticker name="warning" size={46} delay={24} entrance="tumble" style={{ flexShrink: 0 }} />
+      </div>
     </SceneShell>
   );
 };
@@ -293,18 +450,27 @@ const Scene03Architecture = ({ from, duration }) => {
       sceneNum={3}
       from={from}
       audioFile="audio/scene3.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="شكل (1-2) · ANSI-SPARC Architecture"
-        title="ثلاثة مستويات لفصل التصميم عن التخزين"
-        subtitle={
-          <>
-            الهدف الذهبي هو تحقيق{" "}
-            <Ltr accent="#059669">Data Independence</Ltr> حتى تتطور الأقراص دون انهيار التطبيقات.
-          </>
-        }
-      />
+      <SfxCue name="ui_maximize_2" at={16} leadFrames={2} volume={0.16} />
+      <SfxCue name="ui_confirm_1" at={26} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="شكل (1-2) · ANSI-SPARC Architecture"
+            title="ثلاثة مستويات لفصل التصميم عن التخزين"
+            subtitle={
+              <>
+                الهدف الذهبي هو تحقيق{" "}
+                <Ltr accent="#059669">Data Independence</Ltr> حتى تتطور الأقراص دون انهيار التطبيقات.
+              </>
+            }
+          />
+        </div>
+        <AnimatedSticker name="gear" size={52} delay={8} entrance="pop" style={{ flexShrink: 0 }} />
+      </div>
 
       <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: 11, fontFamily: FONT_AR }}>
         {layers.map((layer, idx) => {
@@ -348,6 +514,16 @@ const Scene03Architecture = ({ from, duration }) => {
             </SpringReveal>
           );
         })}
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
+        <RibbonBannerSticker
+          text="استقلالية البيانات"
+          subtext="Data Independence"
+          palette="cobaltMesh"
+          delay={24}
+          rotateDeg={-1}
+        />
       </div>
 
       <CalloutBanner
@@ -469,13 +645,25 @@ const Scene04ErdSymbols = ({ from, duration }) => {
       sceneNum={4}
       from={from}
       audioFile="audio/scene4.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="aha_surprised"
-        badge="خريطة النظام قبل كتابة الكود"
-        title="الرموز التسعة الرسمية في نموذج ERD"
-        subtitle="احفظ شكل كل رمز ومثاله العملي: كينونة، علاقة، وخمسة أنواع من الصفات."
-      />
+      <SfxCue name="marker_draw" at={16} leadFrames={2} volume={0.16} />
+      <SfxCue name="ui_glass_1" at={26} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="aha_surprised"
+            badge="خريطة النظام قبل كتابة الكود"
+            title="الرموز التسعة الرسمية في نموذج ERD"
+            subtitle="احفظ شكل كل رمز ومثاله العملي: كينونة، علاقة، وخمسة أنواع من الصفات."
+          />
+          <div style={{ marginTop: 4 }}>
+            <StickerPillTag label="احفظ الـ 9 رموز" icon="star" bg="#7C3AED" delay={14} idle="boil" rotateDeg={-1.5} />
+          </div>
+        </div>
+        <AnimatedSticker name="pencil" size={52} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
+      </div>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 9, fontFamily: FONT_AR }}>
         {symbols.map((sym, idx) => {
@@ -504,6 +692,9 @@ const Scene04ErdSymbols = ({ from, duration }) => {
         accent="#059669"
         bg="#ECFDF5"
       />
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <HandDrawnUnderline width={260} height={14} variant="wave" color="#059669" delay={26} rtl />
+      </div>
     </SceneShell>
   );
 };
@@ -521,18 +712,30 @@ const Scene05KeysCompare = ({ from, duration }) => {
       sceneNum={5}
       from={from}
       audioFile="audio/scene5.wav"
+      enterSfx="whoosh_fast"
     >
-      <HeroHeader
-        mood="warning_pitfall"
-        badge="مقارنة امتحان ثابتة"
-        title="المفتاح الأساسي (PK) مقابل الأجنبي (FK)"
-        subtitle={
-          <>
-            فرادة الكيان <Ltr accent="#D97706">PK</Ltr> مقابل النزاهة الإشارية{" "}
-            <Ltr accent="#0284C7">FK</Ltr> بين الجداول العلائقية.
-          </>
-        }
-      />
+      <SfxCue name="pop_bubble" at={14} leadFrames={2} volume={0.16} />
+      <SfxCue name="stamp_thud" at={28} leadFrames={2} volume={0.17} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="warning_pitfall"
+            badge="مقارنة امتحان ثابتة"
+            title="المفتاح الأساسي (PK) مقابل الأجنبي (FK)"
+            subtitle={
+              <>
+                فرادة الكيان <Ltr accent="#D97706">PK</Ltr> مقابل النزاهة الإشارية{" "}
+                <Ltr accent="#0284C7">FK</Ltr> بين الجداول العلائقية.
+              </>
+            }
+          />
+        </div>
+        <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+          <AnimatedSticker name="locked" size={46} delay={6} entrance="pop" />
+          <AnimatedSticker name="linked_paperclips" size={46} delay={14} entrance="tumble" />
+        </div>
+      </div>
 
       <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
         <div dir="ltr" style={{ display: "flex", justifyContent: "space-between", gap: 16, fontFamily: FONT_MONO, fontSize: 12 }}>
@@ -593,6 +796,17 @@ const Scene05KeysCompare = ({ from, duration }) => {
           ],
         }}
       />
+
+      <div style={{ display: "flex", justifyContent: "flex-start", marginTop: 2 }}>
+        <StampSticker
+          text="سؤال مضمون"
+          subtext="EXAM KEY"
+          color="#DC2626"
+          icon="alert"
+          rotateDeg={-5}
+          delay={28}
+        />
+      </div>
 
       <SmartCaption
         text="الأساسي فريد والأجنبي للربط"
@@ -689,13 +903,32 @@ const Scene06Relationships = ({ from, duration }) => {
       sceneNum={6}
       from={from}
       audioFile="audio/scene6.wav"
+      enterSfx="whoosh_soft"
+      guideWaypoints={[
+        { x: 640, y: 220 },
+        { x: 360, y: 420 },
+        { x: 100, y: 630 },
+      ]}
+      guideDuration={Math.min(180, Math.max(90, duration - 30))}
+      guideColor="#0284C7"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="معين العلاقة (Relationship)"
-        title="درجات العلاقات وأنواع الارتباط الأربعة"
-        subtitle="الدرجة تُقاس بعدد الكينونات المشاركة، والـ n-ary تعني ن من الكينونات وليس من العلاقات."
-      />
+      <SfxCue name="ui_pluck_1" at={16} leadFrames={2} volume={0.16} />
+      <SfxCue name="ui_confirm_1" at={26} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="معين العلاقة (Relationship)"
+            title="درجات العلاقات وأنواع الارتباط الأربعة"
+            subtitle="الدرجة تُقاس بعدد الكينونات المشاركة، والـ n-ary تعني ن من الكينونات وليس من العلاقات."
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          <ReactionSticker type="idea" size={40} delay={10} idle="wiggle" rotateDeg={6} />
+          <AnimatedSticker name="target" size={48} delay={6} entrance="pop" />
+        </div>
+      </div>
 
       <div dir="rtl" style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
         {degrees.map((d, idx) => (
@@ -795,15 +1028,27 @@ const Scene07DbmsTypes = ({ from, duration }) => {
       sceneNum={7}
       from={from}
       audioFile="audio/scene7.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="تطور نماذج قواعد البيانات"
-        title="أنواع نظم إدارة قواعد البيانات الخمسة"
-        subtitle="من الشجرة الهرمية والشبكة القديمة إلى العلائقي المرن والشيئي المهجن."
-      />
+      <SfxCue name="ui_scroll_1" at={14} leadFrames={2} volume={0.15} />
+      <SfxCue name="pop_double" at={24} leadFrames={2} volume={0.16} />
 
-      <StaggerList
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="تطور نماذج قواعد البيانات"
+            title="أنواع نظم إدارة قواعد البيانات الخمسة"
+            subtitle="من الشجرة الهرمية والشبكة القديمة إلى العلائقي المرن والشيئي المهجن."
+          />
+        </div>
+        <AnimatedSticker name="laptop" size={50} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <DoodleBracket height={110} width={24} side="right" color="#4F46E5" delay={12} />
+        <div style={{ flex: 1 }}>
+          <StaggerList
         items={types}
         startFrame={4}
         stepFrames={7}
@@ -846,6 +1091,12 @@ const Scene07DbmsTypes = ({ from, duration }) => {
           );
         }}
       />
+        </div>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "flex-start" }}>
+        <StickerPillTag label="العلائقي الأكثر شيوعاً" icon="check" bg="#4F46E5" delay={22} idle="boil" rotateDeg={-1} />
+      </div>
 
       <SmartCaption
         text="العلائقي أسهل والشيئي للوسائط"
@@ -880,13 +1131,34 @@ const Scene08TeamRoles = ({ from, duration }) => {
       sceneNum={8}
       from={from}
       audioFile="audio/scene8.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="إدارة البيانات مقابل DBA"
-        title="العناصر التنظيمية الأربعة وأدوار الفريق"
-        subtitle="الفرق الدقيق بين التخطيط الاستراتيجي، التشغيل والأمن، التصميم المنطقي، والبرمجة."
-      />
+      <SfxCue name="ui_click_2" at={14} leadFrames={2} volume={0.16} />
+      <SfxCue name="ui_confirm_2" at={24} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="إدارة البيانات مقابل DBA"
+            title="العناصر التنظيمية الأربعة وأدوار الفريق"
+            subtitle="الفرق الدقيق بين التخطيط الاستراتيجي، التشغيل والأمن، التصميم المنطقي، والبرمجة."
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          <AnimatedSticker name="brain" size={46} delay={6} entrance="pop" />
+          <AvatarRailBadge
+            avatars={[
+              { initials: "DBA", bg: "#DC2626" },
+              { initials: "Des", bg: "#0284C7" },
+              { initials: "Dev", bg: "#059669" },
+              { initials: "Usr", bg: "#7C3AED" },
+            ]}
+            delay={10}
+            stagger={4}
+          />
+        </div>
+      </div>
 
       <PipelineNodesDiagram
         accent="#4F46E5"
@@ -935,13 +1207,28 @@ const Scene09ProsConsBank = ({ from, duration }) => {
       sceneNum={9}
       from={from}
       audioFile="audio/scene9.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="aha_surprised"
-        badge="التقييم المؤسسي + شكل (1-9)"
-        title="مزايا وعيوب DBMS وبنوك المعلومات"
-        subtitle="6 مزايا استراتيجية مقابل 3 تحديات، وتكامل قواعد البيانات لبناء بنك المعلومات."
-      />
+      <SfxCue name="pop_bubble" at={16} leadFrames={2} volume={0.16} />
+      <SfxCue name="sparkle_magic" at={22} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="aha_surprised"
+            badge="التقييم المؤسسي + شكل (1-9)"
+            title="مزايا وعيوب DBMS وبنوك المعلومات"
+            subtitle="6 مزايا استراتيجية مقابل 3 تحديات، وتكامل قواعد البيانات لبناء بنك المعلومات."
+          />
+        </div>
+        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+          <AnimatedSticker name="balance_scale" size={48} delay={6} entrance="pop" />
+          <BurstBadgeSticker label="6 مزايا" sublabel="vs 3" size={76} bg="#059669" delay={16} spinSpeed={0.3} />
+          <div style={{ position: "absolute", left: -12, top: -12 }}>
+            <SparkleCluster triggerFrame={22} durationFrames={26} radius={44} color="#059669" accent="#F59E0B" />
+          </div>
+        </div>
+      </div>
 
       <SplitCompare
         delay={6}
@@ -1029,13 +1316,33 @@ const Scene10CaseStudy = ({ from, duration }) => {
       sceneNum={10}
       from={from}
       audioFile="audio/scene10.wav"
+      enterSfx="whoosh_soft"
+      guideWaypoints={[
+        { x: 110, y: 270 },
+        { x: 360, y: 245 },
+        { x: 590, y: 310 },
+        { x: 360, y: 390 },
+      ]}
+      guideDuration={Math.min(180, Math.max(90, duration - 30))}
+      guideColor="#059669"
     >
-      <HeroHeader
-        mood="aha_surprised"
-        badge="شكل (1-10) · 6 كينونات و 12 علاقة"
-        title="نظام التعليم عن بعد — من الفكرة إلى ERD"
-        subtitle="تحديد الكينونات الست، أنواع البيانات في الأعمدة، والعلاقات الاثنتي عشرة."
-      />
+      <SfxCue name="ui_maximize_1" at={16} leadFrames={2} volume={0.16} />
+      <SfxCue name="ui_glass_2" at={24} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="aha_surprised"
+            badge="شكل (1-10) · 6 كينونات و 12 علاقة"
+            title="نظام التعليم عن بعد — من الفكرة إلى ERD"
+            subtitle="تحديد الكينونات الست، أنواع البيانات في الأعمدة، والعلاقات الاثنتي عشرة."
+          />
+          <div style={{ marginTop: 4 }}>
+            <StickerPillTag label="6 كيانات · 12 علاقة" icon="zap" bg="#059669" delay={16} idle="boil" rotateDeg={-1} />
+          </div>
+        </div>
+        <AnimatedSticker name="graduation_cap" size={52} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
+      </div>
 
       <SurfaceCard borderAccent="#05966944" padding="10px 12px">
         <svg viewBox="0 0 620 185" style={{ width: "100%", height: 175, display: "block" }}>
@@ -1123,15 +1430,41 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
       sceneNum={11}
       from={from}
       audioFile="audio/scene11.wav"
+      enterSfx="whoosh_fast"
     >
-      <HeroHeader
-        mood="warning_pitfall"
-        badge="تأكيد د. بسمة: عالية الأهمية للامتحان"
-        title="مسألة الجامعة: 4 كينونات وصفات مركبة ومتعددة"
-        subtitle="ارسم 4 مستطيلات، ضع خطاً تحت المفاتيح الأساسية، وميّز العنوان المركب والهواتف المتعددة."
-      />
+      <SfxCue name="stamp_thud" at={20} leadFrames={2} volume={0.18} />
+      <SfxCue name="ui_confirm_4" at={30} leadFrames={2} volume={0.16} />
 
-      <HeroStage accent="#DC2626" bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.005}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="warning_pitfall"
+            badge="تأكيد د. بسمة: عالية الأهمية للامتحان"
+            title="مسألة الجامعة: 4 كينونات وصفات مركبة ومتعددة"
+            subtitle="ارسم 4 مستطيلات، ضع خطاً تحت المفاتيح الأساسية، وميّز العنوان المركب والهواتف المتعددة."
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
+          <div style={{ display: "flex", gap: 4 }}>
+            <AnimatedSticker name="police_light" size={44} delay={4} entrance="pop" />
+            <AnimatedSticker name="fire" size={44} delay={12} entrance="pop" />
+          </div>
+          <StampSticker
+            text="هام للامتحان"
+            subtext="DR. AMIRA"
+            color="#DC2626"
+            icon="alert"
+            rotateDeg={-6}
+            delay={20}
+          />
+        </div>
+      </div>
+
+      <HeroStage accent="#DC2626" bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.005} style={{ position: "relative" }}>
+        <CircularSpotlightLoupe x={106} y={202} radius={42} color="#DC2626" delay={26} pulse />
+        <div style={{ position: "absolute", left: 132, top: 210, pointerEvents: "none" }}>
+          <PointerTapSticker tapFrame={34} delay={24} color="#DC2626" size={34} />
+        </div>
         <svg viewBox="0 0 620 278" style={{ width: "100%", height: 268, display: "block" }}>
           {/* Relationships lines: 4 exact relationships across 4 entities */}
           <line x1="158" y1="82" x2="452" y2="82" stroke="#0284C7" strokeWidth="2.5" />
@@ -1237,13 +1570,30 @@ const Scene12SheetBasma = ({ from, duration }) => {
       sceneNum={12}
       from={from}
       audioFile="audio/scene12.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="أسئلة الفصل الأول النموذجية"
-        title="أبرز أفكار شيت الدكتورة بسمة (1–10)"
-        subtitle="الأسئلة المباشرة حول المستويات الثلاثة والعلاقات الدائرية وترميز المعين."
-      />
+      <SfxCue name="ui_question_1" at={14} leadFrames={2} volume={0.16} />
+      <SfxCue name="ui_confirm_1" at={26} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="أسئلة الفصل الأول النموذجية"
+            title={
+              <>
+                أبرز أفكار شيت{" "}
+                <HighlighterSwipe color="#FEF08A" delay={10} duration={14} rtl>
+                  الدكتورة بسمة
+                </HighlighterSwipe>{" "}
+                (1–10)
+              </>
+            }
+            subtitle="الأسئلة المباشرة حول المستويات الثلاثة والعلاقات الدائرية وترميز المعين."
+          />
+        </div>
+        <AnimatedSticker name="magnifying_glass" size={50} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
+      </div>
 
       <StaggerList
         items={qaCards}
@@ -1269,6 +1619,12 @@ const Scene12SheetBasma = ({ from, duration }) => {
           );
         }}
       />
+        </div>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "flex-start" }}>
+        <StickerPillTag label="العلائقي الأكثر شيوعاً" icon="check" bg="#4F46E5" delay={22} idle="boil" rotateDeg={-1} />
+      </div>
 
       <SmartCaption
         text="المعين للعلاقة والدرجة على الخط"
@@ -1315,13 +1671,22 @@ const Scene13Comparisons = ({ from, duration }) => {
       sceneNum={13}
       from={from}
       audioFile="audio/scene13.wav"
+      enterSfx="whoosh_soft"
     >
-      <HeroHeader
-        mood="concept_thinking"
-        badge="استكمال شيت الفصل الأول"
-        title="ثلاث مقارنات محورية تحسم الأسئلة المقالية"
-        subtitle="اربط كلمات المفتاح الامتحانية بكل نموذج ودور تنظيمي."
-      />
+      <SfxCue name="marker_draw" at={14} leadFrames={2} volume={0.16} />
+      <SfxCue name="pop_bubble" at={22} leadFrames={2} volume={0.16} />
+
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="concept_thinking"
+            badge="استكمال شيت الفصل الأول"
+            title="ثلاث مقارنات محورية تحسم الأسئلة المقالية"
+            subtitle="اربط كلمات المفتاح الامتحانية بكل نموذج ودور تنظيمي."
+          />
+        </div>
+        <AnimatedSticker name="monocle" size={50} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
+      </div>
 
       <StaggerList
         items={comparisons}
@@ -1359,14 +1724,26 @@ const Scene13Comparisons = ({ from, duration }) => {
           );
         }}
       />
+        </div>
+      </div>
 
-      <CalloutBanner
-        delay={22}
-        icon="🎯"
-        title="تذكّر: Data Admin للتخطيط الاستراتيجي، بينما الـ DBA للتنفيذ والأمان والأداء."
-        accent="#059669"
-        bg="#ECFDF5"
-      />
+      <div style={{ display: "flex", justifyContent: "flex-start" }}>
+        <StickerPillTag label="العلائقي الأكثر شيوعاً" icon="check" bg="#4F46E5" delay={22} idle="boil" rotateDeg={-1} />
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <StickyNoteSticker
+          title="قاعدة حسم المقالي"
+          palette="sunburst"
+          width={560}
+          rotateDeg={-0.8}
+          delay={22}
+          showTape
+        >
+          تذكّر: <Ltr accent="#B45309">Data Admin</Ltr> للتخطيط الاستراتيجي، بينما الـ{" "}
+          <Ltr accent="#DC2626">DBA</Ltr> للتنفيذ والأمان والأداء.
+        </StickyNoteSticker>
+      </div>
     </SceneShell>
   );
 };
@@ -1389,24 +1766,45 @@ const Scene14SummaryOutro = ({ from }) => {
       sceneNum={14}
       from={from}
       audioFile="audio/scene14.wav"
+      enterSfx="riser_short"
     >
-      <HeroHeader
-        mood="hook_excited"
-        badge="الخطوة الأولى اكتملت بنجاح"
-        title="تم تغطية الفصل الأول بنسبة 100%"
-        subtitle="قبل الانتقال إلى بنك الأسئلة التفاعلي، تأكد من تثبيت الركائز الأربع:"
-      />
+      <SfxCue name="confetti_pop" at={18} leadFrames={2} volume={0.17} />
+      <SfxCue name="level_up" at={22} leadFrames={2} volume={0.17} />
+
+      <div style={{ position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <HeroHeader
+            mood="hook_excited"
+            badge="الخطوة الأولى اكتملت بنجاح"
+            title="تم تغطية الفصل الأول بنسبة 100%"
+            subtitle="قبل الانتقال إلى بنك الأسئلة التفاعلي، تأكد من تثبيت الركائز الأربع:"
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+          <ProgressRingSticker percent={100} label="الفصل ١" size={84} color="#10B981" delay={10} />
+          <AnimatedSticker name="trophy" size={54} delay={6} entrance="pop" />
+        </div>
+        <div style={{ position: "absolute", left: 40, top: 20, pointerEvents: "none" }}>
+          <ConfettiBurst triggerFrame={18} durationFrames={36} spread={130} />
+          <SparkleCluster triggerFrame={20} durationFrames={30} radius={64} color="#10B981" accent="#F59E0B" />
+        </div>
+      </div>
 
       <StepChecklist steps={pillars} activeIdx={3} accent="#4F46E5" startFrame={6} stepFrames={8} />
 
-      <CalloutBanner
-        delay={24}
-        icon="🚀"
-        title="الفيديو القادم (فيديو ٢): مقدمة شاملة إلى لغة SQL وإصداراتها وأقسامها الأربعة!"
-        accent="#059669"
-        bg="#ECFDF5"
-        pill={<PulseBadge label="إلى الاختبار ↓" accent="#7C3AED" bg="#EDE9FE" />}
-      />
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <CalloutBanner
+            delay={24}
+            icon="🚀"
+            title="الفيديو القادم (فيديو ٢): مقدمة شاملة إلى لغة SQL وإصداراتها وأقسامها الأربعة!"
+            accent="#059669"
+            bg="#ECFDF5"
+            pill={<PulseBadge label="إلى الاختبار ↓" accent="#7C3AED" bg="#EDE9FE" />}
+          />
+        </div>
+        <AnimatedSticker name="rocket" size={54} delay={16} entrance="tumble" style={{ flexShrink: 0 }} />
+      </div>
     </SceneShell>
   );
 };
@@ -1573,9 +1971,11 @@ const QUIZ_ITEMS = [
 
 const QuizQuestionWrapper = ({ item, qFrames, cdFrames, globalStart }) => {
   const frame = useCurrentFrame();
+  const revealFrame = qFrames + cdFrames;
   return (
     <AbsoluteFill>
       <LightCanvas mood="quiz_challenge" />
+      <OrbitalDepthBackdrop accent="#7C3AED" secondary="#10B981" />
       <UniversalChrome
         mood="quiz_challenge"
         lessonLabel={LESSON_LABEL}
@@ -1585,7 +1985,7 @@ const QuizQuestionWrapper = ({ item, qFrames, cdFrames, globalStart }) => {
         totalScenes={TOTAL_SCENES}
         globalFrame={globalStart + frame}
         totalFrames={timings.totalFrames || 240}
-        fps={timings.fps || 24}
+        fps={timings.fps || 30}
       />
       <SceneStage gap={10}>
         <InteractiveQuizCard
@@ -1600,6 +2000,15 @@ const QuizQuestionWrapper = ({ item, qFrames, cdFrames, globalStart }) => {
           countdownSec={4}
         />
       </SceneStage>
+      <div style={{ position: "absolute", left: 36, bottom: 72, pointerEvents: "none", zIndex: 18 }}>
+        <AnimatedSticker name="thinking" size={44} delay={4} exitFrame={Math.max(8, revealFrame - 6)} entrance="pop" />
+      </div>
+      <div style={{ position: "absolute", left: 36, bottom: 72, pointerEvents: "none", zIndex: 18 }}>
+        <AnimatedSticker name="check_mark" size={48} delay={revealFrame} entrance="pop" />
+        <SparkleCluster triggerFrame={revealFrame} durationFrames={26} radius={44} color="#10B981" accent="#F59E0B" />
+      </div>
+      <SfxCue name="pop_bubble" at={revealFrame} leadFrames={2} volume={0.15} />
+      <StudioFinishOverlay />
     </AbsoluteFill>
   );
 };
@@ -1627,6 +2036,13 @@ const Scene15QuizBank = ({ cfg }) => {
           title="14 سؤالاً متدرجاً مع عدّاد 4 ثوانٍ"
           subtitle="صح أم خطأ، اختيار من متعدد، ومسائل ERD ومفاتيح الجداول العملية."
         />
+        <OrbitalDepthBackdrop accent="#7C3AED" secondary="#F59E0B" />
+        <div style={{ position: "absolute", top: 112, left: 48, right: 48, display: "flex", justifyContent: "space-between", alignItems: "center", pointerEvents: "none", zIndex: 18 }}>
+          <AnimatedSticker name="target" size={62} delay={8} entrance="pop" />
+          <RibbonBannerSticker text="تحدي بنك الأسئلة" subtext="14 Qs" palette="violetPop" delay={12} rotateDeg={-1} />
+          <AnimatedSticker name="alarm_clock" size={56} delay={16} entrance="tumble" />
+        </div>
+        <SfxCue name="riser_sparkle" at={6} leadFrames={0} volume={0.16} />
         <UniversalChrome
           mood="quiz_challenge"
           lessonLabel={LESSON_LABEL}
@@ -1636,8 +2052,9 @@ const Scene15QuizBank = ({ cfg }) => {
           totalScenes={TOTAL_SCENES}
           globalFrame={quizFrom}
           totalFrames={timings.totalFrames || 240}
-          fps={timings.fps || 24}
+          fps={timings.fps || 30}
         />
+        <StudioFinishOverlay />
         <Audio src={staticFile("audio/quiz_intro.wav")} />
       </Sequence>
 
@@ -1688,6 +2105,16 @@ export const DbVideo01Light = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: LIGHT_THEME.baseBg }}>
+      <MusicBed
+        name="minimal_explainer_calm"
+        volume={0.075}
+        fadeInFrames={30}
+        fadeOutFrames={45}
+        totalFrames={timings.totalFrames || 4560}
+        duckRanges={[{ from: qz.from, to: qz.from + qz.duration }]}
+        duckFactor={0.55}
+        loop
+      />
       <Sequence from={s1.from} durationInFrames={s1.duration}>
         <Scene01Intro from={s1.from} duration={s1.duration} />
       </Sequence>
