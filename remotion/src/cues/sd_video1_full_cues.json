@@ -1,0 +1,593 @@
+{
+  "lessonId": "sd_video1",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 14 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1437,
+      "audioDurationSec": 47.9,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 13.56, "keyword": "بكتابة برنامج جديد" },
+        "stickerLightbulb": { "enterSec": 11.70, "keyword": "عندما يبدأ المبرمج" },
+        "pipeline": {
+          "enterSec": 12.66,
+          "nodes": [
+            {
+              "id": "programmer",
+              "enterSec": 12.66,
+              "highlights": [
+                { "startSec": 12.66, "endSec": 16.46, "keyword": "يبدأ المبرمج بكتابة برنامج جديد" }
+              ]
+            },
+            {
+              "id": "language",
+              "enterSec": 14.96,
+              "highlights": [
+                { "startSec": 31.70, "endSec": 41.26, "keyword": "نستخدم لغة البرمجة Syntax و Semantics" }
+              ]
+            },
+            {
+              "id": "computer",
+              "enterSec": 17.92,
+              "highlights": [
+                { "startSec": 17.92, "endSec": 31.70, "keyword": "الموجهة إلى الحاسب الآلي بنفس الترتيب" },
+                { "startSec": 42.78, "endSec": 45.52, "keyword": "يترجمها الحاسب إلى تعليمات ينفذها" }
+              ]
+            },
+            {
+              "id": "results",
+              "enterSec": 20.64,
+              "highlights": [
+                { "startSec": 45.52, "endSec": 47.40, "keyword": "ويعطينا النتائج المطلوبة" }
+              ]
+            }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "syntax",
+            "enterSec": 35.14,
+            "highlights": [
+              { "startSec": 35.14, "endSec": 39.60, "keyword": "المفردات والقواعد النحوية سنتكس" }
+            ]
+          },
+          {
+            "id": "semantics",
+            "enterSec": 39.60,
+            "highlights": [
+              { "startSec": 39.60, "endSec": 42.34, "keyword": "والدلالية سمانتكس بحيث يفهمها الإنسان" }
+            ]
+          }
+        ],
+        "bridgeCallout": {
+          "enterSec": 41.50,
+          "highlights": [
+            { "startSec": 41.50, "endSec": 47.40, "keyword": "يفهمها الإنسان ويترجمها الحاسب ويعطينا النتائج المطلوبة" }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1437,
+      "durationFrames": 1184,
+      "audioDurationSec": 39.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBooks": { "enterSec": 6.34, "keyword": "في الكتاب المقرر ومحاضرة الدكتور إيهاب صبري" },
+        "axes": [
+          {
+            "id": "axis1_level",
+            "enterSec": 14.12,
+            "highlights": [
+              { "startSec": 14.12, "endSec": 18.20, "keyword": "المحور الأول هو مستوى الترميز أو مدى قرب اللغة من الآلة" }
+            ]
+          },
+          {
+            "id": "axis2_exec",
+            "enterSec": 18.20,
+            "highlights": [
+              { "startSec": 18.20, "endSec": 22.42, "keyword": "المحور الثاني هو طريقة معالجة التعليمات وترجمتها" }
+            ]
+          },
+          {
+            "id": "axis3_paradigm",
+            "enterSec": 22.42,
+            "highlights": [
+              { "startSec": 22.42, "endSec": 26.22, "keyword": "المحور الثالث هو أسلوب هيكلة الكود وتنظيمه" }
+            ]
+          },
+          {
+            "id": "axis4_domain",
+            "enterSec": 26.22,
+            "highlights": [
+              { "startSec": 26.22, "endSec": 28.90, "keyword": "المحور الرابع هو مجالات الاستخدام" }
+            ]
+          },
+          {
+            "id": "axis5_repr",
+            "enterSec": 28.90,
+            "highlights": [
+              { "startSec": 28.90, "endSec": 34.68, "keyword": "المحور الخامس هو طريقة كتابة الأكواد نصية أم رسومية" }
+            ]
+          }
+        ],
+        "outroBridgeSec": 34.68
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2621,
+      "durationFrames": 2037,
+      "audioDurationSec": 67.9,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 6.26, "keyword": "في المستوى المنخفض" },
+        "levels": [
+          {
+            "id": "machine",
+            "enterSec": 6.26,
+            "codeSec": 19.16,
+            "highlights": [
+              { "startSec": 6.26, "endSec": 28.40, "keyword": "لغة الآلة الأصيلة بالنظام الثنائي B82301 | 052500" }
+            ]
+          },
+          {
+            "id": "assembly",
+            "enterSec": 28.40,
+            "assemblerSec": 41.02,
+            "highlights": [
+              { "startSec": 28.40, "endSec": 43.18, "keyword": "لغة التجميع رموز مختصرة MOV و ADD وبرنامج المجمع" }
+            ]
+          },
+          {
+            "id": "high_level",
+            "enterSec": 43.18,
+            "highlights": [
+              { "startSec": 43.18, "endSec": 56.38, "keyword": "المستوى العالي بايثون وجافا و C++ قريبة من الإنجليزية" }
+            ]
+          }
+        ],
+        "midLevelCallout": {
+          "enterSec": 56.38,
+          "highlights": [
+            { "startSec": 56.38, "endSec": 67.26, "keyword": "اللغات المتوسطة مثل C تجمع سهولة الهياكل العالية والذاكرة والمؤشرات" }
+          ]
+        }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4658,
+      "durationFrames": 1801,
+      "audioDurationSec": 60.03,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerZap": { "enterSec": 14.28, "keyword": "برنامج المترجم Compiler" },
+        "flowDiagram": {
+          "enterSec": 6.56,
+          "compilerStageSec": 14.28,
+          "exeStageSec": 21.42,
+          "syntaxGuardSec": 29.68,
+          "queryHighlights": [
+            { "startSec": 14.28, "endSec": 21.42, "keyword": "يقوم برنامج المترجم Compiler بمسح الكود كاملاً" }
+          ],
+          "dbmsHighlights": [
+            { "startSec": 21.42, "endSec": 26.30, "keyword": "لإنتاج ملف تنفيذي بلغة الآلة مثل Hello.exe" },
+            { "startSec": 26.92, "endSec": 36.74, "keyword": "سرعة التنفيذ الفائق والتقاط الأخطاء النحوية قبل التشغيل" }
+          ],
+          "forwardFlowWindows": [
+            { "startSec": 14.28, "endSec": 26.30, "keyword": "يمسح الكود وينتج Hello.exe" }
+          ],
+          "returnFlowWindows": [
+            { "startSec": 26.92, "endSec": 36.74, "keyword": "التقاط الأخطاء النحوية قبل التشغيل" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "compiled",
+            "enterSec": 6.56,
+            "highlights": [
+              { "startSec": 6.56, "endSec": 36.74, "keyword": "اللغات المترجمة C / C++ / Go / Swift / Fortran / COBOL" }
+            ]
+          },
+          {
+            "id": "interpreted",
+            "enterSec": 36.74,
+            "highlights": [
+              { "startSec": 36.74, "endSec": 59.42, "keyword": "اللغات المفسرة Python / JS / Perl / MATLAB / Basic" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 6459,
+      "durationFrames": 1514,
+      "audioDurationSec": 50.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 4.98, "keyword": "أمثلتها جاوة وسي شارب وإرلانج" },
+        "pipeline": {
+          "enterSec": 4.98,
+          "nodes": [
+            {
+              "id": "source",
+              "enterSec": 4.98,
+              "highlights": [{ "startSec": 4.98, "endSec": 11.64, "keyword": "جاوة وسي شارب وأف شارب وفيجوال بيسيك وإرلانج" }]
+            },
+            {
+              "id": "bytecode",
+              "enterSec": 11.64,
+              "highlights": [{ "startSec": 11.64, "endSec": 17.36, "keyword": "يترجم الكود أولاً إلى لغة وسيطة تسمى بايت كود" }]
+            },
+            {
+              "id": "jit",
+              "enterSec": 17.36,
+              "highlights": [{ "startSec": 17.36, "endSec": 22.00, "keyword": "المفسر الفوري JIT ليحسن الكود" }]
+            },
+            {
+              "id": "cpu",
+              "enterSec": 22.00,
+              "highlights": [{ "startSec": 22.00, "endSec": 26.18, "keyword": "بناءً على المعالج المستهدف وينفذه بسرعة وأخطاء أقل" }]
+            }
+          ]
+        },
+        "runtimeCard": {
+          "enterSec": 26.18,
+          "highlights": [{ "startSec": 26.18, "endSec": 35.02, "keyword": "مفهوم زمن التنفيذ Runtime الزمن الحقيقي لتنفيذ التعليمات" }]
+        },
+        "compareCards": [
+          {
+            "id": "compiled_runtime",
+            "enterSec": 35.02,
+            "highlights": [{ "startSec": 35.02, "endSec": 44.02, "keyword": "في اللغات المترجمة لا يبدأ Runtime إلا بعد تنقيح الكود" }]
+          },
+          {
+            "id": "interpreted_runtime",
+            "enterSec": 44.02,
+            "highlights": [{ "startSec": 44.02, "endSec": 49.92, "keyword": "في المفسرة زمن التنفيذ هو نفسه زمن قراءة الكود سطراً بسطر" }]
+          }
+        ]
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7973,
+      "durationFrames": 1348,
+      "audioDurationSec": 44.93,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerSparkles": { "enterSec": 4.84, "keyword": "البرمجة الوظيفية" },
+        "compareCards": [
+          {
+            "id": "functional",
+            "enterSec": 4.84,
+            "recursionSec": 20.66,
+            "highlights": [
+              { "startSec": 4.84, "endSec": 28.30, "keyword": "الوظيفية F# Haskell Erlang Elixir Common Lisp والدوال التعاودية" }
+            ]
+          },
+          {
+            "id": "procedural",
+            "enterSec": 28.79,
+            "highlights": [
+              { "startSec": 28.79, "endSec": 44.30, "keyword": "الإجرائية C Pascal Fortran BASIC التسلسل والحلقات والعبارات الشرطية" }
+            ]
+          }
+        ],
+        "codePanel": {
+          "enterSec": 7.48,
+          "fsharpHighlights": [{ "startSec": 7.48, "endSec": 28.30, "keyword": "F# Functional Hello world" }],
+          "cHighlights": [{ "startSec": 28.79, "endSec": 44.30, "keyword": "Procedural C main printf" }]
+        }
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 9321,
+      "durationFrames": 1692,
+      "audioDurationSec": 56.4,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPackage": { "enterSec": 13.76, "keyword": "كل شيء في الطبيعة كائن مستقل" },
+        "encapSec": 13.76,
+        "codePanel": {
+          "enterSec": 13.76,
+          "highlights": [
+            { "startSec": 13.76, "endSec": 27.98, "keyword": "نغلف المتغيرات والثوابت والعمليات داخل وحدة مستقلة تسمى كائن" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "inheritance",
+            "enterSec": 30.98,
+            "highlights": [
+              { "startSec": 30.98, "endSec": 44.08, "keyword": "الوراثة سيارة أو زورق من كائن أب مركبات" }
+            ]
+          },
+          {
+            "id": "polymorphism",
+            "enterSec": 44.08,
+            "highlights": [
+              { "startSec": 44.08, "endSec": 55.88, "keyword": "تعدد الأشكال بوليمورفيزم التحرك بين قط وسمكة" }
+            ]
+          }
+        ],
+        "callout": {
+          "enterSec": 19.56,
+          "highlights": [
+            { "startSec": 19.56, "endSec": 27.98, "keyword": "نغلف المتغيرات والثوابت والعمليات داخل وحدة مستقلة" }
+          ]
+        }
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 11013,
+      "durationFrames": 1766,
+      "audioDurationSec": 58.87,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerRocket": { "enterSec": 5.86, "keyword": "اللغات عامة الغرض" },
+        "compareCards": [
+          {
+            "id": "general_purpose",
+            "enterSec": 5.86,
+            "hardwareSec": 16.20,
+            "highlights": [
+              { "startSec": 5.86, "endSec": 22.60, "keyword": "عامة الغرض Python Java C C++ Ruby Arduino و Raspberry Pi" }
+            ]
+          },
+          {
+            "id": "dsl",
+            "enterSec": 22.60,
+            "highlights": [
+              { "startSec": 22.60, "endSec": 39.78, "keyword": "خاصة الغرض DSL: Kotlin Swift Objective-C PHP ASP.Net SQL" }
+            ]
+          }
+        ],
+        "axis5Card": {
+          "enterSec": 39.78,
+          "textHighlights": [{ "startSec": 39.78, "endSec": 45.50, "keyword": "اللغات المكتوبة نصياً" }],
+          "visualHighlights": [{ "startSec": 45.50, "endSec": 58.34, "keyword": "الرسومية والمرئية Scratch Blockly Alice و Ladder و FBD لـ PLC" }]
+        }
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 12779,
+      "durationFrames": 1484,
+      "audioDurationSec": 49.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBrain": { "enterSec": 6.42, "keyword": "المرحلة الأولى فهم وتحديد وتحليل المشكلة" },
+        "steps": [
+          {
+            "id": "s1_analyze",
+            "enterSec": 6.42,
+            "carSec": 14.34,
+            "highlights": [
+              { "startSec": 6.42, "endSec": 22.98, "keyword": "فهم وتحديد وتحليل المشكلة ومثال السيارة 700 - 300 = 400 ألف" }
+            ]
+          },
+          {
+            "id": "s2_algorithm",
+            "enterSec": 22.98,
+            "milkSec": 37.04,
+            "highlights": [
+              { "startSec": 22.98, "endSec": 42.38, "keyword": "الخوارزمية نسبة للخوارزمي ومثال صب كوب لبن وفراغ الكرتونة" }
+            ]
+          },
+          {
+            "id": "s3_flowchart",
+            "enterSec": 42.38,
+            "highlights": [
+              { "startSec": 42.38, "endSec": 48.88, "keyword": "تصميم مخطط الانسياب لتمثيل منطق الحل بصرياً بأشكال قياسية" }
+            ]
+          }
+        ],
+        "algorithmCallout": {
+          "enterSec": 30.60,
+          "highlights": [
+            { "startSec": 30.60, "endSec": 42.38, "keyword": "خطوات منطقية محدودة تعالج فراغ الكرتونة" }
+          ]
+        }
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 14263,
+      "durationFrames": 1507,
+      "audioDurationSec": 50.23,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 40.38, "keyword": "انتبه في الإنفوجرافيك" },
+        "steps": [
+          {
+            "id": "s4_code",
+            "enterSec": 0.35,
+            "highlights": [
+              { "startSec": 0.0, "endSec": 10.62, "keyword": "المرحلة الرابعة كتابة البرنامج الفعلي بلغة Python" }
+            ]
+          },
+          {
+            "id": "s5_debug",
+            "enterSec": 10.62,
+            "highlights": [
+              { "startSec": 10.62, "endSec": 24.86, "keyword": "المرحلة الخامسة اختبار وتصحيح الأخطاء Bugs و Debugging" }
+            ]
+          },
+          {
+            "id": "s6_docs",
+            "enterSec": 24.86,
+            "highlights": [
+              { "startSec": 24.86, "endSec": 40.38, "keyword": "المرحلة السادسة توثيق البرنامج وملفات المساعدة والتعليقات" }
+            ]
+          }
+        ],
+        "erratumCallout": {
+          "enterSec": 40.38,
+          "highlights": [
+            { "startSec": 40.38, "endSec": 49.64, "keyword": "المربع الأخير تكرر فيه تحليل المشكلة سهواً والصحيح التوثيق" }
+          ]
+        }
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 15770,
+      "durationFrames": 1662,
+      "audioDurationSec": 55.4,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 25.06, "keyword": "الأخطاء المنطقية أخطر الأنواع" },
+        "codePanel": {
+          "enterSec": 4.80,
+          "wrongLineSec": 11.58,
+          "rightLineSec": 15.04,
+          "highlights": [
+            { "startSec": 4.80, "endSec": 18.94, "keyword": "PRINT HELLO مقابل print(\"Hello\")" }
+          ]
+        },
+        "outputPanel": {
+          "enterSec": 11.58,
+          "row1Sec": 11.58,
+          "row2Sec": 15.04,
+          "highlights": [
+            { "startSec": 11.58, "endSec": 25.06, "keyword": "NameError ويكتشفه المترجم أو المفسر دائماً" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "syntax_runtime",
+            "enterSec": 18.94,
+            "runtimeSec": 46.56,
+            "highlights": [
+              { "startSec": 18.94, "endSec": 25.06, "keyword": "يكتشفه المترجم أو المفسر دائماً ولا يعمل إلا بعد إصلاحه" },
+              { "startSec": 46.56, "endSec": 54.76, "keyword": "أخطاء وقت التشغيل Runtime Errors مثل فتح ملف غير موجود" }
+            ]
+          },
+          {
+            "id": "logical",
+            "enterSec": 25.06,
+            "highlights": [
+              { "startSec": 25.06, "endSec": 46.56, "keyword": "الأخطاء المنطقية Logical أخطر الأنواع مثل الطرح بدل الجمع" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 17432,
+      "durationFrames": 1607,
+      "audioDurationSec": 53.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerCheck": { "enterSec": 12.66, "keyword": "تطابق تماماً وتؤكد" },
+        "cards": [
+          {
+            "id": "machine_asm_jit",
+            "enterSec": 12.66,
+            "highlights": [
+              { "startSec": 12.66, "endSec": 28.00, "keyword": "لغة الآلة مباشرة، التجميع Assembler، الهجينة JIT، المفسرة أول خطأ" }
+            ]
+          },
+          {
+            "id": "extra_dsl",
+            "enterSec": 28.00,
+            "highlights": [
+              { "startSec": 28.00, "endSec": 40.46, "keyword": "SQL و HTML و CSS و Verilog أمثلة خاصة الغرض" }
+            ]
+          },
+          {
+            "id": "cpp_erratum",
+            "enterSec": 40.46,
+            "highlights": [
+              { "startSec": 40.46, "endSec": 52.96, "keyword": "تصحيح C++ في الملخص المصور: عالية المستوى مع تحكم متوسط بالذاكرة" }
+            ]
+          }
+        ],
+        "callout": {
+          "enterSec": 46.50,
+          "highlights": [
+            { "startSec": 46.50, "endSec": 52.96, "keyword": "دقة التصنيف العلمي تمنع اللبس" }
+          ]
+        }
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 19039,
+      "durationFrames": 1324,
+      "audioDurationSec": 44.13,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPolice": { "enterSec": 8.66, "keyword": "من أهم التريكات المتكررة" },
+        "traps": [
+          {
+            "id": "trap1_games",
+            "enterSec": 11.52,
+            "highlights": [{ "startSec": 11.52, "endSec": 16.50, "keyword": "البرمجة لا تقتصر على الألعاب بل تشمل كل المجالات" }]
+          },
+          {
+            "id": "trap2_assembly",
+            "enterSec": 16.50,
+            "highlights": [{ "startSec": 16.50, "endSec": 21.90, "keyword": "لغة التجميع منخفضة المستوى وليست أقرب للإنسان" }]
+          },
+          {
+            "id": "trap3_interp_comp",
+            "enterSec": 21.90,
+            "highlights": [{ "startSec": 21.90, "endSec": 27.96, "keyword": "المفسر سطراً بسطر بينما المترجم يحول الكود كاملاً" }]
+          },
+          {
+            "id": "trap4_order",
+            "enterSec": 27.96,
+            "highlights": [{ "startSec": 27.96, "endSec": 38.38, "keyword": "تحليل المشكلة يسبق الخوارزمية واختيار اللغة بعد التصميم" }]
+          },
+          {
+            "id": "trap5_logical",
+            "enterSec": 38.38,
+            "highlights": [{ "startSec": 38.38, "endSec": 43.46, "keyword": "الأخطاء المنطقية أخطر من النحوية لأن الحاسب لا يكتشفها" }]
+          }
+        ]
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 20363,
+      "durationFrames": 927,
+      "audioDurationSec": 30.9,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "trophyBurst": { "enterSec": 1.26, "keyword": "غطينا الفصل الأول بالكامل" },
+        "compareCards": [
+          {
+            "id": "done_ch1",
+            "enterSec": 6.50,
+            "highlights": [
+              { "startSec": 6.50, "endSec": 16.34, "keyword": "المحاور الخمسة ومراحل حل المشكلة الست وأنواع الأخطاء الثلاثة" }
+            ]
+          },
+          {
+            "id": "next_ch2",
+            "enterSec": 16.34,
+            "highlights": [
+              { "startSec": 16.34, "endSec": 26.76, "keyword": "الفيديو القادم الخوارزميات ورموز خرائط التدفق التسعة والمسائل الخمس" }
+            ]
+          }
+        ],
+        "quizCallout": {
+          "enterSec": 26.76,
+          "highlights": [
+            { "startSec": 26.76, "endSec": 30.38, "keyword": "اختبر فهمك مع بنك الأسئلة التفاعلي التالي" }
+          ]
+        }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 21290,
+      "durationFrames": 643,
+      "audioDurationSec": 21.43,
+      "elements": {
+        "countBadge": { "enterSec": 4.08, "keyword": "أمامك 14 سؤالاً متدرجاً" },
+        "catTrueFalse": { "enterSec": 7.06, "keyword": "تغطي مبادئ البرمجة" },
+        "catMcq": { "enterSec": 8.82, "keyword": "وتصنيف اللغات" },
+        "catPractical": { "enterSec": 9.84, "keyword": "ومراحل حل المشكلات وأنواع الأخطاء" },
+        "timerBanner": { "enterSec": 12.74, "keyword": "ومع كل سؤال عداد لـ 4 ثوانٍ لتختار إجابتك قبل كشف الحل" },
+        "readyCta": { "enterSec": 18.30, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}
