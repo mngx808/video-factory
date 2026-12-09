@@ -1128,10 +1128,13 @@ export const Scene03IntroBeat = ({ frame, fps }) => {
  * while External Level is spoken, exiting cleanly BEFORE Layer 02 enters at 17.2s.
  */
 export const Scene03ExternalMockBeat = ({ frame, fps }) => {
-  const wrap = getBeatState(frame, fps, 7.8, 16.95, { enterDistance: 18, exitFrames: 9 });
+  const wrap = getBeatState(frame, fps, 7.8, 17.05, { enterDistance: 18, exitFrames: 9 });
   if (!wrap.visible) return null;
 
-  const uiCard = getBeatState(frame, fps, 13.8, 16.95, { enterDistance: 14, exitFrames: 7 });
+  const t1 = getBeatState(frame, fps, 8.1, 17.05, { enterDistance: 12, exitFrames: 8 });
+  const t2 = getBeatState(frame, fps, 10.2, 17.05, { enterDistance: 12, exitFrames: 8 });
+  const t3 = getBeatState(frame, fps, 12.2, 17.05, { enterDistance: 12, exitFrames: 8 });
+  const endF = Math.round(16.75 * fps);
 
   return (
     <BeatLayer
@@ -1141,69 +1144,82 @@ export const Scene03ExternalMockBeat = ({ frame, fps }) => {
         inset: 0,
         display: "flex",
         flexDirection: "column",
-        gap: 12,
+        justifyContent: "center",
+        gap: 11,
         pointerEvents: "none",
       }}
     >
       <SurfaceCard
         borderAccent="#4F46E566"
         bg="#EEF2FF"
-        padding="16px 18px"
+        padding="14px 16px"
         style={{
           direction: "rtl",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 14,
+          gap: 12,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_AR }}>
-          <AnimatedSticker
-            name="laptop"
-            size={64}
-            delay={wrap.startFrame}
-            exitFrame={Math.round(16.65 * fps)}
-            exitDuration={8}
-            loop
-            entrance="pop"
-            style={{ flexShrink: 0 }}
-          />
+          <AnimatedSticker name="laptop" size={58} delay={wrap.startFrame} exitFrame={endF} exitDuration={8} loop entrance="pop" style={{ flexShrink: 0 }} />
           <div>
-            <div style={{ fontSize: 16.5, fontWeight: 900, color: "#312E81" }}>
-              ما يراه المستخدم والمبرمج يومياً
+            <div style={{ fontSize: 16, fontWeight: 900, color: "#312E81" }}>
+              ما يراه المستخدم والمبرمج يومياً (<Ltr accent="#4F46E5">View Level</Ltr>)
             </div>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#4F46E5", marginTop: 3 }}>
-              واجهات التطبيقات، شاشات الإدخال، وتقارير الاستعلام (View Level)
+            <div style={{ fontSize: 13.2, fontWeight: 700, color: "#4F46E5", marginTop: 2 }}>
+              واجهات التطبيقات، شاشات الإدخال، وتقارير العرض دون تعقيد الأقراص
             </div>
           </div>
         </div>
-        <AnimatedSticker
-          name="eyes"
-          size={52}
-          delay={Math.round(10.5 * fps)}
-          exitFrame={Math.round(16.65 * fps)}
-          exitDuration={8}
-          loop
-          entrance="pop"
-          style={{ flexShrink: 0 }}
-        />
+        <AnimatedSticker name="eyes" size={48} delay={Math.round(9.5 * fps)} exitFrame={endF} exitDuration={8} loop entrance="pop" style={{ flexShrink: 0 }} />
       </SurfaceCard>
 
-      <BeatLayer state={uiCard}>
-        <SurfaceCard
-          borderAccent="#4F46E544"
-          bg="#FFFFFF"
-          padding="14px 18px"
-          style={{ direction: "rtl", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}
-        >
-          <span style={{ fontFamily: FONT_AR, fontSize: 14, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>
-            🖥️ شاشة بوابة الطالب (واجهة العرض فقط دون تعقيد التخزين)
-          </span>
-          <span style={{ fontFamily: FONT_AR, fontSize: 12.5, fontWeight: 800, background: "#EEF2FF", color: "#4F46E5", borderRadius: 999, padding: "4px 12px" }}>
-            واجهة المستخدم
-          </span>
-        </SurfaceCard>
-      </BeatLayer>
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 9 }}>
+        {[
+          { st: t1, sticker: "graduation_cap", title: "بوابة الطالب", sub: "عرض الدرجات والمقررات", col: "#4F46E5", bg: "#FFFFFF" },
+          { st: t2, sticker: "writing_hand", title: "شاشة الموظف", sub: "نماذج إدخال البيانات", col: "#0284C7", bg: "#F0F9FF" },
+          { st: t3, sticker: "bar_chart", title: "تقرير الإدارة", sub: "ملخصات واستعلامات", col: "#059669", bg: "#ECFDF5" },
+        ].map((item) =>
+          item.st.visible ? (
+            <BeatLayer key={item.title} state={item.st}>
+              <SurfaceCard
+                borderAccent={`${item.col}55`}
+                bg={item.bg}
+                padding="12px 10px"
+                style={{
+                  direction: "rtl",
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  textAlign: "center",
+                  gap: 6,
+                  fontFamily: FONT_AR,
+                }}
+              >
+                <AnimatedSticker name={item.sticker} size={44} delay={item.st.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+                <div style={{ fontSize: 13.8, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{item.title}</div>
+                <div style={{ fontSize: 11.8, fontWeight: 700, color: item.col }}>{item.sub}</div>
+              </SurfaceCard>
+            </BeatLayer>
+          ) : (
+            <div key={item.title} />
+          )
+        )}
+      </div>
+
+      <SurfaceCard
+        borderAccent="#4F46E544"
+        bg="#FFFFFF"
+        padding="9px 14px"
+        style={{ direction: "rtl", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+      >
+        <AnimatedSticker name="sparkles" size={28} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+        <span style={{ fontFamily: FONT_AR, fontSize: 13.2, fontWeight: 900, color: "#4F46E5" }}>
+          كل فئة مستخدمين ترى فقط الجزء الذي تحتاجه من البيانات
+        </span>
+      </SurfaceCard>
     </BeatLayer>
   );
 };
@@ -1508,7 +1524,7 @@ export const Scene04EntityLiveBeat = ({ frame, fps }) => {
       <BeatLayer state={weakBeat} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center" }}>
         <SurfaceCard borderAccent="#DC2626" bg="#FEF2F2" padding="18px 20px" style={{ direction: "rtl", width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <AnimatedSticker name="house" size={54} delay={weakBeat.startFrame} exitFrame={Math.round(29.85 * fps)} exitDuration={8} loop entrance="pop" />
+            <AnimatedSticker name="house" size={56} delay={weakBeat.startFrame} exitFrame={Math.round(29.85 * fps)} exitDuration={8} loop entrance="pop" />
             <svg viewBox="0 0 380 62" style={{ width: 340, height: 56, direction: "ltr" }}>
               <rect x="6" y="10" width="122" height="42" rx="7" fill="#FFFFFF" stroke="#4F46E5" strokeWidth="2.5" />
               <text x="67" y="36" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#1E1B4B">الموظف (قوية)</text>
@@ -1518,10 +1534,23 @@ export const Scene04EntityLiveBeat = ({ frame, fps }) => {
               <rect x="226" y="12" width="142" height="38" rx="5" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
               <text x="297" y="36" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#991B1B">أبناء الموظفين</text>
             </svg>
-            <AnimatedSticker name="linked_paperclips" size={48} delay={Math.round(27.0 * fps)} exitFrame={Math.round(29.85 * fps)} exitDuration={8} loop entrance="pop" />
+            <AnimatedSticker name="linked_paperclips" size={50} delay={Math.round(27.0 * fps)} exitFrame={Math.round(29.85 * fps)} exitDuration={8} loop entrance="pop" />
           </div>
           <div style={{ fontFamily: FONT_AR, fontSize: 15.5, fontWeight: 900, color: "#991B1B" }}>
             مستطيل مزدوج = كينونة ضعيفة تعتمد في وجودها على كينونة قوية
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, width: "100%", fontFamily: FONT_AR }}>
+            <div style={{ background: "#FFE4E6", border: "1.5px solid #FCA5A5", borderRadius: 11, padding: "10px 12px" }}>
+              <div style={{ fontSize: 13.5, fontWeight: 900, color: "#991B1B" }}>شرط الوجود (Dependency)</div>
+              <div style={{ fontSize: 12.2, fontWeight: 700, color: "#7F1D1D", marginTop: 2 }}>حذف الموظف يُنهي سجل أبنائه تلقائياً</div>
+            </div>
+            <div style={{ background: "#FFE4E6", border: "1.5px solid #FCA5A5", borderRadius: 11, padding: "10px 12px" }}>
+              <div style={{ fontSize: 13.5, fontWeight: 900, color: "#991B1B" }}>المفتاح الجزئي (Partial Key)</div>
+              <div style={{ fontSize: 12.2, fontWeight: 700, color: "#7F1D1D", marginTop: 2 }}>يحتاج مفتاح الكيان القوي لتمييز صفوفه</div>
+            </div>
+          </div>
+          <div style={{ background: "#991B1B", color: "#FFFFFF", borderRadius: 999, padding: "5px 16px", fontFamily: FONT_AR, fontSize: 12.5, fontWeight: 900 }}>
+            أمثلة امتحانية: الموظف ← الأبناء · الفاتورة ← تفاصيل الفاتورة
           </div>
         </SurfaceCard>
       </BeatLayer>
@@ -1713,19 +1742,77 @@ export const Scene05PkSideBeat = ({ frame, fps, startSec, endSec, noDupSec, noNu
   );
 };
 
+export const Scene05PkBottomDemoBeat = ({ frame, fps, startSec, endSec }) => {
+  const wrap = getBeatState(frame, fps, startSec, Math.max(startSec + 1.2, endSec), { enterDistance: 14, exitFrames: 8 });
+  if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 6);
+  const r2 = getBeatState(frame, fps, startSec + 2.5, endSec, { enterDistance: 10, exitFrames: 7 });
+  const r3 = getBeatState(frame, fps, startSec + 5.0, endSec, { enterDistance: 10, exitFrames: 7 });
+
+  return (
+    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
+      <SurfaceCard
+        borderAccent="#D9770666"
+        bg="#FFFBEB"
+        padding="10px 14px"
+        style={{ direction: "rtl", width: "100%", display: "flex", flexDirection: "column", gap: 6 }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <AnimatedSticker name="locked" size={32} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+            <span style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: 900, color: "#92400E" }}>
+              اختبار عملي على عمود <Ltr accent="#D97706">PK</Ltr> (Student_ID):
+            </span>
+          </div>
+          <span style={{ fontFamily: FONT_AR, fontSize: 11.5, fontWeight: 900, background: "#FEF3C7", color: "#B45309", borderRadius: 999, padding: "2px 9px" }}>
+            فريد + غير فارغ
+          </span>
+        </div>
+
+        <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, fontFamily: FONT_AR }}>
+          <div style={{ background: "#ECFDF5", border: "1.5px solid #10B981", borderRadius: 9, padding: "6px 8px", textAlign: "center" }}>
+            <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 12, fontWeight: 900, color: "#059669" }}>101 · أحمد</div>
+            <div style={{ fontSize: 11.2, fontWeight: 800, color: "#047857" }}>✓ مقبول وفريد</div>
+          </div>
+          {r2.visible ? (
+            <BeatLayer state={r2}>
+              <div style={{ background: "#FEF2F2", border: "1.5px solid #EF4444", borderRadius: 9, padding: "6px 8px", textAlign: "center" }}>
+                <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 12, fontWeight: 900, color: "#DC2626" }}>101 · سارة</div>
+                <div style={{ fontSize: 11.2, fontWeight: 800, color: "#B91C1C" }}>✗ تكرار مرفوض</div>
+              </div>
+            </BeatLayer>
+          ) : (
+            <div />
+          )}
+          {r3.visible ? (
+            <BeatLayer state={r3}>
+              <div style={{ background: "#FEF2F2", border: "1.5px solid #EF4444", borderRadius: 9, padding: "6px 8px", textAlign: "center" }}>
+                <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 12, fontWeight: 900, color: "#DC2626" }}>NULL · كريم</div>
+                <div style={{ fontSize: 11.2, fontWeight: 800, color: "#B91C1C" }}>✗ فارغ مرفوض</div>
+              </div>
+            </BeatLayer>
+          ) : (
+            <div />
+          )}
+        </div>
+      </SurfaceCard>
+    </BeatLayer>
+  );
+};
+
 export const Scene05IntegrityBottomBeat = ({ frame, fps, startSec, endSec }) => {
   const wrap = getBeatState(frame, fps, startSec, Math.max(startSec + 1.2, endSec), { enterDistance: 14, exitFrames: 8 });
   if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 6);
   return (
-    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
       <SurfaceCard
         borderAccent="#0284C7"
         bg="#F0F9FF"
-        padding="8px 14px"
+        padding="11px 14px"
         style={{
           direction: "rtl",
-          height: "100%",
-          boxSizing: "border-box",
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -1733,12 +1820,17 @@ export const Scene05IntegrityBottomBeat = ({ frame, fps, startSec, endSec }) => 
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT_AR }}>
-          <AnimatedSticker name="linked_paperclips" size={38} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: 13.8, fontWeight: 900, color: "#0369A1" }}>
-            النزاهة الإشارية (FK): وضع كود القسم في جدول الطلاب — يُسمح بالتكرار وبأكثر من FK!
-          </span>
+          <AnimatedSticker name="linked_paperclips" size={44} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+          <div>
+            <div style={{ fontSize: 14.5, fontWeight: 900, color: "#0369A1" }}>
+              النزاهة الإشارية (<Ltr accent="#0284C7">FK</Ltr>): ربط كود القسم داخل جدول الطلاب
+            </div>
+            <div style={{ fontSize: 12.2, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>
+              يُسمح بتكرار كود القسم للطلاب ويمكن وجود أكثر من مفتاح أجنبي بنفس الجدول ✓
+            </div>
+          </div>
         </div>
-        <AnimatedSticker name="check_mark" size={36} delay={Math.round((startSec + 1.5) * fps)} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop={false} entrance="pop" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="check_mark" size={40} delay={Math.round((startSec + 1.2) * fps)} exitFrame={endF} exitDuration={7} loop={false} entrance="pop" style={{ flexShrink: 0 }} />
       </SurfaceCard>
     </BeatLayer>
   );
@@ -1849,29 +1941,57 @@ export const Scene06OneToOneSideBeat = ({ frame, fps, startSec, endSec }) => {
   );
 };
 
-export const Scene06CommonBottomBeat = ({ frame, fps, startSec, endSec }) => {
+export const Scene06CommonBottomBeat = ({ frame, fps, startSec, endSec, oneToMSec = 30.6 }) => {
   const wrap = getBeatState(frame, fps, startSec, Math.max(startSec + 1.2, endSec), { enterDistance: 14, exitFrames: 8 });
   if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 6);
+  const isOneToMPhase = frame >= Math.round(oneToMSec * fps);
+
   return (
-    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
+    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 10, pointerEvents: "none" }}>
       <SurfaceCard
-        borderAccent="#0284C7"
-        bg="#F0F9FF"
-        padding="16px 18px"
-        style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}
+        borderAccent={isOneToMPhase ? "#0284C7" : "#4F46E5"}
+        bg={isOneToMPhase ? "#F0F9FF" : "#EEF2FF"}
+        padding="15px 16px"
+        style={{ direction: "rtl", width: "100%", display: "flex", flexDirection: "column", gap: 11 }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_AR }}>
-          <AnimatedSticker name="chart_up" size={54} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
-          <div>
-            <div style={{ fontSize: 16, fontWeight: 900, color: "#0369A1" }}>
-              علاقة واحد لمتعدد (<Ltr accent="#0284C7">1:M</Ltr>) هي الأكثر شيوعاً!
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_AR }}>
+            <AnimatedSticker name={isOneToMPhase ? "chart_up" : "handshake"} key={isOneToMPhase ? "1m" : "11"} size={52} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 900, color: isOneToMPhase ? "#0369A1" : "#312E81" }}>
+                {isOneToMPhase ? (
+                  <>علاقة واحد لمتعدد (<Ltr accent="#0284C7">1:M</Ltr>) هي الأكثر شيوعاً في قواعد البيانات!</>
+                ) : (
+                  <>علاقة واحد لواحد (<Ltr accent="#4F46E5">1:1</Ltr>): ارتباط فريد بين سجل وسجل</>
+                )}
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>
+                {isOneToMPhase ? "القسم الواحد يضم مجموعة موظفين، وكل موظف يتبع قسماً واحداً" : "مثل: المدير مع القسم، أو المواطن مع الرقم الوطني الفريد"}
+              </div>
             </div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>
-              القسم الواحد يضم العديد من الموظفين
+          </div>
+          <AnimatedSticker name="star" size={42} delay={wrap.startFrame + 4} exitFrame={endF} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+        </div>
+
+        <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, fontFamily: FONT_AR }}>
+          <div style={{ background: "#FFFFFF", border: `1.5px solid ${isOneToMPhase ? "#0284C744" : "#4F46E544"}`, borderRadius: 11, padding: "10px 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 900, color: isOneToMPhase ? "#0284C7" : "#4F46E5" }}>
+              {isOneToMPhase ? "🏛️ القسم (1)" : "👔 المدير (1)"}
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 2 }}>
+              {isOneToMPhase ? "سجل رئيسي واحد فقط" : "يدير قسماً واحداً فقط"}
+            </div>
+          </div>
+          <div style={{ background: "#FFFFFF", border: `1.5px solid ${isOneToMPhase ? "#0284C744" : "#4F46E544"}`, borderRadius: 11, padding: "10px 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 900, color: isOneToMPhase ? "#0284C7" : "#4F46E5" }}>
+              {isOneToMPhase ? "👥 الموظفون (M)" : "🪪 المواطن ↔ الرقم الوطني"}
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 2 }}>
+              {isOneToMPhase ? "سجلات متعددة مرتبطة بـ FK" : "لا يتكرر عند شخصين أبداً"}
             </div>
           </div>
         </div>
-        <AnimatedSticker name="star" size={44} delay={Math.round((startSec + 0.8) * fps)} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
       </SurfaceCard>
     </BeatLayer>
   );
@@ -1880,21 +2000,43 @@ export const Scene06CommonBottomBeat = ({ frame, fps, startSec, endSec }) => {
 export const Scene06BreakMMBottomBeat = ({ frame, fps, startSec, endSec }) => {
   const wrap = getBeatState(frame, fps, startSec, Math.max(startSec + 1.2, endSec), { enterDistance: 14, exitFrames: 8 });
   if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 6);
   return (
-    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
       <SurfaceCard
         borderAccent="#059669"
         bg="#ECFDF5"
-        padding="8px 14px"
-        style={{ direction: "rtl", height: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}
+        padding="14px 16px"
+        style={{ direction: "rtl", width: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 11 }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT_AR }}>
-          <AnimatedSticker name="scissors" size={38} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: 13.8, fontWeight: 900, color: "#065F46" }}>
-            كسر علاقة <Ltr accent="#059669">M:M</Ltr>: نُدخل جدولاً وسيطاً بين الطرفين (كينونة مركبة)!
-          </span>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT_AR }}>
+            <AnimatedSticker name="scissors" size={44} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 900, color: "#065F46" }}>
+                طريقة كسر علاقة <Ltr accent="#059669">M:M</Ltr> في التصميم العلائقي:
+              </div>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>
+                نستبدل الارتباط المباشر بكينونة مركبة (جدول وسيط) تحوّلها إلى علاقتي 1:M
+              </div>
+            </div>
+          </div>
+          <AnimatedSticker name="hammer_wrench" size={40} delay={Math.round((startSec + 0.5) * fps)} exitFrame={endF} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
         </div>
-        <AnimatedSticker name="hammer_wrench" size={36} delay={Math.round((startSec + 0.6) * fps)} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+
+        <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, fontFamily: FONT_AR }}>
+          {[
+            { icon: "chains", title: "١. علاقة M:M مباشرة", sub: "موظفون ↔ مشاريع", col: "#DC2626", bg: "#FEF2F2" },
+            { icon: "broken_chain", title: "٢. كينونة وسيطة", sub: "جدول وسيط بالمنتصف", col: "#D97706", bg: "#FFFBEB" },
+            { icon: "check_mark", title: "٣. علاقتان 1:M", sub: "جاهز للتنفيذ ✓", col: "#059669", bg: "#FFFFFF" },
+          ].map((b) => (
+            <div key={b.title} style={{ background: b.bg, border: `1.5px solid ${b.col}55`, borderRadius: 11, padding: "9px 8px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+              <AnimatedSticker name={b.icon} size={34} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+              <div style={{ fontSize: 12.5, fontWeight: 900, color: b.col }}>{b.title}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>{b.sub}</div>
+            </div>
+          ))}
+        </div>
       </SurfaceCard>
     </BeatLayer>
   );
@@ -1934,7 +2076,7 @@ export const Scene06MmSideBeat = ({ frame, fps, startSec, endSec }) => {
 };
 
 // =========================================================================
-// SCENE 07 STORY BEATS (5 DBMS Types)
+// SCENE 07 STORY BEATS (5 DBMS Types — Rich Visual Mini-Diagrams)
 // =========================================================================
 
 export const Scene07IntroBeat = ({ frame, fps, endSec }) => {
@@ -1957,21 +2099,32 @@ export const Scene07IntroBeat = ({ frame, fps, endSec }) => {
 };
 
 export const Scene07StageDemoBeat = ({ frame, fps, stage = "rel", startSec, endSec }) => {
-  const wrap = getBeatState(frame, fps, startSec, Math.max(startSec + 1.0, endSec), { enterDistance: 14, exitFrames: 8 });
+  const wrap = getBeatState(frame, fps, startSec, Math.max(startSec + 0.8, endSec), { enterDistance: 14, exitFrames: 7 });
   if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 5);
 
   if (stage === "rel") {
     return (
       <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
-        <SurfaceCard borderAccent="#4F46E5" bg="#EEF2FF" padding="16px 18px" style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_AR }}>
-            <AnimatedSticker name="bar_chart" size={58} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#312E81" }}>النظم العلائقية: جداول ثنائية الأبعاد (صفوف × أعمدة)</div>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#4F46E5", marginTop: 3 }}>سهلة التصميم والصيانة + مرونة فورية في الاستعلام ودمج البيانات</div>
+        <SurfaceCard borderAccent="#4F46E5" bg="#EEF2FF" padding="14px 16px" style={{ direction: "rtl", width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT_AR }}>
+              <AnimatedSticker name="bar_chart" size={48} delay={wrap.startFrame} exitFrame={endF} exitDuration={6} loop entrance="pop" style={{ flexShrink: 0 }} />
+              <div>
+                <div style={{ fontSize: 15.5, fontWeight: 900, color: "#312E81" }}>النظم العلائقية: جداول ثنائية الأبعاد (صفوف × أعمدة)</div>
+                <div style={{ fontSize: 12.8, fontWeight: 700, color: "#4F46E5" }}>الأسهل تصميماً والأعلى مرونة للاستعلامات الفورية ودمج البيانات</div>
+              </div>
             </div>
+            <AnimatedSticker name="sparkles" size={38} delay={wrap.startFrame + 4} exitFrame={endF} exitDuration={6} loop entrance="pop" style={{ flexShrink: 0 }} />
           </div>
-          <AnimatedSticker name="sparkles" size={44} delay={Math.round((startSec + 2.0) * fps)} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+          <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, fontFamily: FONT_AR, textAlign: "center" }}>
+            <div style={{ background: "#4F46E5", color: "#FFFFFF", borderRadius: 8, padding: "5px 6px", fontSize: 12, fontWeight: 900 }}>الكود (ID)</div>
+            <div style={{ background: "#4F46E5", color: "#FFFFFF", borderRadius: 8, padding: "5px 6px", fontSize: 12, fontWeight: 900 }}>اسم الطالب</div>
+            <div style={{ background: "#4F46E5", color: "#FFFFFF", borderRadius: 8, padding: "5px 6px", fontSize: 12, fontWeight: 900 }}>التخصص</div>
+            <div style={{ background: "#FFFFFF", border: "1.5px solid #4F46E544", borderRadius: 8, padding: "5px 6px", fontSize: 11.8, fontWeight: 700 }}>101</div>
+            <div style={{ background: "#FFFFFF", border: "1.5px solid #4F46E544", borderRadius: 8, padding: "5px 6px", fontSize: 11.8, fontWeight: 700 }}>سارة محمد</div>
+            <div style={{ background: "#FFFFFF", border: "1.5px solid #4F46E544", borderRadius: 8, padding: "5px 6px", fontSize: 11.8, fontWeight: 700 }}>BIS</div>
+          </div>
         </SurfaceCard>
       </BeatLayer>
     );
@@ -1980,23 +2133,23 @@ export const Scene07StageDemoBeat = ({ frame, fps, stage = "rel", startSec, endS
   if (stage === "hier") {
     return (
       <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
-        <SurfaceCard borderAccent="#0284C7" bg="#F0F9FF" padding="14px 18px" style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <SurfaceCard borderAccent="#0284C7" bg="#F0F9FF" padding="14px 18px" style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_AR }}>
-            <AnimatedSticker name="house" size={54} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+            <AnimatedSticker name="house" size={54} delay={wrap.startFrame} exitFrame={endF} exitDuration={6} loop entrance="pop" style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 15.5, fontWeight: 900, color: "#0369A1" }}>بنية شجرية: أب ← أبناء (<Ltr accent="#0284C7">1:M</Ltr> فقط)</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>لا تدعم علاقات متعدد لمتعدد مباشرة</div>
+              <div style={{ fontSize: 15.5, fontWeight: 900, color: "#0369A1" }}>بنية شجرية هرمية: أب ← أبناء (<Ltr accent="#0284C7">1:M</Ltr> فقط)</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 2 }}>لكل ابن أب واحد فقط — ولا تدعم علاقات M:M مباشرة</div>
             </div>
           </div>
-          <svg viewBox="0 0 140 64" style={{ width: 130, height: 60, flexShrink: 0 }}>
-            <rect x="46" y="4" width="48" height="20" rx="5" fill="#0284C7" />
-            <text x="70" y="17" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#FFFFFF">أب</text>
-            <line x1="70" y1="24" x2="32" y2="40" stroke="#0284C7" strokeWidth="2" />
-            <line x1="70" y1="24" x2="108" y2="40" stroke="#0284C7" strokeWidth="2" />
-            <rect x="10" y="40" width="44" height="18" rx="4" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.8" />
-            <text x="32" y="52" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9.5" fontWeight="900" fill="#0369A1">ابن 1</text>
-            <rect x="86" y="40" width="44" height="18" rx="4" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.8" />
-            <text x="108" y="52" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9.5" fontWeight="900" fill="#0369A1">ابن 2</text>
+          <svg viewBox="0 0 160 80" style={{ width: 150, height: 74, flexShrink: 0 }}>
+            <rect x="52" y="4" width="56" height="22" rx="6" fill="#0284C7" />
+            <text x="80" y="18" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10.5" fontWeight="900" fill="#FFFFFF">أب (Root)</text>
+            <line x1="80" y1="26" x2="36" y2="48" stroke="#0284C7" strokeWidth="2.2" />
+            <line x1="80" y1="26" x2="124" y2="48" stroke="#0284C7" strokeWidth="2.2" />
+            <rect x="10" y="48" width="52" height="22" rx="5" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.8" />
+            <text x="36" y="62" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#0369A1">ابن 1</text>
+            <rect x="98" y="48" width="52" height="22" rx="5" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.8" />
+            <text x="124" y="62" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#0369A1">ابن 2</text>
           </svg>
         </SurfaceCard>
       </BeatLayer>
@@ -2006,14 +2159,28 @@ export const Scene07StageDemoBeat = ({ frame, fps, stage = "rel", startSec, endS
   if (stage === "net") {
     return (
       <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
-        <SurfaceCard borderAccent="#059669" bg="#ECFDF5" padding="12px 16px" style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT_AR }}>
-            <AnimatedSticker name="linked_paperclips" size={48} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+        <SurfaceCard borderAccent="#059669" bg="#ECFDF5" padding="14px 16px" style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_AR }}>
+            <AnimatedSticker name="linked_paperclips" size={50} delay={wrap.startFrame} exitFrame={endF} exitDuration={6} loop entrance="pop" style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: "#065F46" }}>النظم الشبكية: تدعم علاقات متعدد لمتعدد (<Ltr accent="#059669">M:M</Ltr>)</div>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>مثل الطلاب ↔ المساقات الدراسية المتشابكة</div>
+              <div style={{ fontSize: 15.5, fontWeight: 900, color: "#065F46" }}>النظم الشبكية: تدعم علاقات متعدد لمتعدد (<Ltr accent="#059669">M:M</Ltr>)</div>
+              <div style={{ fontSize: 12.8, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>الأقدم تاريخياً — تشبك السجلات مثل الطلاب ↔ المساقات مباشرة</div>
             </div>
           </div>
+          <svg viewBox="0 0 155 76" style={{ width: 145, height: 70, flexShrink: 0 }}>
+            <rect x="8" y="6" width="50" height="22" rx="6" fill="#059669" />
+            <text x="33" y="20" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#FFFFFF">طالب 1</text>
+            <rect x="8" y="46" width="50" height="22" rx="6" fill="#059669" />
+            <text x="33" y="60" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#FFFFFF">طالب 2</text>
+            <line x1="58" y1="17" x2="96" y2="17" stroke="#059669" strokeWidth="2" />
+            <line x1="58" y1="17" x2="96" y2="57" stroke="#059669" strokeWidth="2" />
+            <line x1="58" y1="57" x2="96" y2="17" stroke="#059669" strokeWidth="2" />
+            <line x1="58" y1="57" x2="96" y2="57" stroke="#059669" strokeWidth="2" />
+            <rect x="96" y="6" width="50" height="22" rx="6" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
+            <text x="121" y="20" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#065F46">مقرر A</text>
+            <rect x="96" y="46" width="50" height="22" rx="6" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
+            <text x="121" y="60" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#065F46">مقرر B</text>
+          </svg>
         </SurfaceCard>
       </BeatLayer>
     );
@@ -2021,18 +2188,30 @@ export const Scene07StageDemoBeat = ({ frame, fps, stage = "rel", startSec, endS
 
   return (
     <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", pointerEvents: "none" }}>
-      <SurfaceCard borderAccent="#7C3AED" bg="#F5F3FF" padding="10px 16px" style={{ direction: "rtl", width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT_AR }}>
-          <AnimatedSticker name="camera" size={42} delay={wrap.startFrame} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
-          <AnimatedSticker name="musical_notes" size={38} delay={Math.round((startSec + 0.5) * fps)} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: 14, fontWeight: 900, color: "#5B21B6" }}>
-            الجيل الرابع (OODB): صوت + صورة + Java + التجارة والمالية!
+      <SurfaceCard borderAccent="#7C3AED" bg="#F5F3FF" padding="11px 14px" style={{ direction: "rtl", width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ fontFamily: FONT_AR, fontSize: 14.2, fontWeight: 900, color: "#5B21B6" }}>
+            الجيل الرابع الشيئية (<Ltr accent="#7C3AED">OODB</Ltr>): مثالية للوسائط والبيانات الدائرية
           </span>
+          <AnimatedSticker name="sparkles" size={32} delay={wrap.startFrame} exitFrame={endF} exitDuration={6} loop entrance="pop" />
         </div>
-        <AnimatedSticker name="laptop" size={40} delay={Math.round((startSec + 1.0) * fps)} exitFrame={Math.max(12, wrap.endFrame - 6)} exitDuration={7} loop entrance="pop" style={{ flexShrink: 0 }} />
+        <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 7, fontFamily: FONT_AR, textAlign: "center" }}>
+          {[
+            { st: "musical_notes", lbl: "الصوت" },
+            { st: "camera", lbl: "الصور والفيديو" },
+            { st: "laptop", lbl: "بيئة Java" },
+            { st: "coin", lbl: "التجارة والمالية" },
+          ].map((x) => (
+            <div key={x.lbl} style={{ background: "#FFFFFF", border: "1.5px solid #7C3AED44", borderRadius: 9, padding: "6px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+              <AnimatedSticker name={x.st} size={32} delay={wrap.startFrame} exitFrame={endF} exitDuration={6} loop entrance="pop" />
+              <span style={{ fontSize: 11.2, fontWeight: 900, color: "#5B21B6" }}>{x.lbl}</span>
+            </div>
+          ))}
+        </div>
       </SurfaceCard>
     </BeatLayer>
   );
 };
+
 
 

@@ -58,6 +58,7 @@ import {
   Scene04AttrIntroBeat,
   Scene05IntroBeat,
   Scene05PkSideBeat,
+  Scene05PkBottomDemoBeat,
   Scene05IntegrityBottomBeat,
   Scene06DegreesVisualBeat,
   Scene06OneToOneSideBeat,
@@ -72,8 +73,10 @@ import {
   Scene08DbaSpotlightBeat,
   Scene08DesignerSpotlightBeat,
   Scene08ProgrammerStripBeat,
+  Scene08EndUserStripBeat,
   Scene09QuestionBeat,
   Scene09ProsSideBeat,
+  Scene09ProsBottomBeat,
   Scene09ConsBottomBeat,
   Scene10IntroBeat,
   Scene10EntitiesBottomBeat,
@@ -83,10 +86,13 @@ import {
   Scene12IntroBeat,
   Scene12Q1VisualBeat,
   Scene12Q2VisualBeat,
+  Scene12Q3VisualBeat,
   Scene13IntroBeat,
   Scene13Comp1VisualBeat,
   Scene13Comp2VisualBeat,
+  Scene13Comp3VisualBeat,
   Scene14CelebrationBeat,
+  Scene14PillarsProgressBeat,
   Scene14SqlPreviewBeat,
   Scene15QuizIntroBeat,
 } from "./DbVideo01StoryBeats2";
@@ -1306,12 +1312,18 @@ const Scene05KeysCompare = ({ from, duration }) => {
           })}
         </div>
 
-        <div style={{ position: "relative", minHeight: isCalloutVisible ? "auto" : 96, flex: isCalloutVisible ? 0 : 1 }}>
+        <div style={{ position: "relative", minHeight: isCalloutVisible ? "auto" : 148, flex: isCalloutVisible ? 0 : 1 }}>
+          <Scene05PkBottomDemoBeat
+            frame={frame}
+            fps={fps}
+            startSec={cues.compareCards[0].enterSec + 0.3}
+            endSec={cues.compareCards[1].enterSec - 0.05}
+          />
           <Scene05IntegrityBottomBeat
             frame={frame}
             fps={fps}
-            startSec={cues.compareCards[1].enterSec + 0.25}
-            endSec={cues.examRuleCallout.enterSec - 0.15}
+            startSec={cues.compareCards[1].enterSec + 0.05}
+            endSec={cues.examRuleCallout.enterSec - 0.1}
           />
           <CueCalloutBanner
             state={calloutState}
@@ -1573,8 +1585,9 @@ const Scene06Relationships = ({ from, duration }) => {
             <Scene06CommonBottomBeat
               frame={frame}
               fps={fps}
-              startSec={cues.cards[1].enterSec + 0.25}
-              endSec={cues.cards[2].enterSec - 0.15}
+              startSec={cues.cards[0].enterSec + 0.2}
+              oneToMSec={cues.cards[1].enterSec}
+              endSec={cues.cards[2].enterSec - 0.05}
             />
           )}
 
@@ -1631,12 +1644,12 @@ const Scene06Relationships = ({ from, duration }) => {
             })}
           </div>
 
-          <div style={{ position: "relative", minHeight: calloutState.isEntered ? "auto" : row2Started ? 88 : 0, flex: row2Started && !calloutState.isEntered ? 1 : 0 }}>
+          <div style={{ position: "relative", minHeight: calloutState.isEntered ? "auto" : row2Started ? 155 : 0, flex: row2Started && !calloutState.isEntered ? 1 : 0 }}>
             <Scene06BreakMMBottomBeat
               frame={frame}
               fps={fps}
-              startSec={cues.cards[2].enterSec + 0.35}
-              endSec={cues.breakCallout.enterSec - 0.15}
+              startSec={cues.cards[2].enterSec + 0.25}
+              endSec={cues.breakCallout.enterSec - 0.08}
             />
             <CueCalloutBanner
               state={calloutState}
@@ -1810,34 +1823,34 @@ const Scene07DbmsTypes = ({ from, duration }) => {
         })}
 
         {showDemoArea && (
-          <div style={{ position: "relative", flex: 1, minHeight: 90 }}>
+          <div style={{ position: "relative", flex: 1, minHeight: 150 }}>
             <Scene07StageDemoBeat
               frame={frame}
               fps={fps}
               stage="rel"
-              startSec={cues.types[0].enterSec + 0.35}
-              endSec={cues.types[1].enterSec - 0.15}
+              startSec={cues.types[0].enterSec}
+              endSec={cues.types[1].enterSec + 0.12}
             />
             <Scene07StageDemoBeat
               frame={frame}
               fps={fps}
               stage="hier"
-              startSec={cues.types[1].enterSec + 0.25}
-              endSec={cues.types[2].enterSec - 0.15}
+              startSec={cues.types[1].enterSec - 0.18}
+              endSec={cues.types[2].enterSec + 0.12}
             />
             <Scene07StageDemoBeat
               frame={frame}
               fps={fps}
               stage="net"
-              startSec={cues.types[2].enterSec + 0.25}
-              endSec={cues.types[3].enterSec - 0.15}
+              startSec={cues.types[2].enterSec - 0.2}
+              endSec={cues.types[3].enterSec + 0.12}
             />
             <Scene07StageDemoBeat
               frame={frame}
               fps={fps}
               stage="oodb"
-              startSec={cues.types[3].enterSec + 0.25}
-              endSec={cues.types[4].enterSec - 0.15}
+              startSec={cues.types[3].enterSec - 0.2}
+              endSec={cues.types[4].enterSec - 0.02}
             />
           </div>
         )}
@@ -1987,24 +2000,35 @@ const Scene08TeamRoles = ({ from, duration }) => {
         })}
 
         {rolesStarted && !allRolesEntered && (
-          <div style={{ position: "relative", flex: 1, minHeight: 90 }}>
+          <div style={{ position: "relative", flex: 1, minHeight: 150 }}>
             <Scene08DbaSpotlightBeat
               frame={frame}
               fps={fps}
-              startSec={cues.roles[1].enterSec + 0.25}
-              endSec={cues.roles[2].enterSec - 0.15}
+              startSec={cues.roles[1].enterSec - 0.1}
+              endSec={cues.roles[2].enterSec + 0.08}
             />
             <Scene08DesignerSpotlightBeat
               frame={frame}
               fps={fps}
-              startSec={cues.roles[2].enterSec + 0.25}
-              endSec={cues.roles[3].enterSec - 0.15}
+              startSec={cues.roles[2].enterSec - 0.12}
+              endSec={cues.roles[3].enterSec + 0.08}
             />
             <Scene08ProgrammerStripBeat
               frame={frame}
               fps={fps}
-              startSec={cues.roles[3].enterSec + 0.25}
-              endSec={cues.roles[4].enterSec - 0.15}
+              startSec={cues.roles[3].enterSec - 0.12}
+              endSec={cues.roles[4].enterSec - 0.02}
+            />
+          </div>
+        )}
+
+        {roleStates[4].isEntered && (
+          <div style={{ position: "relative", flex: 1, minHeight: 105 }}>
+            <Scene08EndUserStripBeat
+              frame={frame}
+              fps={fps}
+              startSec={cues.roles[4].enterSec - 0.1}
+              endSec={duration / fps - 0.35}
             />
           </div>
         )}
@@ -2156,13 +2180,21 @@ const Scene09ProsConsBank = ({ from, duration }) => {
           })}
         </div>
 
-        <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ position: "relative", flex: 1, minHeight: infoBankStarted ? "auto" : compareStarted ? 155 : 0, display: "flex", flexDirection: "column", gap: 10 }}>
+          {compareStarted && !compareStates[1].isEntered && (
+            <Scene09ProsBottomBeat
+              frame={frame}
+              fps={fps}
+              startSec={cues.prosCons[0].enterSec + 0.2}
+              endSec={cues.prosCons[1].enterSec - 0.05}
+            />
+          )}
           {compareStates[1].isEntered && !infoBankStarted && (
             <Scene09ConsBottomBeat
               frame={frame}
               fps={fps}
-              startSec={cues.prosCons[1].enterSec + 0.25}
-              endSec={cues.infoBankContainer.enterSec - 0.15}
+              startSec={cues.prosCons[1].enterSec + 0.05}
+              endSec={cues.infoBankContainer.enterSec - 0.08}
             />
           )}
 
@@ -2850,13 +2882,13 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
           </HeroStage>
         </CueMotionBox>
 
-        <div style={{ position: "relative", minHeight: calloutState.isEntered ? "auto" : erdStageState.isEntered ? 96 : 0, flex: erdStageState.isEntered && !calloutState.isEntered ? 1 : 0 }}>
+        <div style={{ position: "relative", minHeight: calloutState.isEntered ? "auto" : erdStageState.isEntered ? 130 : 0, flex: erdStageState.isEntered && !calloutState.isEntered ? 1 : 0 }}>
           {erdStageState.isEntered && !calloutState.isEntered && (
             <Scene11BuildStepBeat
               frame={frame}
               fps={fps}
-              startSec={cues.erdStage.enterSec + 0.3}
-              endSec={cues.relCallout.enterSec - 0.15}
+              startSec={cues.erdStage.enterSec + 0.1}
+              endSec={cues.relCallout.enterSec - 0.08}
             />
           )}
           <CueCalloutBanner
@@ -2998,19 +3030,25 @@ const Scene12SheetBasma = ({ from, duration }) => {
           );
         })}
 
-        {(q1Only || q2Active) && (
-          <div style={{ position: "relative", flex: 1, minHeight: 110 }}>
+        {(q1Only || q2Active || qaStates[2].isEntered) && (
+          <div style={{ position: "relative", flex: 1, minHeight: 120 }}>
             <Scene12Q1VisualBeat
               frame={frame}
               fps={fps}
-              startSec={cues.qaCards[0].enterSec + 0.3}
-              endSec={cues.qaCards[1].enterSec - 0.15}
+              startSec={cues.qaCards[0].enterSec}
+              endSec={cues.qaCards[1].enterSec + 0.1}
             />
             <Scene12Q2VisualBeat
               frame={frame}
               fps={fps}
-              startSec={cues.qaCards[1].enterSec + 0.3}
-              endSec={cues.qaCards[2].enterSec - 0.15}
+              startSec={cues.qaCards[1].enterSec - 0.15}
+              endSec={cues.qaCards[2].enterSec + 0.1}
+            />
+            <Scene12Q3VisualBeat
+              frame={frame}
+              fps={fps}
+              startSec={cues.qaCards[2].enterSec - 0.1}
+              endSec={duration / fps - 0.35}
             />
           </div>
         )}
@@ -3084,6 +3122,7 @@ const Scene13Comparisons = ({ from, duration }) => {
 
   const comp1Only = compStates[0].isEntered && !compStates[1].isEntered;
   const comp2Active = compStates[1].isEntered && !compStates[2].isEntered;
+  const comp3Active = compStates[2].isEntered && !stickyState.isEntered;
 
   return (
     <SceneShell
@@ -3166,19 +3205,25 @@ const Scene13Comparisons = ({ from, duration }) => {
           );
         })}
 
-        {(comp1Only || comp2Active) && (
-          <div style={{ position: "relative", flex: 1, minHeight: 110 }}>
+        {(comp1Only || comp2Active || comp3Active) && (
+          <div style={{ position: "relative", flex: 1, minHeight: 145 }}>
             <Scene13Comp1VisualBeat
               frame={frame}
               fps={fps}
-              startSec={cues.comparisons[0].enterSec + 0.3}
-              endSec={cues.comparisons[1].enterSec - 0.15}
+              startSec={cues.comparisons[0].enterSec + 0.08}
+              endSec={cues.comparisons[1].enterSec - 0.04}
             />
             <Scene13Comp2VisualBeat
               frame={frame}
               fps={fps}
-              startSec={cues.comparisons[1].enterSec + 0.3}
-              endSec={cues.comparisons[2].enterSec - 0.15}
+              startSec={cues.comparisons[1].enterSec + 0.08}
+              endSec={cues.comparisons[2].enterSec - 0.04}
+            />
+            <Scene13Comp3VisualBeat
+              frame={frame}
+              fps={fps}
+              startSec={cues.comparisons[2].enterSec + 0.05}
+              endSec={cues.stickyNote.enterSec - 0.08}
             />
           </div>
         )}
@@ -3332,6 +3377,17 @@ const Scene14SummaryOutro = ({ from, duration }) => {
             );
           })}
         </div>
+
+        {pillarStates[0].isEntered && !calloutState.isEntered && (
+          <div style={{ position: "relative", flex: 1, minHeight: 130 }}>
+            <Scene14PillarsProgressBeat
+              frame={frame}
+              fps={fps}
+              startSec={cues.pillars[0].enterSec + 0.1}
+              endSec={cues.sqlCallout.enterSec - 0.05}
+            />
+          </div>
+        )}
 
         {calloutState.isEntered && (
           <CueCalloutBanner

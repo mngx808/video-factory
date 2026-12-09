@@ -28,3 +28,4 @@ export {
 } from "./AudioKit";
 export * from "./ExplainerProKit";
 export * from "./semanticCues";
+export * from "./v3SceneKit";
