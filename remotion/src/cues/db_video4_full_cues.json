@@ -1,0 +1,617 @@
+{
+  "lessonId": "db_video4",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 14 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1240,
+      "audioDurationSec": 41.33,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 7.14, "keyword": "لغة معالجة البيانات DML" },
+        "stickerRocket": { "enterSec": 1.08, "keyword": "الفيديو الرابع والأخير" },
+        "beatWelcome": { "startSec": 0.2, "endSec": 12.88 },
+        "beatStaticVsLive": { "startSec": 12.55, "endSec": 28.98 },
+        "staticHighlights": [
+          { "startSec": 12.72, "endSec": 19.4, "keyword": "بدون آلية فعالة مستودعات صماء جامدة" }
+        ],
+        "liveHighlights": [
+          { "startSec": 19.4, "endSec": 28.84, "keyword": "لغة معالجة البيانات للتفاعل الديناميكي مع الصفوف" }
+        ],
+        "ops": [
+          {
+            "id": "insert",
+            "enterSec": 28.84,
+            "highlights": [
+              { "startSec": 28.84, "endSec": 32.42, "keyword": "الأمر إنسرت لإضافة سجلات جديدة" }
+            ]
+          },
+          {
+            "id": "update",
+            "enterSec": 32.42,
+            "highlights": [
+              { "startSec": 32.42, "endSec": 35.82, "keyword": "الأمر أبديت لتعديل قيم سجلات موجودة" }
+            ]
+          },
+          {
+            "id": "delete",
+            "enterSec": 35.82,
+            "highlights": [
+              { "startSec": 35.82, "endSec": 40.7, "keyword": "الأمر ديليت لحذف السجلات غير المرغوب فيها" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1240,
+      "durationFrames": 1674,
+      "audioDurationSec": 55.8,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWriting": { "enterSec": 1.76, "keyword": "إنسارت لإضافة صف جديد" },
+        "beatIntro": { "startSec": 0.2, "endSec": 8.7 },
+        "schemaBar": {
+          "enterSec": 8.58,
+          "highlights": [
+            { "startSec": 11.24, "endSec": 14.34, "keyword": "اسم الجدول ثم أسماء الأعمدة بين قوسين" }
+          ]
+        },
+        "codePanel": {
+          "enterSec": 8.58,
+          "ex1Highlights": [
+            { "startSec": 8.58, "endSec": 24.42, "keyword": "INSERT INTO Employee (...) VALUES (...)" }
+          ],
+          "ex5Highlights": [
+            { "startSec": 24.42, "endSec": 35.56, "keyword": "المثال الخامس بدون ذكر أسماء الأعمدة" }
+          ]
+        },
+        "rules": [
+          {
+            "id": "rule_order",
+            "enterSec": 35.56,
+            "highlights": [
+              { "startSec": 40.72, "endSec": 48.38, "keyword": "الأول معرفة الترتيب الدقيق لجميع الأعمدة" }
+            ]
+          },
+          {
+            "id": "rule_count",
+            "enterSec": 48.38,
+            "highlights": [
+              { "startSec": 48.38, "endSec": 55.18, "keyword": "الثاني عدد القيم يساوي عدد أعمدة الجدول تماماً" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2914,
+      "durationFrames": 1470,
+      "audioDurationSec": 49.0,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerSparkles": { "enterSec": 7.38, "keyword": "نلجأ للصيغة الثانية" },
+        "beatWhyForm2": { "startSec": 0.2, "endSec": 13.1 },
+        "codePanel": {
+          "enterSec": 12.98,
+          "ex23Highlights": [
+            { "startSec": 12.98, "endSec": 29.3, "keyword": "المثال الثاني والثالث جدول الطلاب" }
+          ],
+          "ex4Highlights": [
+            { "startSec": 39.78, "endSec": 48.4, "keyword": "المثال الرابع إضافة عدة سجلات في أمر واحد" }
+          ]
+        },
+        "identityCallout": {
+          "enterSec": 29.86,
+          "highlights": [
+            { "startSec": 29.86, "endSec": 39.78, "keyword": "قاعدة ذهبية لا تضع IDENTITY في INSERT" }
+          ]
+        }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4384,
+      "durationFrames": 1509,
+      "audioDurationSec": 50.3,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPolice": { "enterSec": 16.0, "keyword": "تحذير امتحاني قاتل" },
+        "beatSyntax": { "startSec": 0.2, "endSec": 16.12 },
+        "codePanel": {
+          "enterSec": 16.0,
+          "dangerHighlights": [
+            { "startSec": 18.5, "endSec": 33.8, "keyword": "المثال السادس بدون جملة WHERE يتعدل كل الجدول" }
+          ],
+          "safeHighlights": [
+            { "startSec": 33.8, "endSec": 49.68, "keyword": "يجب وضع شرط WHERE دائماً وتنصيص مفرد" }
+          ]
+        },
+        "outputPanel": {
+          "enterSec": 26.78,
+          "highlights": [
+            { "startSec": 26.78, "endSec": 43.64, "keyword": "تأثير غياب ووجود WHERE" }
+          ]
+        },
+        "outputRows": [
+          {
+            "id": "fatal_all",
+            "enterSec": 26.78,
+            "highlights": [
+              { "startSec": 26.78, "endSec": 33.8, "keyword": "سيتعدل كل صفوف الجدول دفعة واحدة" }
+            ]
+          },
+          {
+            "id": "safe_one",
+            "enterSec": 35.5,
+            "highlights": [
+              { "startSec": 35.5, "endSec": 43.64, "keyword": "وضع شرط WHERE ID = 1 أو Address = 'Giza'" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 5893,
+      "durationFrames": 1356,
+      "audioDurationSec": 45.2,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerScale": { "enterSec": 2.08, "keyword": "11 أداة مقارنة قوية" },
+        "beatIntro": { "startSec": 0.2, "endSec": 8.15 },
+        "basicGroup": { "enterSec": 8.02 },
+        "specialGroup": { "enterSec": 23.66 },
+        "ops": [
+          { "id": "eq", "enterSec": 8.02, "highlights": [{ "startSec": 10.6, "endSec": 11.6, "keyword": "يساوي" }] },
+          { "id": "neq", "enterSec": 8.02, "highlights": [{ "startSec": 11.6, "endSec": 18.3, "keyword": "لا يساوي <> أو !=" }] },
+          { "id": "gt", "enterSec": 8.02, "highlights": [{ "startSec": 18.3, "endSec": 19.26, "keyword": "أكبر من" }] },
+          { "id": "lt", "enterSec": 8.02, "highlights": [{ "startSec": 19.26, "endSec": 20.32, "keyword": "أصغر من" }] },
+          { "id": "gte", "enterSec": 8.02, "highlights": [{ "startSec": 20.32, "endSec": 21.98, "keyword": "أكبر من أو يساوي" }] },
+          { "id": "lte", "enterSec": 8.02, "highlights": [{ "startSec": 21.98, "endSec": 23.66, "keyword": "أصغر من أو يساوي" }] },
+          { "id": "between", "enterSec": 23.66, "highlights": [{ "startSec": 26.78, "endSec": 29.24, "keyword": "BETWEEN للنطاق بين قيمتين" }] },
+          { "id": "like", "enterSec": 23.66, "highlights": [{ "startSec": 29.24, "endSec": 31.96, "keyword": "LIKE للبحث عن الكلمات المتشابهة" }] },
+          { "id": "in", "enterSec": 23.66, "highlights": [{ "startSec": 31.96, "endSec": 33.92, "keyword": "IN للاختيار من قائمة" }] },
+          { "id": "isnull", "enterSec": 23.66, "highlights": [{ "startSec": 33.92, "endSec": 36.04, "keyword": "IS NULL للحقول الفارغة" }] },
+          { "id": "isnotnull", "enterSec": 23.66, "highlights": [{ "startSec": 36.04, "endSec": 39.14, "keyword": "IS NOT NULL للحقول التي تحتوي قيمة" }] }
+        ],
+        "ex8Code": {
+          "enterSec": 39.14,
+          "highlights": [
+            { "startSec": 39.14, "endSec": 44.62, "keyword": "المثال الثامن Age >= 30 إلى 5000" }
+          ]
+        }
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7249,
+      "durationFrames": 1624,
+      "audioDurationSec": 54.13,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerChartUp": { "enterSec": 2.94, "keyword": "زيادة رواتب بنسبة 10%" },
+        "beatIntro": { "startSec": 0.2, "endSec": 10.3 },
+        "rangeStage": {
+          "enterSec": 10.16,
+          "highlights": [
+            { "startSec": 16.84, "endSec": 21.2, "keyword": "2000 القيمة الأدنى و 5000 القيمة الأعلى" }
+          ]
+        },
+        "codePanel": {
+          "enterSec": 12.28,
+          "ex9Highlights": [
+            { "startSec": 12.28, "endSec": 37.1, "keyword": "BETWEEN 2000 AND 5000 و 110.0/100" }
+          ],
+          "ex10Highlights": [
+            { "startSec": 37.1, "endSec": 53.54, "keyword": "IN (1, 7, 9) و NOT IN" }
+          ]
+        },
+        "bookNoteCallout": {
+          "enterSec": 43.9,
+          "highlights": [
+            { "startSec": 43.9, "endSec": 53.54, "keyword": "قواعد IN الخمسة و NOT IN" }
+          ]
+        }
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 8873,
+      "durationFrames": 1173,
+      "audioDurationSec": 39.1,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGlass": { "enterSec": 0.6, "keyword": "البحث عن أسماء" },
+        "beatIntro": { "startSec": 0.2, "endSec": 8.55 },
+        "patterns": [
+          {
+            "id": "starts_a",
+            "enterSec": 8.42,
+            "highlights": [
+              { "startSec": 8.42, "endSec": 14.12, "keyword": "A% كل اسم يبدأ بحرف A" }
+            ]
+          },
+          {
+            "id": "contains_a",
+            "enterSec": 14.12,
+            "highlights": [
+              { "startSec": 14.12, "endSec": 21.0, "keyword": "%A% كل اسم يحتوي حرف A في أي موضع" }
+            ]
+          },
+          {
+            "id": "ends_a",
+            "enterSec": 21.0,
+            "highlights": [
+              { "startSec": 21.0, "endSec": 26.76, "keyword": "%A كل اسم ينتهي بحرف A" }
+            ]
+          }
+        ],
+        "wildcards": [
+          {
+            "id": "percent",
+            "enterSec": 26.76,
+            "highlights": [
+              { "startSec": 29.1, "endSec": 34.82, "keyword": "% تمثل أي عدد من الأحرف بأي طول حتى لو صفراً" }
+            ]
+          },
+          {
+            "id": "underscore",
+            "enterSec": 34.82,
+            "highlights": [
+              { "startSec": 34.82, "endSec": 38.52, "keyword": "_ تمثل حرفاً واحداً فقط غير محدد" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 10046,
+      "durationFrames": 1071,
+      "audioDurationSec": 35.7,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerQuestion": { "enterSec": 3.3, "keyword": "السؤال الامتحاني الشهير" },
+        "beatIntro": { "startSec": 0.2, "endSec": 7.18 },
+        "cells": [
+          {
+            "id": "zero",
+            "enterSec": 7.04,
+            "highlights": [
+              { "startSec": 11.74, "endSec": 12.64, "keyword": "لا تساوي صفراً" }
+            ]
+          },
+          {
+            "id": "space",
+            "enterSec": 7.04,
+            "highlights": [
+              { "startSec": 12.64, "endSec": 14.46, "keyword": "ولا تساوي مسافة فارغة" }
+            ]
+          },
+          {
+            "id": "null_val",
+            "enterSec": 7.04,
+            "highlights": [
+              { "startSec": 7.04, "endSec": 11.12, "keyword": "NULL تعني أن الحقل لا يحتوي بيانات مطلقاً" }
+            ]
+          }
+        ],
+        "codePanel": {
+          "enterSec": 14.46,
+          "isNullHighlights": [
+            { "startSec": 14.46, "endSec": 22.4, "keyword": "WHERE Salary IS NULL" }
+          ],
+          "isNotNullHighlights": [
+            { "startSec": 22.4, "endSec": 29.24, "keyword": "IS NOT NULL للسجلات الفعلية" }
+          ]
+        }
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 11117,
+      "durationFrames": 1419,
+      "audioDurationSec": 47.3,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLinks": { "enterSec": 1.16, "keyword": "دمج أكثر من شرط" },
+        "beatIntro": { "startSec": 0.2, "endSec": 6.68 },
+        "gates": [
+          {
+            "id": "and",
+            "enterSec": 6.54,
+            "highlights": [
+              { "startSec": 6.54, "endSec": 27.2, "keyword": "AND يشترط تحقق كافة الشروط معاً" }
+            ]
+          },
+          {
+            "id": "or",
+            "enterSec": 27.2,
+            "highlights": [
+              { "startSec": 27.2, "endSec": 37.76, "keyword": "OR يكفي تحقق شرط واحد فقط" }
+            ]
+          },
+          {
+            "id": "not",
+            "enterSec": 37.76,
+            "highlights": [
+              { "startSec": 37.76, "endSec": 46.68, "keyword": "NOT يعكس الشرط" }
+            ]
+          }
+        ],
+        "codePanel": {
+          "enterSec": 11.32,
+          "andHighlights": [
+            { "startSec": 11.32, "endSec": 27.2, "keyword": "Ex12-14 AND" }
+          ],
+          "orHighlights": [
+            { "startSec": 27.2, "endSec": 37.76, "keyword": "Ex15-16 OR" }
+          ],
+          "notHighlights": [
+            { "startSec": 37.76, "endSec": 46.68, "keyword": "Ex17 NOT" }
+          ]
+        }
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 12536,
+      "durationFrames": 1521,
+      "audioDurationSec": 50.7,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 0.76, "keyword": "أخطر جزء في الفصل الرابع" },
+        "beatIntro": { "startSec": 0.2, "endSec": 8.7 },
+        "pyramidGroup": { "enterSec": 8.56 },
+        "levels": [
+          {
+            "id": "parens",
+            "enterSec": 20.02,
+            "highlights": [
+              { "startSec": 20.02, "endSec": 24.46, "keyword": "الأقواس تملك الأولوية القصوى وتغير الترتيب" }
+            ]
+          },
+          {
+            "id": "comparison",
+            "enterSec": 8.56,
+            "highlights": [
+              { "startSec": 11.88, "endSec": 14.02, "keyword": "أولاً جميع عوامل المقارنة" }
+            ]
+          },
+          {
+            "id": "not",
+            "enterSec": 8.56,
+            "highlights": [
+              { "startSec": 14.02, "endSec": 15.4, "keyword": "ثانياً المعامل NOT" }
+            ]
+          },
+          {
+            "id": "and",
+            "enterSec": 8.56,
+            "highlights": [
+              { "startSec": 15.4, "endSec": 17.18, "keyword": "ثالثاً المعامل AND" }
+            ]
+          },
+          {
+            "id": "or",
+            "enterSec": 8.56,
+            "highlights": [
+              { "startSec": 17.18, "endSec": 20.02, "keyword": "رابعاً في المرتبة الأخيرة المعامل OR" }
+            ]
+          }
+        ],
+        "compareCards": [
+          {
+            "id": "correct_parens",
+            "enterSec": 24.46,
+            "highlights": [
+              { "startSec": 24.46, "endSec": 35.26, "keyword": "المثال 18 الصحيح NOT داخل القوسين" }
+            ]
+          },
+          {
+            "id": "silent_bug",
+            "enterSec": 35.26,
+            "highlights": [
+              { "startSec": 35.26, "endSec": 50.12, "keyword": "NOT خارج القوسين يحدث بيانات خاطئة بصمت تام" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 14057,
+      "durationFrames": 1649,
+      "audioDurationSec": 54.97,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerStop": { "enterSec": 15.26, "keyword": "بدون WHERE يمسح جميع البيانات" },
+        "beatSyntax": { "startSec": 0.2, "endSec": 11.5 },
+        "codePanel": {
+          "enterSec": 11.36,
+          "ex19Highlights": [
+            { "startSec": 20.88, "endSec": 25.18, "keyword": "Ex19 حذف الموظف رقم 103" }
+          ],
+          "ex20Highlights": [
+            { "startSec": 25.18, "endSec": 34.46, "keyword": "Ex20 NOT قبل AND" }
+          ]
+        },
+        "comparisons": [
+          {
+            "id": "comp_similarity",
+            "enterSec": 34.46,
+            "highlights": [
+              { "startSec": 39.02, "endSec": 43.74, "keyword": "كلاهما DML ويعتمد على WHERE بنفس القواعد" }
+            ]
+          },
+          {
+            "id": "comp_diff",
+            "enterSec": 43.74,
+            "highlights": [
+              { "startSec": 43.74, "endSec": 50.12, "keyword": "UPDATE يعدل قيماً و DELETE يزيل السجل كاملاً" }
+            ]
+          },
+          {
+            "id": "comp_missing_where",
+            "enterSec": 50.12,
+            "highlights": [
+              { "startSec": 50.12, "endSec": 54.4, "keyword": "غياب WHERE يطبق الأمر على الجدول كله" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 15706,
+      "durationFrames": 1476,
+      "audioDurationSec": 49.2,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 15.7, "keyword": "SQL Server Management Studio" },
+        "beatRoadmap": { "startSec": 0.2, "endSec": 15.85 },
+        "codePanel": {
+          "enterSec": 15.7,
+          "useHighlights": [
+            { "startSec": 19.78, "endSec": 23.16, "keyword": "أمر USE لاختيار قاعدة البيانات" }
+          ],
+          "insertHighlights": [
+            { "startSec": 23.16, "endSec": 28.94, "keyword": "أوامر INSERT INTO مع تنصيص مفرد" }
+          ],
+          "selectHighlights": [
+            { "startSec": 28.94, "endSec": 33.48, "keyword": "أمر SELECT * FROM لعرض الجدول" }
+          ]
+        },
+        "outputPanel": {
+          "enterSec": 28.94,
+          "highlights": [
+            { "startSec": 33.48, "endSec": 48.6, "keyword": "نتائج SSMS ودرس نوع بيانات الهاتف" }
+          ]
+        },
+        "outputRows": [
+          {
+            "id": "phone_varchar",
+            "enterSec": 43.32,
+            "highlights": [
+              { "startSec": 43.32, "endSec": 48.6, "keyword": "عرّف الهاتف VARCHAR بين تنصيص مفرد" }
+            ]
+          },
+          {
+            "id": "phone_int",
+            "enterSec": 36.8,
+            "highlights": [
+              { "startSec": 36.8, "endSec": 43.32, "keyword": "رقم الهاتف كعدد صحيح يحذف الصفر على اليسار" }
+            ]
+          },
+          {
+            "id": "rows_ok",
+            "enterSec": 29.8,
+            "highlights": [
+              { "startSec": 29.8, "endSec": 33.48, "keyword": "ظهور الصفوف في نتائج SSMS" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 17182,
+      "durationFrames": 1087,
+      "audioDurationSec": 36.23,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBooks": { "enterSec": 2.72, "keyword": "أسئلة المراجعة الخمسة" },
+        "beatIntro": { "startSec": 0.2, "endSec": 6.05 },
+        "questions": [
+          {
+            "id": "q1",
+            "enterSec": 5.92,
+            "highlights": [
+              { "startSec": 5.92, "endSec": 10.8, "keyword": "السؤال الأول أهمية WHERE ونتيجة غيابها" }
+            ]
+          },
+          {
+            "id": "q2",
+            "enterSec": 11.32,
+            "highlights": [
+              { "startSec": 11.32, "endSec": 16.56, "keyword": "السؤال الثاني الفرق بين AND و OR" }
+            ]
+          },
+          {
+            "id": "q3",
+            "enterSec": 16.56,
+            "highlights": [
+              { "startSec": 16.56, "endSec": 21.0, "keyword": "السؤال الثالث أسبقية المعاملات والأقواس والخطأ الصامت" }
+            ]
+          },
+          {
+            "id": "q4",
+            "enterSec": 21.0,
+            "highlights": [
+              { "startSec": 21.0, "endSec": 25.74, "keyword": "السؤال الرابع دور DML تحويل المستودعات الصماء" }
+            ]
+          },
+          {
+            "id": "q5",
+            "enterSec": 26.3,
+            "highlights": [
+              { "startSec": 26.3, "endSec": 35.7, "keyword": "السؤال الخامس المقارنة بين UPDATE و DELETE" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 18269,
+      "durationFrames": 680,
+      "audioDurationSec": 22.67,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "trophyBurst": { "enterSec": 0.0, "keyword": "ألف مبروك" },
+        "beatCelebration": { "startSec": 0.2, "endSec": 6.45 },
+        "milestones": [
+          {
+            "id": "ch1",
+            "enterSec": 6.32,
+            "highlights": [
+              { "startSec": 6.32, "endSec": 9.88, "keyword": "الفصول الأربعة والمحاضرة والسكاشن" }
+            ]
+          },
+          {
+            "id": "ch2",
+            "enterSec": 6.72,
+            "highlights": [
+              { "startSec": 6.32, "endSec": 9.88, "keyword": "الفصل الثاني SQL" }
+            ]
+          },
+          {
+            "id": "ch3",
+            "enterSec": 7.12,
+            "highlights": [
+              { "startSec": 6.32, "endSec": 9.88, "keyword": "الفصل الثالث DDL" }
+            ]
+          },
+          {
+            "id": "ch4",
+            "enterSec": 7.52,
+            "highlights": [
+              { "startSec": 14.64, "endSec": 17.74, "keyword": "تطبيق 15 أمر في مشروعك العملي" }
+            ]
+          }
+        ],
+        "quizCallout": {
+          "enterSec": 17.74,
+          "highlights": [
+            { "startSec": 17.74, "endSec": 22.06, "keyword": "الآن اختبر إتقانك في بنك الأسئلة التفاعلي الأخير" }
+          ]
+        }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 18949,
+      "durationFrames": 674,
+      "audioDurationSec": 22.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "countBadge": { "enterSec": 3.92, "keyword": "أمامك أربعة عشر سؤالاً متدرجاً" },
+        "catTrueFalse": { "enterSec": 7.72, "keyword": "أوامر إنسرت وأبديت ودليت" },
+        "catMcq": { "enterSec": 10.68, "keyword": "معاملات المقارنة" },
+        "catPractical": { "enterSec": 12.14, "keyword": "الأسبقية" },
+        "timerBanner": { "enterSec": 12.98, "keyword": "مع كل سؤال عداد لأربع ثوان" },
+        "readyCta": { "enterSec": 19.1, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}

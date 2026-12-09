@@ -115,6 +115,7 @@ export const UniversalChrome = ({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          gap: 10,
           fontFamily: FONT_AR,
           zIndex: 20,
         }}
@@ -123,11 +124,13 @@ export const UniversalChrome = ({
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 10,
+            gap: 8,
+            maxWidth: 445,
+            minWidth: 0,
             background: LIGHT_THEME.cardSurface,
             border: `1.5px solid ${LIGHT_THEME.cardBorder}`,
             borderRadius: 999,
-            padding: "6px 15px",
+            padding: "6px 14px",
             boxShadow: "0 4px 12px rgba(15, 23, 42, 0.06)",
           }}
         >
@@ -138,14 +141,24 @@ export const UniversalChrome = ({
               borderRadius: 999,
               background: palette.accent,
               display: "inline-block",
+              flexShrink: 0,
             }}
           />
-          <span style={{ fontSize: 14.5, fontWeight: 700, color: LIGHT_THEME.textPrimary }}>
+          <span
+            style={{
+              fontSize: 13.8,
+              fontWeight: 700,
+              color: LIGHT_THEME.textPrimary,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
             {sectionTitle ? `${lessonLabel} · ${sectionTitle}` : lessonLabel}
           </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
           <div
             style={{
               background: palette.badgeBg,
@@ -155,6 +168,7 @@ export const UniversalChrome = ({
               fontSize: 13,
               fontWeight: 700,
               border: `1.5px solid ${palette.accent}33`,
+              whiteSpace: "nowrap",
             }}
           >
             {palette.moodLabel}
@@ -172,6 +186,7 @@ export const UniversalChrome = ({
               border: `1.5px solid ${LIGHT_THEME.cardBorder}`,
               borderRadius: 999,
               padding: "5px 11px",
+              whiteSpace: "nowrap",
             }}
           >
             {String(sceneNum).padStart(2, "0")} / {String(totalScenes).padStart(2, "0")}

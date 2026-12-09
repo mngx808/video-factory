@@ -1,0 +1,621 @@
+{
+  "lessonId": "db_video3",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 15 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1393,
+      "audioDurationSec": 46.43,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 2.30, "keyword": "سؤال الفاينال المضمون" },
+        "stickerTarget": { "enterSec": 1.78, "keyword": "أهم فيديو عملي للمتحان النهائي" },
+        "beatWelcome": { "startSec": 0.20, "endSec": 14.52 },
+        "examTables": [
+          {
+            "id": "Employees",
+            "enterSec": 14.38,
+            "highlights": [
+              { "startSec": 18.86, "endSec": 19.62, "keyword": "الموظفين" }
+            ]
+          },
+          {
+            "id": "Products",
+            "enterSec": 15.10,
+            "highlights": [
+              { "startSec": 19.62, "endSec": 20.50, "keyword": "والمنتجات" }
+            ]
+          },
+          {
+            "id": "Customers",
+            "enterSec": 15.80,
+            "highlights": [
+              { "startSec": 20.50, "endSec": 21.32, "keyword": "والعملاء" }
+            ]
+          },
+          {
+            "id": "Sales",
+            "enterSec": 16.50,
+            "highlights": [
+              { "startSec": 21.32, "endSec": 22.14, "keyword": "والمبيعات" }
+            ]
+          }
+        ],
+        "pkHighlightWindows": [
+          { "startSec": 22.14, "endSec": 27.08, "keyword": "عموداً تحته خط أو بجانبه PK أو PRIMARY KEY" }
+        ],
+        "beatPkExamCue": { "startSec": 14.40, "endSec": 27.20 },
+        "tasks": [
+          {
+            "id": "t1_create_db",
+            "enterSec": 27.08,
+            "highlights": [
+              { "startSec": 27.08, "endSec": 31.92, "keyword": "إنشاء قاعدة البيانات مثل HYPER ONE" }
+            ]
+          },
+          {
+            "id": "t2_drop_backup",
+            "enterSec": 31.92,
+            "highlights": [
+              { "startSec": 31.92, "endSec": 35.26, "keyword": "حذفها أو أخذ نسخة احتياطية منها" }
+            ]
+          },
+          {
+            "id": "t3_create_table",
+            "enterSec": 35.26,
+            "highlights": [
+              { "startSec": 35.26, "endSec": 39.90, "keyword": "إنشاء أحد الجداول مع استنتاج نوع البيانات لكل عمود" }
+            ]
+          },
+          {
+            "id": "t4_alter_table",
+            "enterSec": 39.90,
+            "highlights": [
+              { "startSec": 39.90, "endSec": 43.22, "keyword": "إجراء تعديلات على جدول قائم" }
+            ]
+          }
+        ],
+        "stepStartCallout": {
+          "enterSec": 43.22,
+          "highlights": [
+            { "startSec": 43.22, "endSec": 45.88, "keyword": "هيا نبدأ من الصفر خطوة بخطوة" }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1393,
+      "durationFrames": 1413,
+      "audioDurationSec": 47.10,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 1.34, "keyword": "لغة تعريف البيانات DDL" },
+        "beatBlueprintGoals": {
+          "startSec": 0.20,
+          "endSec": 21.85,
+          "goalWindows": [
+            { "startSec": 15.00, "endSec": 16.32, "keyword": "إنشاء الهيكل" },
+            { "startSec": 16.32, "endSec": 18.82, "keyword": "ضمان سلامة البيانات عبر القيود" },
+            { "startSec": 18.82, "endSec": 21.68, "keyword": "إدارة الكائنات بالتعديل والحذف" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "word_bottom_up",
+            "enterSec": 21.68,
+            "highlights": [
+              { "startSec": 25.00, "endSec": 29.56, "keyword": "عكس برنامج وورد تكتب أولاً ثم تحفظ في النهاية" }
+            ]
+          },
+          {
+            "id": "sql_top_down",
+            "enterSec": 21.68,
+            "highlights": [
+              { "startSec": 21.68, "endSec": 25.00, "keyword": "فلسفة العمل هنا من أعلى إلى أسفل" },
+              { "startSec": 29.56, "endSec": 39.88, "keyword": "تنشئ الداتابيز ثم الجداول والأعمدة والبيانات تحفظ بـ Tab" }
+            ]
+          }
+        ],
+        "beatTopDownPyramid": {
+          "startSec": 21.68,
+          "endSec": 40.02,
+          "dbSec": 29.56,
+          "tablesSec": 33.18,
+          "tabSec": 35.64
+        },
+        "codePanel": {
+          "enterSec": 39.84,
+          "highlights": [
+            { "startSec": 39.88, "endSec": 46.42, "keyword": "محرر SQL تتلون الأوامر بالأزرق وغير حساسة لحالة الأحرف" }
+          ]
+        },
+        "editorCallout": {
+          "enterSec": 39.88,
+          "highlights": [
+            { "startSec": 39.88, "endSec": 46.42, "keyword": "الأوامر الصحيحة تتلون بالأزرق تلقائياً واللغة غير حساسة لحالة الأحرف" }
+          ]
+        }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2806,
+      "durationFrames": 1244,
+      "audioDurationSec": 41.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 3.64, "keyword": "القواعد الإلزامية الأربعة" },
+        "beatNamingIntro": { "startSec": 0.20, "endSec": 6.18 },
+        "rules": [
+          {
+            "id": "r1_no_digit",
+            "enterSec": 6.04,
+            "highlights": [
+              { "startSec": 6.04, "endSec": 13.84, "keyword": "لا يجوز أن يبدأ الاسم برقم 5x خطأ بينما x5 أو Hyper1 صحيح" }
+            ]
+          },
+          {
+            "id": "r2_no_reserved",
+            "enterSec": 14.36,
+            "highlights": [
+              { "startSec": 14.36, "endSec": 19.68, "keyword": "ممنوع استخدام الكلمات المحجوزة مثل Create أو Database أو Int" }
+            ]
+          },
+          {
+            "id": "r3_no_spaces",
+            "enterSec": 20.24,
+            "highlights": [
+              { "startSec": 20.24, "endSec": 28.32, "keyword": "ممنوع وجود مسافات فارغة بل شرطة سفلية Person_ID" }
+            ]
+          },
+          {
+            "id": "r4_max_len",
+            "enterSec": 28.88,
+            "highlights": [
+              { "startSec": 28.88, "endSec": 33.42, "keyword": "لا يزيد طول الاسم عن 255 حرفاً" }
+            ]
+          }
+        ],
+        "beatRuleDigit": { "startSec": 6.00, "endSec": 14.48 },
+        "beatRuleReserved": { "startSec": 14.30, "endSec": 20.36 },
+        "beatRuleSpace": { "startSec": 20.18, "endSec": 29.00 },
+        "beatRuleLen": { "startSec": 28.82, "endSec": 33.54 },
+        "englishTipCallout": {
+          "enterSec": 33.42,
+          "highlights": [
+            { "startSec": 33.42, "endSec": 40.88, "keyword": "سمِّ بالإنجليزية لتجنب أخطاء التاء المربوطة والهاء والهمزات" }
+          ]
+        }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4050,
+      "durationFrames": 1566,
+      "audioDurationSec": 52.20,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBarChart": { "enterSec": 4.00, "keyword": "استنتاجه من شكل البيانات في الجدول" },
+        "beatInferIntro": { "startSec": 0.20, "endSec": 10.00 },
+        "dataTypes": [
+          {
+            "id": "dt_bit",
+            "enterSec": 9.86,
+            "highlights": [
+              { "startSec": 9.86, "endSec": 19.76, "keyword": "BIT يحجز بتاً واحداً فقط للقيم 0 أو 1 وحذارِ هدر BIGINT" }
+            ]
+          },
+          {
+            "id": "dt_int",
+            "enterSec": 19.76,
+            "highlights": [
+              { "startSec": 19.76, "endSec": 23.56, "keyword": "INT القياسي لأكواد الطلاب والموظفين" }
+            ]
+          },
+          {
+            "id": "dt_bigint",
+            "enterSec": 23.56,
+            "highlights": [
+              { "startSec": 23.56, "endSec": 29.24, "keyword": "BIGINT للأرقام الضخمة مثل الباركود أو الرقم القومي 14 رقماً" }
+            ]
+          },
+          {
+            "id": "dt_decimal",
+            "enterSec": 29.68,
+            "highlights": [
+              { "startSec": 29.68, "endSec": 43.32, "keyword": "DECIMAL / NUMERIC / MONEY / FLOAT للكسور العشرية و INT يرفض 91.5" }
+            ]
+          },
+          {
+            "id": "dt_date",
+            "enterSec": 43.32,
+            "highlights": [
+              { "startSec": 43.32, "endSec": 51.62, "keyword": "DATE للتاريخ و TIME للوقت و DATETIME2 الأدق والأحدث" }
+            ]
+          }
+        ],
+        "beatBitWaste": { "startSec": 9.86, "endSec": 19.88 },
+        "beatIntBigint": { "startSec": 19.70, "endSec": 29.80 },
+        "beatDecimalReject": { "startSec": 29.62, "endSec": 43.44 }
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 5616,
+      "durationFrames": 1498,
+      "audioDurationSec": 49.93,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLightbulb": { "enterSec": 6.96, "keyword": "لدعم العربية نضيف حرف N فتصبح NVARCHAR" },
+        "beatArabicUnicode": {
+          "startSec": 0.20,
+          "endSec": 15.75,
+          "unicodeSec": 6.96,
+          "qmarkSec": 11.90
+        },
+        "busCard": {
+          "enterSec": 15.62,
+          "charHighlights": [
+            { "startSec": 21.36, "endSec": 27.22, "keyword": "CHAR حجز ثابت 50 حرفاً حتى لكلمة من 4 حروف" }
+          ],
+          "varcharHighlights": [
+            { "startSec": 27.22, "endSec": 33.44, "keyword": "VARCHAR حجز متغير ذكي يحجز قدر الأربعة حروف فقط" }
+          ]
+        },
+        "beatBusSeats": { "startSec": 15.62, "endSec": 33.56 },
+        "traps": [
+          {
+            "id": "trap_birthdate",
+            "enterSec": 33.44,
+            "highlights": [
+              { "startSec": 33.44, "endSec": 39.94, "keyword": "تاريخ الميلاد DATE لا VARCHAR لحساب العمر" }
+            ]
+          },
+          {
+            "id": "trap_salary",
+            "enterSec": 39.94,
+            "highlights": [
+              { "startSec": 39.94, "endSec": 42.80, "keyword": "المرتب DECIMAL لا VARCHAR للجمع الحسابي" }
+            ]
+          },
+          {
+            "id": "trap_id",
+            "enterSec": 42.80,
+            "highlights": [
+              { "startSec": 42.80, "endSec": 49.36, "keyword": "كود الطالب INT للزيادة التلقائية بمقدار واحد" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7114,
+      "durationFrames": 1372,
+      "audioDurationSec": 45.73,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerDisk": { "enterSec": 3.30, "keyword": "لإنشاء قاعدة بيانات جديدة" },
+        "beatDdlStart": { "startSec": 0.20, "endSec": 3.45 },
+        "codePanel": {
+          "enterSec": 3.30,
+          "createHighlights": [{ "startSec": 3.30, "endSec": 15.82 }],
+          "dropHighlights": [{ "startSec": 15.82, "endSec": 21.24 }],
+          "backupFullHighlights": [{ "startSec": 24.20, "endSec": 35.26 }],
+          "backupDiffHighlights": [{ "startSec": 35.26, "endSec": 45.06 }]
+        },
+        "outputPanel": {
+          "enterSec": 8.90,
+          "row1Sec": 8.90,
+          "row2Sec": 17.86,
+          "row3Sec": 39.46
+        },
+        "beatCreateDb": { "startSec": 3.30, "endSec": 15.94 },
+        "beatDropDb": { "startSec": 15.76, "endSec": 24.32 }
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 8486,
+      "durationFrames": 1613,
+      "audioDurationSec": 53.77,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWriting": { "enterSec": 6.44, "keyword": "نذكر كل عمود بترتيب ثابت" },
+        "beatTableIntro": { "startSec": 0.20, "endSec": 2.15 },
+        "codePanel": {
+          "enterSec": 2.00,
+          "headerWindows": [{ "startSec": 2.00, "endSec": 9.80 }],
+          "notNullWindows": [{ "startSec": 28.86, "endSec": 35.50 }],
+          "ageWindows": [{ "startSec": 35.50, "endSec": 38.38 }],
+          "copyWindows": [{ "startSec": 46.38, "endSec": 53.22 }]
+        },
+        "beatSyntaxFormula": {
+          "startSec": 2.00,
+          "endSec": 19.98,
+          "nameSec": 9.80,
+          "typeSec": 11.24,
+          "constraintSec": 12.18,
+          "commaSec": 13.72,
+          "semiSec": 17.06
+        },
+        "beatNotNullPersons": {
+          "startSec": 19.80,
+          "endSec": 38.50,
+          "notNullSec": 28.86
+        },
+        "flowDiagram": {
+          "enterSec": 38.38,
+          "forwardFlowWindows": [{ "startSec": 46.38, "endSec": 53.22, "keyword": "CREATE TABLE TestTable AS SELECT" }]
+        }
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 10099,
+      "durationFrames": 1463,
+      "audioDurationSec": 48.77,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerExclamation": { "enterSec": 31.34, "keyword": "تصحيح خطأ خطير" },
+        "beatCompareHook": { "startSec": 0.20, "endSec": 7.58 },
+        "ops": [
+          {
+            "id": "op_drop",
+            "enterSec": 7.46,
+            "highlights": [
+              { "startSec": 7.46, "endSec": 15.86, "keyword": "DROP TABLE يقتل الجدول بالكامل الهيكل والأعمدة والبيانات" }
+            ]
+          },
+          {
+            "id": "op_truncate",
+            "enterSec": 17.02,
+            "highlights": [
+              { "startSec": 17.02, "endSec": 30.54, "keyword": "TRUNCATE TABLE يصفّر الصفوف بسرعة ويبقي الهيكل" }
+            ]
+          },
+          {
+            "id": "op_delete",
+            "enterSec": 39.50,
+            "highlights": [
+              { "startSec": 39.50, "endSec": 48.22, "keyword": "DELETE من عائلة DML يحذف صفوفاً محددة بشرط WHERE" }
+            ]
+          }
+        ],
+        "erratumCallout": {
+          "enterSec": 30.54,
+          "highlights": [
+            { "startSec": 30.54, "endSec": 38.40, "keyword": "TRUNCATE لا يقبل جملة WHERE نهائياً" }
+          ]
+        },
+        "beatImpactDrop": { "startSec": 7.46, "endSec": 17.14 },
+        "beatImpactTruncate": { "startSec": 16.96, "endSec": 30.66 },
+        "beatImpactErratum": { "startSec": 30.54, "endSec": 39.62 }
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 11562,
+      "durationFrames": 1496,
+      "audioDurationSec": 49.87,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPencil": { "enterSec": 6.64, "keyword": "ALTER TABLE بأربع عمليات رئيسية" },
+        "beatAlterIntro": { "startSec": 0.20, "endSec": 10.30 },
+        "alterOps": [
+          {
+            "id": "alt_add",
+            "enterSec": 10.18,
+            "highlights": [
+              { "startSec": 10.18, "endSec": 21.12, "keyword": "إضافة عمود جديد ADD ثم الاسم والنوع" }
+            ]
+          },
+          {
+            "id": "alt_drop",
+            "enterSec": 21.58,
+            "highlights": [
+              { "startSec": 21.58, "endSec": 28.66, "keyword": "حذف عمود DROP COLUMN دون ذكر نوع البيانات" }
+            ]
+          },
+          {
+            "id": "alt_rename",
+            "enterSec": 28.66,
+            "highlights": [
+              { "startSec": 28.66, "endSec": 35.52, "keyword": "إعادة تسمية عمود RENAME COLUMN old TO new" }
+            ]
+          },
+          {
+            "id": "alt_modify",
+            "enterSec": 35.52,
+            "highlights": [
+              { "startSec": 35.52, "endSec": 49.32, "keyword": "ALTER COLUMN في SQL Server و MODIFY COLUMN في MySQL و Oracle" }
+            ]
+          }
+        ],
+        "beatAlterAdd": { "startSec": 10.18, "endSec": 21.70 },
+        "beatAlterDrop": { "startSec": 21.52, "endSec": 28.78 },
+        "beatAlterRename": { "startSec": 28.60, "endSec": 35.64 }
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 13058,
+      "durationFrames": 1424,
+      "audioDurationSec": 47.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLocked": { "enterSec": 13.00, "keyword": "القيد الأول NOT NULL" },
+        "beatConstraintPlacement": {
+          "startSec": 0.20,
+          "endSec": 13.12,
+          "orderSec": 3.60,
+          "alterSec": 7.52,
+          "levelSec": 9.30
+        },
+        "codePanel": {
+          "enterSec": 13.00,
+          "notNullWindows": [{ "startSec": 13.00, "endSec": 23.26 }],
+          "alterWindows": [{ "startSec": 23.26, "endSec": 27.12 }],
+          "uniqueWindows": [{ "startSec": 27.12, "endSec": 41.82 }],
+          "dropIndexWindows": [{ "startSec": 41.82, "endSec": 46.90 }]
+        },
+        "outputPanel": {
+          "enterSec": 15.18,
+          "row1Sec": 15.18,
+          "row2Sec": 29.64,
+          "row3Sec": 35.32
+        },
+        "beatNotNullForm": { "startSec": 13.00, "endSec": 27.24 }
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 14482,
+      "durationFrames": 1479,
+      "audioDurationSec": 49.30,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerMedal": { "enterSec": 2.66, "keyword": "Primary Key" },
+        "beatPkFormula": {
+          "startSec": 0.20,
+          "endSec": 17.64,
+          "noRepeatSec": 7.54,
+          "methodsPreviewSec": 12.66
+        },
+        "methods": [
+          {
+            "id": "m1_inline",
+            "enterSec": 17.52,
+            "highlights": [
+              { "startSec": 17.52, "endSec": 20.22, "keyword": "الطريقة الأولى على نفس سطر العمود" }
+            ]
+          },
+          {
+            "id": "m2_table_level",
+            "enterSec": 20.22,
+            "highlights": [
+              { "startSec": 20.22, "endSec": 32.52, "keyword": "الطريقة الثانية في سطر مستقل بالأسفل بشرط تعريف العمود أولاً" }
+            ]
+          }
+        ],
+        "beatMethod2Side": { "startSec": 17.52, "endSec": 20.34 },
+        "beatStudentLeader": { "startSec": 20.22, "endSec": 32.64 },
+        "codePanel": {
+          "enterSec": 32.52,
+          "compositeWindows": [{ "startSec": 32.52, "endSec": 42.92 }],
+          "alterWindows": [{ "startSec": 42.92, "endSec": 48.72 }]
+        }
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 15961,
+      "durationFrames": 1361,
+      "audioDurationSec": 45.37,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPaperclips": { "enterSec": 2.48, "keyword": "FOREIGN KEY الذي يربط جدولين" },
+        "beatFkIntro": { "startSec": 0.20, "endSec": 9.10 },
+        "schemaCard": {
+          "enterSec": 8.98,
+          "arcEnterSec": 25.58,
+          "parentHighlights": [
+            { "startSec": 8.98, "endSec": 16.14, "keyword": "الجدول الرئيسي أو المرجعي Persons" }
+          ],
+          "childHighlights": [
+            { "startSec": 16.14, "endSec": 22.28, "keyword": "الجدول الفرعي Orders" }
+          ]
+        },
+        "beatChildSide": { "startSec": 8.98, "endSec": 16.26 },
+        "codePanel": {
+          "enterSec": 22.57,
+          "createFkWindows": [{ "startSec": 22.57, "endSec": 31.32 }],
+          "alterFkWindows": [{ "startSec": 36.98, "endSec": 44.62 }]
+        },
+        "beatFkRolesVisual": { "startSec": 8.98, "endSec": 22.68 }
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 17322,
+      "durationFrames": 1274,
+      "audioDurationSec": 42.47,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerCheck": { "enterSec": 2.14, "keyword": "قيد التحقق CHECK" },
+        "beatCheckIntro": { "startSec": 0.20, "endSec": 6.94 },
+        "codePanel": {
+          "enterSec": 6.82,
+          "checkAgeWindows": [{ "startSec": 6.82, "endSec": 10.58 }],
+          "checkNamedWindows": [{ "startSec": 10.58, "endSec": 14.94 }],
+          "defaultWindows": [{ "startSec": 17.58, "endSec": 34.82 }],
+          "dropDefaultWindows": [{ "startSec": 34.82, "endSec": 41.80 }]
+        },
+        "beatCheckGate": { "startSec": 6.82, "endSec": 15.08 },
+        "beatDefaultForm": { "startSec": 14.94, "endSec": 31.96 },
+        "nationalityCallout": {
+          "enterSec": 21.98,
+          "highlights": [
+            { "startSec": 21.98, "endSec": 30.00, "keyword": "القيمة الافتراضية مصري تلقائياً ولا نعدلها إلا للطالب الوافد" }
+          ]
+        }
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 18596,
+      "durationFrames": 1314,
+      "audioDurationSec": 43.80,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerSearch": { "enterSec": 5.38, "keyword": "تسريع استرداد البيانات" },
+        "beatIndexSpeedup": { "startSec": 0.20, "endSec": 12.66 },
+        "codePanel": {
+          "enterSec": 12.54,
+          "stdIndexWindows": [{ "startSec": 12.54, "endSec": 24.64 }],
+          "uniqueIndexWindows": [{ "startSec": 24.64, "endSec": 30.58 }],
+          "dropIndexWindows": [{ "startSec": 30.58, "endSec": 43.18 }]
+        },
+        "beatIndexColumns": { "startSec": 12.54, "endSec": 24.76 },
+        "uniqueCallout": {
+          "enterSec": 24.64,
+          "highlights": [
+            { "startSec": 24.64, "endSec": 30.58, "keyword": "CREATE UNIQUE INDEX يمنع القيم المكررة" }
+          ]
+        }
+      }
+    },
+    "scene15": {
+      "globalStartFrame": 19910,
+      "durationFrames": 1221,
+      "audioDurationSec": 40.70,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTrophy": { "enterSec": 30.80, "keyword": "في جملة CREATE TABLE واحدة متقنة" },
+        "beatExamProblem": { "startSec": 0.20, "endSec": 7.98 },
+        "codePanel": {
+          "enterSec": 7.84,
+          "col1Sec": 8.56,
+          "col2Sec": 12.46,
+          "col3Sec": 16.62,
+          "col4Sec": 18.60,
+          "col5Sec": 23.50
+        },
+        "beatProductsMapper": { "startSec": 7.84, "endSec": 27.78 },
+        "outputPanel": {
+          "enterSec": 27.64,
+          "row1Sec": 27.64,
+          "row2Sec": 35.54
+        },
+        "quizCallout": {
+          "enterSec": 32.90,
+          "highlights": [
+            { "startSec": 32.90, "endSec": 39.90, "keyword": "بنك الأسئلة التفاعلي ثم الفيديو الرابع للغة DML" }
+          ]
+        }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 21131,
+      "durationFrames": 595,
+      "audioDurationSec": 19.83,
+      "elements": {
+        "countBadge": { "enterSec": 3.66, "keyword": "أمامك 14 سؤال متدرج" },
+        "catTrueFalse": { "enterSec": 6.38, "keyword": "تغطي أوامر DDL" },
+        "catMcq": { "enterSec": 8.36, "keyword": "وأنواع البيانات" },
+        "catPractical": { "enterSec": 9.64, "keyword": "والقيود وتطبيقات الفينال" },
+        "timerBanner": { "enterSec": 12.10, "keyword": "ومع كل سؤال عداد لأربع ثوان لتختار إجابتك قبل كشف الحل" },
+        "readyCta": { "enterSec": 16.96, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}

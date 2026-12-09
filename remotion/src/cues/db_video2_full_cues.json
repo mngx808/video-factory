@@ -1,0 +1,589 @@
+{
+  "lessonId": "db_video2",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 13 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1367,
+      "audioDurationSec": 45.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 24.6, "keyword": "وصفية" },
+        "stickerLightbulb": { "enterSec": 18.52, "keyword": "النقطة الأهم" },
+        "flowDiagram": {
+          "enterSec": 11.35,
+          "keyword": "لغة SQL هي لغة برمجة قياسية عالمية",
+          "queryHighlights": [
+            { "startSec": 11.38, "endSec": 18.52, "keyword": "لغة SQL القياسية للتعامل مع قواعد البيانات العلائقية" },
+            { "startSec": 36.16, "endSec": 38.70, "keyword": "تصف النتيجة التي تريدها فقط" }
+          ],
+          "dbmsHighlights": [
+            { "startSec": 38.70, "endSec": 44.88, "keyword": "يختار نظام إدارة قواعد البيانات الخوارزمية والفهرس الأنسب" }
+          ],
+          "forwardFlowWindows": [
+            { "startSec": 36.16, "endSec": 38.70, "keyword": "تصف النتيجة التي تريدها فقط" }
+          ],
+          "returnFlowWindows": [
+            { "startSec": 38.70, "endSec": 44.88, "keyword": "الخوارزمية والفهرس الأنسب للتنفيذ تلقائياً" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "declarative",
+            "enterSec": 23.32,
+            "highlights": [
+              { "startSec": 23.32, "endSec": 25.56, "keyword": "حيث تصنف كلغة وصفية" },
+              { "startSec": 30.06, "endSec": 31.98, "keyword": "ومعنى وصفية" },
+              { "startSec": 36.16, "endSec": 38.70, "keyword": "بل تصف النتيجة التي تريدها فقط" },
+              { "startSec": 41.48, "endSec": 44.88, "keyword": "الخوارزمية والفهرس الأنسب تلقائياً" }
+            ]
+          },
+          {
+            "id": "procedural",
+            "enterSec": 26.20,
+            "highlights": [
+              { "startSec": 26.20, "endSec": 30.06, "keyword": "وليست لغة إجرائية مثل C++ أو Java أو Python" },
+              { "startSec": 31.98, "endSec": 36.16, "keyword": "لا تكتب خطوات الحلقات البرمجية أو إدارة الذاكرة يدوياً" }
+            ]
+          }
+        ],
+        "goldenRuleCallout": {
+          "enterSec": 38.70,
+          "highlights": [
+            { "startSec": 38.70, "endSec": 44.88, "keyword": "يختار نظام إدارة قواعد البيانات الخوارزمية والفهرس الأنسب تلقائياً" }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1367,
+      "durationFrames": 1401,
+      "audioDurationSec": 46.70,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBooks": { "enterSec": 5.42, "keyword": "في بحثه الشهير عام 1970" },
+        "schemaCard": {
+          "enterSec": 8.50,
+          "arcEnterSec": 35.28,
+          "entityHighlights": [
+            { "startSec": 13.14, "endSec": 15.84, "keyword": "يمثل كل جدول كينونة" }
+          ],
+          "colHighlights": [
+            { "startSec": 15.84, "endSec": 19.14, "keyword": "وتمثل الأعمدة الصفات أو الحقول الثابتة" }
+          ],
+          "rowHighlights": [
+            { "startSec": 19.14, "endSec": 22.56, "keyword": "وتمثل الصفوف السجلات الفردية أو الوقائع" }
+          ],
+          "fkHighlights": [
+            { "startSec": 35.28, "endSec": 41.36, "keyword": "بمفتاح أجنبي في جدول آخر" }
+          ]
+        },
+        "rules": [
+          {
+            "id": "entity_integrity",
+            "enterSec": 29.32,
+            "highlights": [
+              { "startSec": 29.32, "endSec": 35.28, "keyword": "النزاهة الكيانية التي تضمن فرادة السجلات وعدم تكرار المفتاح الأساسي" }
+            ]
+          },
+          {
+            "id": "referential_integrity",
+            "enterSec": 35.28,
+            "highlights": [
+              { "startSec": 35.28, "endSec": 41.36, "keyword": "النزاهة الإشارية التي تمنع حذف سجل يشار إليه بمفتاح أجنبي" }
+            ]
+          },
+          {
+            "id": "domain_integrity",
+            "enterSec": 41.36,
+            "highlights": [
+              { "startSec": 41.36, "endSec": 46.12, "keyword": "النزاهة المجالية التي تقيد القيم المسموحة داخل كل عمود" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2768,
+      "durationFrames": 2157,
+      "audioDurationSec": 71.90,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPoliceLight": { "enterSec": 2.08, "keyword": "ملاحظات بنك الأسئلة" },
+        "milestones": [
+          {
+            "id": "m1970",
+            "enterSec": 8.10,
+            "ibmEndSec": 18.66,
+            "renameSec": 18.66,
+            "oracleSec": 22.34,
+            "highlights": [
+              { "startSec": 8.10, "endSec": 28.42, "keyword": "IBM System R -> SEQUEL -> SQL -> Oracle 1979" }
+            ]
+          },
+          {
+            "id": "sql86",
+            "enterSec": 28.42,
+            "highlights": [
+              { "startSec": 28.42, "endSec": 41.04, "keyword": "ANSI و ISO معيار 86: الأوامر الأساسية" }
+            ]
+          },
+          {
+            "id": "sql92",
+            "enterSec": 41.04,
+            "highlights": [
+              { "startSec": 41.04, "endSec": 45.70, "keyword": "معيار 92: أنواع الربط والاستعلامات الفرعية" }
+            ]
+          },
+          {
+            "id": "sql1999",
+            "enterSec": 45.70,
+            "highlights": [
+              { "startSec": 45.70, "endSec": 54.22, "keyword": "معيار 99 SQL3: الإجراءات المخزنة والدوال المعرفة" }
+            ]
+          },
+          {
+            "id": "sql2003",
+            "enterSec": 54.22,
+            "highlights": [
+              { "startSec": 54.22, "endSec": 59.34, "keyword": "معيار 2003: دعم XML والدوال النافذة" }
+            ]
+          },
+          {
+            "id": "sql2016",
+            "enterSec": 59.34,
+            "highlights": [
+              { "startSec": 59.34, "endSec": 64.86, "keyword": "معيار 2016: دعم JSON والبيانات غير المنظمة" }
+            ]
+          },
+          {
+            "id": "sql2023",
+            "enterSec": 64.86,
+            "highlights": [
+              { "startSec": 64.86, "endSec": 71.30, "keyword": "أحدث معيار 2023: استعلامات الرسوم البيانية" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4925,
+      "durationFrames": 1311,
+      "audioDurationSec": 43.70,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTarget": { "enterSec": 9.74, "keyword": "خمسة أهداف متكاملة" },
+        "goals": [
+          {
+            "id": "g1_retrieve",
+            "enterSec": 13.14,
+            "highlights": [
+              { "startSec": 13.14, "endSec": 18.86, "keyword": "استرجاع البيانات عبر SELECT والتصفية والترتيب والتجميع" }
+            ]
+          },
+          {
+            "id": "g2_manipulate",
+            "enterSec": 18.86,
+            "highlights": [
+              { "startSec": 18.86, "endSec": 23.82, "keyword": "معالجة البيانات بإضافة السجلات وتعديلها وحذفها" }
+            ]
+          },
+          {
+            "id": "g3_schema",
+            "enterSec": 23.82,
+            "highlights": [
+              { "startSec": 23.82, "endSec": 29.62, "keyword": "إدارة هيكلية قاعدة البيانات بإنشاء وتعديل وحذف الجداول" }
+            ]
+          },
+          {
+            "id": "g4_security",
+            "enterSec": 29.62,
+            "highlights": [
+              { "startSec": 29.62, "endSec": 35.16, "keyword": "التحكم في الأذونات والأمان لمنع الوصول غير المصرح به" }
+            ]
+          },
+          {
+            "id": "g5_transactions",
+            "enterSec": 35.26,
+            "highlights": [
+              { "startSec": 35.26, "endSec": 43.12, "keyword": "إدارة المعاملات مثل التحويلات المصرفية كوحدة متكاملة" }
+            ]
+          }
+        ],
+        "appsCallout": {
+          "enterSec": 35.26,
+          "highlights": [
+            { "startSec": 35.26, "endSec": 43.12, "keyword": "التحويلات المصرفية وتطبيقات العالم الحقيقي" }
+          ]
+        }
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 6236,
+      "durationFrames": 1672,
+      "audioDurationSec": 55.73,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 8.42, "keyword": "الفئة الأولى DDL" },
+        "categories": [
+          {
+            "id": "ddl",
+            "enterSec": 8.42,
+            "highlights": [
+              { "startSec": 8.42, "endSec": 26.40, "keyword": "DDL لغة تعريف البيانات: CREATE ALTER DROP TRUNCATE" }
+            ]
+          },
+          {
+            "id": "dml",
+            "enterSec": 26.40,
+            "highlights": [
+              { "startSec": 26.40, "endSec": 36.56, "keyword": "DML لغة معالجة البيانات: SELECT INSERT UPDATE DELETE" }
+            ]
+          },
+          {
+            "id": "dcl",
+            "enterSec": 36.56,
+            "highlights": [
+              { "startSec": 36.56, "endSec": 46.48, "keyword": "DCL لغة التحكم بالبيانات: GRANT REVOKE و GDPR" }
+            ]
+          },
+          {
+            "id": "tcl",
+            "enterSec": 46.48,
+            "highlights": [
+              { "startSec": 46.48, "endSec": 55.06, "keyword": "TCL لغة التحكم بالمعاملات: COMMIT ROLLBACK SAVEPOINT و ACID" }
+            ]
+          }
+        ],
+        "truncateCallout": {
+          "enterSec": 21.02,
+          "highlights": [
+            { "startSec": 21.02, "endSec": 26.40, "keyword": "TRUNCATE أسرع من DELETE لأنه لا يسجل كل صف محذوف كمعاملة" }
+          ]
+        }
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7908,
+      "durationFrames": 1287,
+      "audioDurationSec": 42.90,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLocked": { "enterSec": 4.20, "keyword": "منح مستخدم المبيعات صلاحية" },
+        "codePanel": {
+          "enterSec": 4.20,
+          "grantHighlights": [{ "startSec": 4.20, "endSec": 12.76, "keyword": "GRANT SELECT ON Customers TO 'user_sales'" }],
+          "revokeHighlights": [{ "startSec": 12.76, "endSec": 17.56, "keyword": "تستبدل GRANT بكلمة REVOKE" }],
+          "commitHighlights": [{ "startSec": 20.82, "endSec": 29.44, "keyword": "ننفذ أمر COMMIT لتأكيد التغييرات" }],
+          "rollbackHighlights": [{ "startSec": 29.44, "endSec": 36.54, "keyword": "ننفذ أمر ROLLBACK لإعادة البيانات" }],
+          "savepointHighlights": [{ "startSec": 36.54, "endSec": 42.28, "keyword": "SAVEPOINT للتراجع الجزئي فقط" }]
+        },
+        "outputPanel": {
+          "enterSec": 8.92,
+          "highlights": [{ "startSec": 8.92, "endSec": 42.28, "keyword": "مخرجات أوامر الأمان والمعاملات" }]
+        },
+        "outputRows": [
+          {
+            "id": "grant",
+            "enterSec": 8.92,
+            "highlights": [{ "startSec": 8.92, "endSec": 12.76, "keyword": "GRANT SELECT ON Customers" }]
+          },
+          {
+            "id": "revoke",
+            "enterSec": 15.02,
+            "highlights": [{ "startSec": 15.02, "endSec": 17.56, "keyword": "REVOKE SELECT" }]
+          },
+          {
+            "id": "commit",
+            "enterSec": 22.94,
+            "highlights": [{ "startSec": 22.94, "endSec": 29.44, "keyword": "COMMIT لتأكيد التغييرات" }]
+          },
+          {
+            "id": "rollback",
+            "enterSec": 31.84,
+            "highlights": [{ "startSec": 31.84, "endSec": 36.54, "keyword": "ROLLBACK لإعادة البيانات" }]
+          },
+          {
+            "id": "savepoint",
+            "enterSec": 37.60,
+            "highlights": [{ "startSec": 37.60, "endSec": 42.28, "keyword": "SAVEPOINT للتراجع الجزئي" }]
+          }
+        ]
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 9195,
+      "durationFrames": 1414,
+      "audioDurationSec": 47.13,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLocked": { "enterSec": 10.02, "keyword": "المفاتيح بأنواعها الأربعة" },
+        "keysSection": { "enterSec": 10.02 },
+        "relationsBridgeSec": 26.52,
+        "keyTypes": [
+          {
+            "id": "pk",
+            "enterSec": 12.54,
+            "highlights": [{ "startSec": 12.54, "endSec": 15.22, "keyword": "المفتاح الأساسي لضمان الفرادة" }]
+          },
+          {
+            "id": "fk",
+            "enterSec": 15.22,
+            "highlights": [{ "startSec": 15.22, "endSec": 19.24, "keyword": "المفتاح الخارجي للربط مع التحديث والحذف التلقائي" }]
+          },
+          {
+            "id": "candidate",
+            "enterSec": 19.24,
+            "highlights": [{ "startSec": 19.24, "endSec": 23.48, "keyword": "المفاتيح المرشحة كبدائل محتملة" }]
+          },
+          {
+            "id": "composite",
+            "enterSec": 23.48,
+            "highlights": [{ "startSec": 23.48, "endSec": 26.52, "keyword": "المفاتيح المركبة التي تجمع أكثر من عمود" }]
+          }
+        ],
+        "compareCards": [
+          {
+            "id": "normalization",
+            "enterSec": 29.94,
+            "highlights": [
+              { "startSec": 29.94, "endSec": 41.36, "keyword": "التطبيع Normalization: تقليل التكرار وحل شذوذ التحديث" }
+            ]
+          },
+          {
+            "id": "denormalization",
+            "enterSec": 41.36,
+            "highlights": [
+              { "startSec": 41.36, "endSec": 46.58, "keyword": "إلغاء التطبيع Denormalization: تسريع الاستعلامات والتقارير الثقيلة" }
+            ]
+          }
+        ]
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 10609,
+      "durationFrames": 1609,
+      "audioDurationSec": 53.63,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPaperclips": { "enterSec": 20.58, "keyword": "الربط بين الجداول JOIN" },
+        "subqueryPanel": {
+          "enterSec": 6.26,
+          "outerHighlights": [{ "startSec": 6.26, "endSec": 12.80, "keyword": "استعلام متداخل داخل استعلام رئيسي" }],
+          "innerHighlights": [{ "startSec": 12.80, "endSec": 20.58, "keyword": "تزيد رواتبهم عن متوسط رواتب جميع الموظفين" }]
+        },
+        "joinsIntroSec": 20.58,
+        "joins": [
+          {
+            "id": "inner",
+            "enterSec": 34.02,
+            "highlights": [{ "startSec": 34.02, "endSec": 38.42, "keyword": "الربط الداخلي يرجع المتطابق في الجدولين فقط" }]
+          },
+          {
+            "id": "left",
+            "enterSec": 38.42,
+            "highlights": [{ "startSec": 38.42, "endSec": 44.16, "keyword": "الربط الأيسر يرجع كل الأيسر مع المتطابق من الأيمن" }]
+          },
+          {
+            "id": "right",
+            "enterSec": 44.16,
+            "highlights": [{ "startSec": 44.16, "endSec": 45.90, "keyword": "الربط الأيمن بالعكس" }]
+          },
+          {
+            "id": "full",
+            "enterSec": 45.90,
+            "highlights": [{ "startSec": 45.90, "endSec": 53.12, "keyword": "الربط الكامل يرجع كل الصفوف مع قيمة NULL عند غياب التطابق" }]
+          }
+        ]
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 12218,
+      "durationFrames": 1477,
+      "audioDurationSec": 49.23,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerZap": { "enterSec": 4.70, "keyword": "الأولى الفهارس" },
+        "indexCard": {
+          "enterSec": 4.70,
+          "clusteredSec": 12.40,
+          "nonClusteredSec": 17.46,
+          "writeSlowSec": 21.62,
+          "highlights": [{ "startSec": 4.70, "endSec": 26.22, "keyword": "الفهارس: عنقودي وغير عنقودي تسرع البحث وتبطئ الإدخال والتحديث" }]
+        },
+        "viewPanel": {
+          "enterSec": 26.22,
+          "highlights": [{ "startSec": 26.22, "endSec": 37.38, "keyword": "المشاهدات Views جداول افتراضية لتبسيط الاستعلامات وتقييد البيانات الحساسة" }]
+        },
+        "procCard": {
+          "enterSec": 37.38,
+          "highlights": [{ "startSec": 37.38, "endSec": 48.58, "keyword": "الإجراءات المخزنة تقلل حركة الشبكة وتزيد الأمان" }]
+        }
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 13695,
+      "durationFrames": 1348,
+      "audioDurationSec": 44.93,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerChart": { "enterSec": 13.40, "keyword": "COUNT SUM AVG MAX MIN" },
+        "aggCard": {
+          "enterSec": 4.70,
+          "highlights": [{ "startSec": 4.70, "endSec": 22.00, "keyword": "الدوال التجميعية الخمس ترجع قيمة واحدة" }]
+        },
+        "aggFuncs": [
+          { "id": "count", "enterSec": 13.40, "highlights": [{ "startSec": 13.40, "endSec": 15.34, "keyword": "COUNT للعدد" }] },
+          { "id": "sum", "enterSec": 15.34, "highlights": [{ "startSec": 15.34, "endSec": 16.78, "keyword": "SUM للجمع" }] },
+          { "id": "avg", "enterSec": 16.78, "highlights": [{ "startSec": 16.78, "endSec": 18.48, "keyword": "AVG للمتوسط" }] },
+          { "id": "max", "enterSec": 18.48, "highlights": [{ "startSec": 18.48, "endSec": 20.36, "keyword": "MAX للأكبر" }] },
+          { "id": "min", "enterSec": 20.36, "highlights": [{ "startSec": 20.36, "endSec": 22.00, "keyword": "MIN للأصغر" }] }
+        ],
+        "windowCode": {
+          "enterSec": 22.00,
+          "highlights": [{ "startSec": 22.00, "endSec": 44.24, "keyword": "الدوال النافذة SQL:2003 RANK() OVER" }],
+          "overWindows": [
+            { "startSec": 22.00, "endSec": 30.16, "keyword": "الدوال النافذة عبر مجموعة صفوف" },
+            { "startSec": 36.04, "endSec": 41.06, "keyword": "دالة RANK لترتيب الموظفين تنازلياً" }
+          ],
+          "rowsWindows": [
+            { "startSec": 30.16, "endSec": 36.04, "keyword": "تحتفظ بكل صف فردي في النتيجة" },
+            { "startSec": 41.06, "endSec": 44.24, "keyword": "بقاء اسم كل موظف وراتبه ظاهراً" }
+          ]
+        },
+        "outputPanel": {
+          "enterSec": 30.16,
+          "highlights": [{ "startSec": 30.16, "endSec": 44.24, "keyword": "تحتفظ بكل صف فردي في النتيجة" }]
+        },
+        "outputRows": [
+          { "id": "r1", "enterSec": 36.04, "highlights": [{ "startSec": 36.04, "endSec": 41.06, "keyword": "Sara 18000 rank=1" }] },
+          { "id": "r2", "enterSec": 41.06, "highlights": [{ "startSec": 41.06, "endSec": 42.60, "keyword": "Omar 15000 rank=2" }] },
+          { "id": "r3", "enterSec": 42.60, "highlights": [{ "startSec": 42.60, "endSec": 44.24, "keyword": "Nadia 12500 rank=3" }] }
+        ]
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 15043,
+      "durationFrames": 1646,
+      "audioDurationSec": 54.87,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 6.76, "keyword": "النظام الأول MySQL" },
+        "systems": [
+          {
+            "id": "mysql",
+            "enterSec": 6.76,
+            "highlights": [{ "startSec": 6.76, "endSec": 17.42, "keyword": "MySQL مفتوح المصدر وسريع للويب مثل فيسبوك وتويتر" }]
+          },
+          {
+            "id": "postgresql",
+            "enterSec": 17.42,
+            "highlights": [{ "startSec": 17.42, "endSec": 26.78, "keyword": "PostgreSQL موثوقية عالية وامتثال صارم للمعايير" }]
+          },
+          {
+            "id": "mssql",
+            "enterSec": 26.78,
+            "highlights": [{ "startSec": 26.78, "endSec": 38.44, "keyword": "Microsoft SQL Server بيئات الشركات والمعامل" }]
+          },
+          {
+            "id": "oracle",
+            "enterSec": 38.44,
+            "highlights": [{ "startSec": 38.44, "endSec": 44.44, "keyword": "Oracle Database للبنوك والحكومات والبيانات الضخمة" }]
+          },
+          {
+            "id": "sqlite",
+            "enterSec": 44.44,
+            "highlights": [{ "startSec": 44.44, "endSec": 54.24, "keyword": "SQLite خفيف ومدمج في ملف واحد للموبايل Android و iOS" }]
+          }
+        ]
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 16689,
+      "durationFrames": 1341,
+      "audioDurationSec": 44.70,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBalance": { "enterSec": 25.40, "keyword": "أما عيوبها فثلاثة" },
+        "compareCards": [
+          {
+            "id": "pros",
+            "enterSec": 4.92,
+            "highlights": [{ "startSec": 4.92, "endSec": 25.40, "keyword": "مميزات لغة SQL الخمس" }]
+          },
+          {
+            "id": "cons",
+            "enterSec": 25.40,
+            "highlights": [{ "startSec": 25.40, "endSec": 44.04, "keyword": "عيوب لغة SQL الثلاثة" }]
+          }
+        ],
+        "proItems": [
+          { "id": "easy", "enterSec": 8.18, "highlights": [{ "startSec": 8.18, "endSec": 12.34, "keyword": "سهولة الاستخدام تشبه الإنجليزية" }] },
+          { "id": "flex", "enterSec": 12.34, "highlights": [{ "startSec": 12.34, "endSec": 15.76, "keyword": "المرونة في الاستعلامات" }] },
+          { "id": "std", "enterSec": 15.76, "highlights": [{ "startSec": 15.76, "endSec": 18.48, "keyword": "المعيارية عبر الأنظمة" }] },
+          { "id": "acid", "enterSec": 18.48, "highlights": [{ "startSec": 18.48, "endSec": 23.04, "keyword": "دعم مبدأ ACID" }] },
+          { "id": "sec", "enterSec": 23.04, "highlights": [{ "startSec": 23.04, "endSec": 25.40, "keyword": "الأمان القوي للتحكم بالوصول" }] }
+        ],
+        "conItems": [
+          { "id": "unstructured", "enterSec": 27.72, "highlights": [{ "startSec": 27.72, "endSec": 32.90, "keyword": "غير مناسبة للصور والفيديوهات" }] },
+          { "id": "scaling", "enterSec": 32.90, "highlights": [{ "startSec": 32.90, "endSec": 39.00, "keyword": "صعوبة التوسع الأفقي مقارنة بـ NoSQL" }] },
+          { "id": "dialects", "enterSec": 39.00, "highlights": [{ "startSec": 39.00, "endSec": 44.04, "keyword": "اختلافات في بعض الدوال بين نظام وآخر" }] }
+        ],
+        "acidCallout": {
+          "enterSec": 32.90,
+          "highlights": [{ "startSec": 32.90, "endSec": 44.04, "keyword": "التوسع الأفقي تحدٍ أمام NoSQL" }]
+        }
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 18030,
+      "durationFrames": 1002,
+      "audioDurationSec": 33.40,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "trophyBurst": { "enterSec": 1.66, "keyword": "استوعبنا الفصل الثاني كاملاً" },
+        "facts": [
+          {
+            "id": "f1_declarative",
+            "enterSec": 5.76,
+            "highlights": [{ "startSec": 5.76, "endSec": 10.80, "keyword": "SQL لغة وصفية لا إجرائية" }]
+          },
+          {
+            "id": "f2_truncate",
+            "enterSec": 10.80,
+            "highlights": [{ "startSec": 10.80, "endSec": 15.90, "keyword": "TRUNCATE أسرع من DELETE" }]
+          },
+          {
+            "id": "f3_join",
+            "enterSec": 15.90,
+            "highlights": [{ "startSec": 15.90, "endSec": 19.26, "keyword": "الربط يدمج الجداول عبر عمود مشترك" }]
+          },
+          {
+            "id": "f4_index",
+            "enterSec": 19.26,
+            "highlights": [{ "startSec": 19.26, "endSec": 24.04, "keyword": "الفهرس يسرع البحث ويبطئ الإدخال والتحديث" }]
+          }
+        ],
+        "nextCallout": {
+          "enterSec": 24.04,
+          "highlights": [{ "startSec": 24.04, "endSec": 32.78, "keyword": "بنك الأسئلة التفاعلي ثم الفيديو الثالث DDL" }]
+        },
+        "ddlTeaserSec": 27.52
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 19032,
+      "durationFrames": 578,
+      "audioDurationSec": 19.27,
+      "elements": {
+        "countBadge": { "enterSec": 4.26, "keyword": "أمامك أربعة عشر سؤالاً متدرجة" },
+        "catTrueFalse": { "enterSec": 6.76, "keyword": "تغطي المفاهيم النظرية" },
+        "catMcq": { "enterSec": 8.46, "keyword": "وإصدارات SQL" },
+        "catPractical": { "enterSec": 9.74, "keyword": "وتطبيقاتها العملية" },
+        "timerBanner": { "enterSec": 11.14, "keyword": "ومع كل سؤال عداد لأربع ثوان لتختار إجابتك قبل كشف الحل" },
+        "readyCta": { "enterSec": 16.34, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}

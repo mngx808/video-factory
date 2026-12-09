@@ -11,12 +11,12 @@ import {
 } from "./CanvaMotionKit";
 import {
   ExplainerSceneShell,
+  OrbitalDepthBackdrop,
   ProceduralSfxCue,
   StudioFinishOverlay,
 } from "./ExplainerProKit";
 import {
   LightCanvas,
-  OrbitalDepthBackdrop,
   SceneStage,
   UniversalChrome,
   SurfaceCard,
@@ -537,8 +537,8 @@ export const RichStepFlowBeat = ({
             return (
               <BeatLayer key={idx} state={st}>
                 <SurfaceCard
-                  borderAccent={isHi ? col : `${col}44`}
-                  bg={isHi ? `${col}14` : "#F8FAFC"}
+                  borderAccent={isHi ? col : `${col}55`}
+                  bg={isHi ? `${col}2A` : (s.bg || `${col}1F`)}
                   padding="11px 8px"
                   style={{
                     direction: "rtl",

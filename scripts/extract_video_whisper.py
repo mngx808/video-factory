@@ -10,12 +10,20 @@ import argparse
 import json
 import subprocess
 import sys
+import wave
 from pathlib import Path
 
+import numpy as np
 from faster_whisper import WhisperModel
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = REPO_ROOT / "config" / "batch_explainers.json"
+
+
+def load_wav_float32(wav_path: Path) -> np.ndarray:
+    with wave.open(str(wav_path), "rb") as wf:
+        pcm = wf.readframes(wf.getnframes())
+    return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
 
 
 def load_manifest_map() -> dict[str, dict]:
@@ -120,7 +128,8 @@ def main() -> int:
                     check=True,
                 )
 
-            segs, _ = model.transcribe(str(wav_p), language="ar", word_timestamps=True, beam_size=3)
+            audio_np = load_wav_float32(wav_p)
+            segs, _ = model.transcribe(audio_np, language="ar", word_timestamps=True, beam_size=3)
             seg_list = []
             words = []
             for seg in segs:
