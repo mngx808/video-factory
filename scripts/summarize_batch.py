@@ -80,10 +80,13 @@ def main() -> None:
         lid = str(entry["lesson_id"])
         comp = str(entry["composition_id"])
         out_name = str(entry["output_name"])
+        out_path = Path(out_name)
+        mobile_name = f"{out_path.stem}_mobile{out_path.suffix}"
 
         tts_info = tts_by_id.get(lid) or {}
         ren_info = render_by_id.get(lid) or {}
         mp4_path = mp4_by_name.get(out_name)
+        mobile_path = mp4_by_name.get(mobile_name)
 
         tts_state = str(tts_info.get("status") or ("success" if mp4_path else "missing"))
         ren_state = str(ren_info.get("status") or ("success" if mp4_path else "missing"))
@@ -98,13 +101,19 @@ def main() -> None:
         size_mb = ren_info.get("size_mb") or (
             round(mp4_path.stat().st_size / 1048576, 2) if mp4_path else 0.0
         )
+        mobile_mb = round(mobile_path.stat().st_size / 1048576, 2) if mobile_path else 0.0
 
         succeeded = (ren_state == "success") and (is_still or mp4_path is not None)
         if succeeded:
             rendered_count += 1
             if mp4_path is not None:
+                if mobile_path is not None:
+                    mp4_paths.append(str(mobile_path))
                 mp4_paths.append(str(mp4_path))
-                out_cell = f"`{mp4_path.name}`"
+                if mobile_path is not None:
+                    out_cell = f"`{mobile_path.name}` · `{mp4_path.name}`"
+                else:
+                    out_cell = f"`{mp4_path.name}`"
             else:
                 out_cell = "`preview_frame.png`"
         else:
@@ -114,7 +123,12 @@ def main() -> None:
             out_cell = f"FAILED ({short_err})"
 
         dur_cell = f"{float(dur_sec):.1f}s" if dur_sec else "-"
-        size_cell = f"{float(size_mb):.2f} MB" if size_mb else "-"
+        if mobile_mb and size_mb:
+            size_cell = f"{float(mobile_mb):.2f} MB (mobile) / {float(size_mb):.2f} MB (HQ)"
+        elif size_mb:
+            size_cell = f"{float(size_mb):.2f} MB"
+        else:
+            size_cell = "-"
         rows.append(
             f"| {idx} | `{lid}` | `{comp}` | {tts_cell} | `{ren_state}` | {dur_cell} | {size_cell} | {out_cell} |"
         )

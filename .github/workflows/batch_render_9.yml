@@ -369,6 +369,25 @@ jobs:
             --chunk-retries 1 \
             --status-out out/render_status.json
 
+      - name: Compress mobile MP4 (4G Data Saver)
+        if: inputs.render_mode != 'still_preview'
+        env:
+          OUTPUT_NAME: ${{ matrix.output_name }}
+        run: |
+          set -euo pipefail
+          INPUT_MP4="out/${OUTPUT_NAME}"
+          MOBILE_MP4="out/${OUTPUT_NAME%.mp4}_mobile.mp4"
+          if [ ! -f "$INPUT_MP4" ]; then
+            echo "ERROR: Expected rendered MP4 not found: $INPUT_MP4" >&2
+            exit 1
+          fi
+          ffmpeg -y -i "$INPUT_MP4" \
+            -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p \
+            -movflags +faststart -c:a aac -b:a 96k "$MOBILE_MP4"
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
+            -of default=nw=1 "$MOBILE_MP4"
+          ls -lh "$INPUT_MP4" "$MOBILE_MP4"
+
       - name: Scrub temporary Gemini keys file
         if: always()
         run: |
@@ -380,6 +399,7 @@ jobs:
           name: ${{ matrix.output_name }}
           path: |
             out/${{ matrix.output_name }}
+            out/*_mobile.mp4
             out/preview_frame.png
             out/audio_manifest.json
             remotion/src/timings.json

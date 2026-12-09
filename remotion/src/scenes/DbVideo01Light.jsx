@@ -2,7 +2,9 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
+  Easing,
   Sequence,
+  interpolate,
   staticFile,
   useCurrentFrame,
 } from "remotion";
@@ -17,7 +19,6 @@ import {
   FONT_MONO,
   OrbitalDepthBackdrop,
   ProceduralSfxCue,
-  SocialBadge,
   StudioFinishOverlay,
   getExplainerTransition,
   getMoodPalette,
@@ -27,7 +28,6 @@ import {
   HeroHeader,
   SurfaceCard,
   CalloutBanner,
-  SplitCompare,
   StepChecklist,
   AnimatedFlowDiagram,
   PipelineNodesDiagram,
@@ -37,25 +37,9 @@ import {
   StaggerList,
   PulseBadge,
   Ltr,
-  useBeatIndex,
 } from "../lib";
 import {
-  AvatarRailBadge,
-  BurstBadgeSticker,
-  CircularSpotlightLoupe,
-  DoodleBracket,
-  HandDrawnArrow,
-  HandDrawnCircle,
-  HandDrawnUnderline,
-  HandTapGesture,
   HighlighterSwipe,
-  PointerTapSticker,
-  ProgressRingSticker,
-  ReactionSticker,
-  RibbonBannerSticker,
-  SparkleCluster,
-  StampSticker,
-  StickerPillTag,
   StickyNoteSticker,
 } from "../lib/stickers";
 import { HeroStage, ConnectorArc, SmartCaption } from "../components/motion";
@@ -64,6 +48,7 @@ import timings from "../timings.json";
 const TOTAL_SCENES = 15;
 const LESSON_LABEL = "قواعد البيانات · فيديو ١";
 const FOOTER_LABEL = "BIS Level 3 · Database Video 01 · Concepts & ERD (v4_modern_light 4:5)";
+const FOCUS_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 
 const getScene = (scenes, key, fallbackFrom = 0, fallbackDuration = 240) => {
   const cfg = scenes && scenes[key];
@@ -71,6 +56,191 @@ const getScene = (scenes, key, fallbackFrom = 0, fallbackDuration = 240) => {
     return cfg;
   }
   return { from: fallbackFrom, duration: fallbackDuration };
+};
+
+/**
+ * Smooth Focus/Dim choreography across sibling cards/nodes (zero hooks inside .map()).
+ * Holds all items clear during initial entrance, then smoothly dims non-active items
+ * to 0.25-0.35 opacity while scaling/highlighting the active focus item.
+ */
+const getFocusState = (
+  frame,
+  duration,
+  cycleCount,
+  itemIndex,
+  {
+    dimOpacity = 0.3,
+    introHold = 28,
+    transitionFrames = 10,
+    beatTargetFrames = 90,
+    activeScale = 1.02,
+    dimScale = 0.985,
+  } = {}
+) => {
+  const safeCount = Math.max(1, cycleCount);
+  const safeDur = Math.max(introHold + safeCount * 30, duration);
+  if (frame < introHold) {
+    return { focus: 0.5, opacity: 1, scale: 1, isActive: false };
+  }
+
+  const activeWindow = Math.max(1, safeDur - introHold);
+  const beatCount = Math.max(safeCount, Math.round(activeWindow / beatTargetFrames));
+  const beatLen = activeWindow / beatCount;
+  const elapsed = Math.max(0, Math.min(activeWindow - 0.001, frame - introHold));
+  const beatIdx = Math.floor(elapsed / beatLen);
+  const localBeatFrame = elapsed - beatIdx * beatLen;
+
+  const currSlot = beatIdx % safeCount;
+  const prevSlot = (beatIdx - 1 + safeCount) % safeCount;
+  const targetSlot = itemIndex % safeCount;
+
+  const halfTrans = Math.min(transitionFrames, beatLen * 0.35);
+  const blend =
+    beatIdx > 0 && localBeatFrame < halfTrans
+      ? interpolate(localBeatFrame, [0, Math.max(1, halfTrans)], [0, 1], {
+          easing: FOCUS_EASE,
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : 1;
+
+  let focus = 0;
+  if (currSlot === targetSlot && prevSlot === targetSlot) {
+    focus = 1;
+  } else if (currSlot === targetSlot) {
+    focus = blend;
+  } else if (prevSlot === targetSlot) {
+    focus = 1 - blend;
+  }
+
+  const introBlend = interpolate(
+    frame,
+    [introHold, introHold + Math.max(1, transitionFrames)],
+    [0, 1],
+    {
+      easing: FOCUS_EASE,
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }
+  );
+
+  const steadyOpacity = interpolate(focus, [0, 1], [dimOpacity, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const steadyScale = interpolate(focus, [0, 1], [dimScale, activeScale], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const opacity = interpolate(introBlend, [0, 1], [1, steadyOpacity], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const scale = interpolate(introBlend, [0, 1], [1, steadyScale], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return {
+    focus,
+    opacity,
+    scale,
+    isActive: introBlend > 0.5 && focus >= 0.55,
+  };
+};
+
+/**
+ * 2-column RTL comparison with smooth Focus/Dim choreography (zero floating overlays).
+ */
+const FocusSplitCompare = ({ left, right, delay = 8, frame = 0, duration = 240 }) => {
+  const cols = [
+    { col: left || {}, idx: 0, dirDelay: delay },
+    { col: right || {}, idx: 1, dirDelay: delay + 8 },
+  ];
+
+  return (
+    <div dir="rtl" style={{ display: "flex", gap: 12, alignItems: "stretch" }}>
+      {cols.map(({ col, idx, dirDelay }) => {
+        const colAccent = col.accent || "#4F46E5";
+        const colBg = col.bg || "#FFFFFF";
+        const focus = getFocusState(frame, duration, 2, idx, {
+          dimOpacity: 0.32,
+          activeScale: 1.015,
+          dimScale: 0.985,
+        });
+        return (
+          <SpringReveal key={idx} delay={dirDelay} direction="up" distance={16} style={{ flex: 1 }}>
+            <SurfaceCard
+              borderAccent={focus.isActive ? colAccent : `${colAccent}55`}
+              bg={colBg}
+              padding="13px 14px"
+              style={{
+                height: "100%",
+                boxSizing: "border-box",
+                opacity: focus.opacity,
+                transform: `scale(${focus.scale.toFixed(4)})`,
+                transformOrigin: "center center",
+                boxShadow: focus.isActive
+                  ? `0 12px 26px -6px ${colAccent}38, 0 0 0 2px ${colAccent}28`
+                  : undefined,
+              }}
+            >
+              {col.badge && (
+                <div
+                  style={{
+                    display: "inline-block",
+                    background: `${colAccent}18`,
+                    color: colAccent,
+                    border: `1px solid ${colAccent}44`,
+                    borderRadius: 999,
+                    padding: "3px 10px",
+                    fontFamily: FONT_AR,
+                    fontSize: 12,
+                    fontWeight: 900,
+                    marginBottom: 6,
+                  }}
+                >
+                  {col.badge}
+                </div>
+              )}
+              <div
+                style={{
+                  fontFamily: FONT_AR,
+                  fontSize: 16,
+                  fontWeight: 900,
+                  color: LIGHT_THEME.textPrimary,
+                  marginBottom: 8,
+                }}
+              >
+                {col.title}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {(col.items || []).map((item, itemIdx) => (
+                  <div
+                    key={itemIdx}
+                    style={{
+                      fontFamily: FONT_AR,
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      color: LIGHT_THEME.textSecondary,
+                      background: "#FFFFFF",
+                      border: `1px solid ${colAccent}28`,
+                      borderRadius: 10,
+                      padding: "6px 9px",
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </SurfaceCard>
+          </SpringReveal>
+        );
+      })}
+    </div>
+  );
 };
 
 const SceneShell = ({
@@ -110,8 +280,12 @@ const SceneShell = ({
 // SCENE 01: INTRO — DATA VS INFORMATION & DATABASE
 // =========================================================================
 const Scene01Intro = ({ from, duration }) => {
+  const frame = useCurrentFrame();
   const p = getMoodPalette("hook_excited");
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const infoFocus = getFocusState(frame, duration, 2, 1, {
+    introHold: 24,
+    beatTargetFrames: 100,
+  });
 
   return (
     <SceneShell
@@ -132,7 +306,7 @@ const Scene01Intro = ({ from, duration }) => {
       <ProceduralSfxCue name="swoosh_in" at={14} leadFrames={2} volume={0.15} />
       <ProceduralSfxCue name="bubble" at={26} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="hook_excited"
@@ -152,51 +326,26 @@ const Scene01Intro = ({ from, duration }) => {
               </>
             }
           />
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4, flexWrap: "wrap" }}>
-            <SocialBadge variant="live" label="الفصل الأول" count="BIS" color="#4F46E5" delay={10} />
-            <StickerPillTag label="منهجية منظمة" icon="zap" bg="#4F46E5" delay={18} idle="boil" rotateDeg={-1.5} />
-            <HandDrawnUnderline width={150} height={14} variant="double" color="#F59E0B" delay={14} rtl />
-          </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <AnimatedSticker name="lightbulb" size={56} delay={8} entrance="pop" />
-          <AnimatedSticker name="sparkles" size={40} delay={22} entrance="rise" />
-        </div>
+        <AnimatedSticker name="lightbulb" size={48} delay={8} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
-      <div style={{ position: "relative" }}>
-        <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.006}>
-          <AnimatedFlowDiagram
-            leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
-            rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
-            forwardLabel="PROCESSING · معالجة وتنظيم"
-            returnLabel="DECISION · دعم القرار"
-            activeStage={beat % 2 === 0 ? 0 : 2}
-            forwardColor="#4F46E5"
-            returnColor="#059669"
-          />
-        </HeroStage>
-        <div style={{ position: "absolute", left: 165, top: -22, pointerEvents: "none" }}>
-          <HandDrawnArrow
-            x1={250}
-            y1={28}
-            x2={55}
-            y2={28}
-            variant="curved"
-            curveOffset={-18}
-            color="#059669"
-            strokeWidth={3.2}
-            delay={22}
-            drawDuration={18}
-            label="معالجة ذكية"
-            width={300}
-            height={58}
-          />
-        </div>
-      </div>
+      <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.006}>
+        <AnimatedFlowDiagram
+          leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
+          rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
+          forwardLabel="PROCESSING · معالجة ذكية"
+          returnLabel="DECISION · دعم القرار"
+          activeStage={infoFocus.isActive ? 2 : 0}
+          forwardColor="#4F46E5"
+          returnColor="#059669"
+        />
+      </HeroStage>
 
-      <SplitCompare
+      <FocusSplitCompare
         delay={10}
+        frame={frame}
+        duration={duration}
         left={{
           badge: "المادة الأولية",
           title: "البيانات (Data)",
@@ -225,16 +374,7 @@ const Scene01Intro = ({ from, duration }) => {
         title="قاعدة البيانات: تجميع رقمي منظم لبيانات مترابطة يمنع التكرار ويسهّل الاسترجاع."
         accent="#0284C7"
         bg="#F0F9FF"
-        pill={<PulseBadge label="100% تغطية" accent="#0284C7" bg="#E0F2FE" />}
-      />
-
-      <SmartCaption
-        text="البيانات خام والمعلومات قرار"
-        keyword="المعلومات"
-        accent={p.accent}
-        badge="!"
-        delay={18}
-        bottom={46}
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="100% تغطية" accent="#0284C7" bg="#E0F2FE" />}
       />
     </SceneShell>
   );
@@ -244,8 +384,14 @@ const Scene01Intro = ({ from, duration }) => {
 // SCENE 02: DB ANATOMY, 5 ACCESS OBJECTS & DB VS DBMS
 // =========================================================================
 const Scene02AnatomyDBMS = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const p = getMoodPalette("concept_thinking");
+  const pipeFocusIdx =
+    [0, 1, 2, 3].find((idx) => getFocusState(frame, duration, 4, idx).isActive) ?? 0;
+
+  const boxUsers = getFocusState(frame, duration, 3, 0, { dimOpacity: 0.32 });
+  const boxDbms = getFocusState(frame, duration, 3, 1, { dimOpacity: 0.32 });
+  const boxDb = getFocusState(frame, duration, 3, 2, { dimOpacity: 0.32 });
 
   const accessObjects = [
     { name: "الجداول", en: "Tables", desc: "تخزين البيانات" },
@@ -268,7 +414,7 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
       <ProceduralSfxCue name="click" at={18} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="bubble" at={26} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -282,12 +428,12 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
             }
           />
         </div>
-        <AnimatedSticker name="books" size={52} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="books" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
       <PipelineNodesDiagram
         accent="#0284C7"
-        activeIndex={beat % 4}
+        activeIndex={pipeFocusIdx}
         nodes={[
           { icon: "🔤", title: "حقل / عمود", sub: "Field (صفة)", color: "#0284C7" },
           { icon: "📄", title: "سجل / صف", sub: "Record (طالب)", color: "#4F46E5" },
@@ -296,83 +442,124 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
         ]}
       />
 
-      <SurfaceCard borderAccent="#0284C744" padding="10px 14px" style={{ position: "relative" }}>
-        <div dir="rtl" style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: 900, color: "#0284C7", marginBottom: 6 }}>
-          مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
+      <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
+        <div
+          dir="rtl"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            marginBottom: 6,
+            fontFamily: FONT_AR,
+          }}
+        >
+          <span style={{ fontSize: 13.5, fontWeight: 900, color: "#0284C7" }}>
+            مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
+          </span>
+          <span
+            style={{
+              background: boxDbms.isActive ? "#0284C7" : "#E0F2FE",
+              color: boxDbms.isActive ? "#FFFFFF" : "#0369A1",
+              border: "1.5px solid #0284C755",
+              borderRadius: 999,
+              padding: "2px 10px",
+              fontSize: 11.5,
+              fontWeight: 900,
+              flexShrink: 0,
+            }}
+          >
+            الوسيط الإداري
+          </span>
         </div>
         <svg viewBox="0 0 620 112" style={{ width: "100%", height: 108, display: "block" }}>
-          <rect x="8" y="18" width="142" height="74" rx="14" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="2" />
-          <text x="79" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#1E1B4B">المستخدمون</text>
-          <text x="79" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12" fontWeight="700" fill="#4F46E5">والتطبيقات</text>
+          <g opacity={boxUsers.opacity}>
+            <rect
+              x="8"
+              y="18"
+              width="142"
+              height="74"
+              rx="14"
+              fill={boxUsers.isActive ? "#E0E7FF" : "#EEF2FF"}
+              stroke="#4F46E5"
+              strokeWidth={boxUsers.isActive ? "3.2" : "2"}
+            />
+            <text x="79" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#1E1B4B">المستخدمون</text>
+            <text x="79" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12" fontWeight="700" fill="#4F46E5">والتطبيقات</text>
+          </g>
 
-          <path d="M 154 55 L 222 55" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="6 5" />
-          <polygon points="220,48 234,55 220,62" fill="#0284C7" />
+          <path d="M 154 55 L 222 55" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="6 5" opacity={Math.max(boxUsers.opacity, boxDbms.opacity)} />
+          <polygon points="220,48 234,55 220,62" fill="#0284C7" opacity={Math.max(boxUsers.opacity, boxDbms.opacity)} />
 
-          <rect x="236" y="10" width="150" height="90" rx="16" fill="#E0F2FE" stroke="#0284C7" strokeWidth="3" />
-          <text x="311" y="47" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="20" fontWeight="900" fill="#0369A1">DBMS</text>
-          <text x="311" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12.5" fontWeight="700" fill="#0F172A">البرنامج الوسيط</text>
+          <g opacity={boxDbms.opacity}>
+            <rect
+              x="236"
+              y="10"
+              width="150"
+              height="90"
+              rx="16"
+              fill={boxDbms.isActive ? "#BAE6FD" : "#E0F2FE"}
+              stroke="#0284C7"
+              strokeWidth={boxDbms.isActive ? "3.6" : "2.5"}
+            />
+            <text x="311" y="47" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="20" fontWeight="900" fill="#0369A1">DBMS</text>
+            <text x="311" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12.5" fontWeight="700" fill="#0F172A">البرنامج الوسيط</text>
+          </g>
 
-          <path d="M 390 55 L 458 55" stroke="#059669" strokeWidth="3.5" strokeDasharray="6 5" />
-          <polygon points="456,48 470,55 456,62" fill="#059669" />
+          <path d="M 390 55 L 458 55" stroke="#059669" strokeWidth="3.5" strokeDasharray="6 5" opacity={Math.max(boxDbms.opacity, boxDb.opacity)} />
+          <polygon points="456,48 470,55 456,62" fill="#059669" opacity={Math.max(boxDbms.opacity, boxDb.opacity)} />
 
-          <rect x="472" y="18" width="140" height="74" rx="14" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
-          <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
-          <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
+          <g opacity={boxDb.opacity}>
+            <rect
+              x="472"
+              y="18"
+              width="140"
+              height="74"
+              rx="14"
+              fill={boxDb.isActive ? "#D1FAE5" : "#ECFDF5"}
+              stroke="#059669"
+              strokeWidth={boxDb.isActive ? "3.2" : "2"}
+            />
+            <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
+            <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
+          </g>
         </svg>
-        <div style={{ position: "absolute", left: "40%", top: 34, pointerEvents: "none" }}>
-          <HandDrawnCircle width={144} height={82} color="#0284C7" strokeWidth={3} delay={16} drawDuration={18} />
-        </div>
-        <div style={{ position: "absolute", left: 20, top: -18, pointerEvents: "none" }}>
-          <HandDrawnArrow
-            x1={60}
-            y1={8}
-            x2={210}
-            y2={46}
-            variant="curved"
-            curveOffset={-18}
-            color="#0284C7"
-            strokeWidth={3.2}
-            delay={22}
-            drawDuration={16}
-            label="الوسيط"
-            width={240}
-            height={70}
-          />
-        </div>
-        <HandTapGesture x={325} y={96} tapFrame={28} delay={14} color="#0284C7" size={42} />
       </SurfaceCard>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 7, fontFamily: FONT_AR }}>
-        {accessObjects.map((obj, idx) => (
-          <SpringReveal key={obj.en} delay={8 + idx * 6} direction="up" distance={12}>
-            <SurfaceCard
-              padding="8px 6px"
-              borderAccent={beat === idx % 4 ? p.accent : LIGHT_THEME.cardBorder}
-              bg={beat === idx % 4 ? "#F0F9FF" : "#FFFFFF"}
-              style={{ textAlign: "center" }}
-            >
-              <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{obj.name}</div>
-              <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 10.5, fontWeight: 700, color: "#0284C7", margin: "2px 0" }}>
-                {obj.en}
-              </div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: LIGHT_THEME.textMuted }}>{obj.desc}</div>
-            </SurfaceCard>
-          </SpringReveal>
-        ))}
+        {accessObjects.map((obj, idx) => {
+          const focus = getFocusState(frame, duration, 5, idx, { dimOpacity: 0.35, activeScale: 1.02 });
+          return (
+            <SpringReveal key={obj.en} delay={8 + idx * 6} direction="up" distance={12}>
+              <SurfaceCard
+                padding="8px 6px"
+                borderAccent={focus.isActive ? p.accent : LIGHT_THEME.cardBorder}
+                bg={focus.isActive ? "#F0F9FF" : "#FFFFFF"}
+                style={{
+                  textAlign: "center",
+                  opacity: focus.opacity,
+                  transform: `scale(${focus.scale.toFixed(4)})`,
+                  boxShadow: focus.isActive ? `0 8px 18px -6px ${p.accent}44` : undefined,
+                }}
+              >
+                <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{obj.name}</div>
+                <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 10.5, fontWeight: 700, color: "#0284C7", margin: "2px 0" }}>
+                  {obj.en}
+                </div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: LIGHT_THEME.textMuted }}>{obj.desc}</div>
+              </SurfaceCard>
+            </SpringReveal>
+          );
+        })}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <CalloutBanner
-            delay={24}
-            icon="⚠️"
-            title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
-            accent="#DC2626"
-            bg="#FEF2F2"
-          />
-        </div>
-        <AnimatedSticker name="warning" size={46} delay={24} entrance="tumble" style={{ flexShrink: 0 }} />
-      </div>
+      <CalloutBanner
+        delay={24}
+        icon="⚠️"
+        title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
+        accent="#DC2626"
+        bg="#FEF2F2"
+      />
     </SceneShell>
   );
 };
@@ -381,7 +568,7 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
 // SCENE 03: 3-LEVEL DBMS ARCHITECTURE
 // =========================================================================
 const Scene03Architecture = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const layers = [
     {
       num: "01",
@@ -422,7 +609,7 @@ const Scene03Architecture = ({ from, duration }) => {
       <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -436,20 +623,24 @@ const Scene03Architecture = ({ from, duration }) => {
             }
           />
         </div>
-        <AnimatedSticker name="gear" size={52} delay={8} entrance="pop" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="gear" size={48} delay={8} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
       <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: 11, fontFamily: FONT_AR }}>
         {layers.map((layer, idx) => {
-          const active = beat % 3 === idx;
+          const focus = getFocusState(frame, duration, 3, idx, { dimOpacity: 0.32, activeScale: 1.02 });
           return (
             <SpringReveal key={layer.num} delay={6 + idx * 10} direction="up" distance={16}>
               <SurfaceCard
-                borderAccent={active ? layer.accent : `${layer.accent}55`}
-                bg={active ? layer.bg : "#FFFFFF"}
+                borderAccent={focus.isActive ? layer.accent : `${layer.accent}55`}
+                bg={focus.isActive ? layer.bg : "#FFFFFF"}
                 padding="13px 16px"
                 style={{
-                  transform: active ? "scale(1.015)" : "scale(1)",
+                  opacity: focus.opacity,
+                  transform: `scale(${focus.scale.toFixed(4)})`,
+                  boxShadow: focus.isActive
+                    ? `0 12px 24px -6px ${layer.accent}35, 0 0 0 2px ${layer.accent}24`
+                    : undefined,
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
@@ -483,32 +674,13 @@ const Scene03Architecture = ({ from, duration }) => {
         })}
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
-        <RibbonBannerSticker
-          text="استقلالية البيانات"
-          subtext="Data Independence"
-          palette="cobaltMesh"
-          delay={24}
-          rotateDeg={-1}
-        />
-      </div>
-
       <CalloutBanner
         delay={26}
         icon="🛡️"
         title="الهدف الذهبي: فصل المستوى المنطقي عن المادي يحقق استقلالية البيانات Data Independence."
         accent="#059669"
         bg="#ECFDF5"
-        pill={<PulseBadge label="سؤال أساسي" accent="#059669" bg="#D1FAE5" />}
-      />
-
-      <SmartCaption
-        text="فصل المستويات يحقق الاستقلالية"
-        keyword="الاستقلالية"
-        accent="#0284C7"
-        badge="✓"
-        delay={20}
-        bottom={46}
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="سؤال أساسي" accent="#059669" bg="#D1FAE5" />}
       />
     </SceneShell>
   );
@@ -592,7 +764,7 @@ const ErdSymbolSvg = ({ kind, stroke = "#0F172A" }) => {
 };
 
 const Scene04ErdSymbols = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const symbols = [
     { kind: "strong_entity", title: "كينونة قوية", ex: "مستطيل مفرد · الطالب", color: "#4F46E5" },
     { kind: "weak_entity", title: "كينونة ضعيفة", ex: "مستطيل مزدوج · الأبناء", color: "#DC2626" },
@@ -618,7 +790,7 @@ const Scene04ErdSymbols = ({ from, duration }) => {
       <ProceduralSfxCue name="tick" at={16} leadFrames={2} volume={0.15} />
       <ProceduralSfxCue name="shimmer" at={26} leadFrames={2} volume={0.15} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="aha_surprised"
@@ -626,23 +798,32 @@ const Scene04ErdSymbols = ({ from, duration }) => {
             title="الرموز التسعة الرسمية في نموذج ERD"
             subtitle="احفظ شكل كل رمز ومثاله العملي: كينونة، علاقة، وخمسة أنواع من الصفات."
           />
-          <div style={{ marginTop: 4 }}>
-            <StickerPillTag label="احفظ الـ 9 رموز" icon="star" bg="#7C3AED" delay={14} idle="boil" rotateDeg={-1.5} />
-          </div>
         </div>
-        <AnimatedSticker name="pencil" size={52} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="pencil" size={48} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
       </div>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 9, fontFamily: FONT_AR }}>
         {symbols.map((sym, idx) => {
-          const isGroup = Math.floor(idx / 3) === beat % 3;
+          const rowFocus = getFocusState(frame, duration, 3, Math.floor(idx / 3), {
+            dimOpacity: 0.32,
+            activeScale: 1.015,
+          });
           return (
             <SpringReveal key={sym.kind} delay={4 + idx * 4} direction="up" distance={12}>
               <SurfaceCard
                 padding="9px 8px"
-                borderAccent={isGroup ? sym.color : LIGHT_THEME.cardBorder}
-                bg={isGroup ? `${sym.color}10` : "#FFFFFF"}
-                style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}
+                borderAccent={rowFocus.isActive ? sym.color : LIGHT_THEME.cardBorder}
+                bg={rowFocus.isActive ? `${sym.color}10` : "#FFFFFF"}
+                style={{
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 4,
+                  opacity: rowFocus.opacity,
+                  transform: `scale(${rowFocus.scale.toFixed(4)})`,
+                  boxShadow: rowFocus.isActive ? `0 8px 18px -6px ${sym.color}38` : undefined,
+                }}
               >
                 <ErdSymbolSvg kind={sym.kind} stroke={sym.color} />
                 <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{sym.title}</div>
@@ -659,10 +840,8 @@ const Scene04ErdSymbols = ({ from, duration }) => {
         title="القاعدة الذهبية: المزدوج يعني اعتماد/تعدد، والخط السفلي للمفتاح، والمتقطع للمحسوب!"
         accent="#059669"
         bg="#ECFDF5"
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="9 رموز" accent="#7C3AED" bg="#EDE9FE" />}
       />
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <HandDrawnUnderline width={260} height={14} variant="wave" color="#059669" delay={26} rtl />
-      </div>
     </SceneShell>
   );
 };
@@ -671,7 +850,8 @@ const Scene04ErdSymbols = ({ from, duration }) => {
 // SCENE 05: PRIMARY KEY (PK) VS FOREIGN KEY (FK)
 // =========================================================================
 const Scene05KeysCompare = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
+  const pkFocus = getFocusState(frame, duration, 2, 0);
 
   return (
     <SceneShell
@@ -686,7 +866,7 @@ const Scene05KeysCompare = ({ from, duration }) => {
       <ProceduralSfxCue name="bubble" at={14} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="alert" at={28} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="warning_pitfall"
@@ -700,10 +880,7 @@ const Scene05KeysCompare = ({ from, duration }) => {
             }
           />
         </div>
-        <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-          <AnimatedSticker name="locked" size={46} delay={6} entrance="pop" />
-          <AnimatedSticker name="linked_paperclips" size={46} delay={14} entrance="tumble" />
-        </div>
+        <AnimatedSticker name="locked" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
       <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
@@ -732,32 +909,16 @@ const Scene05KeysCompare = ({ from, duration }) => {
           y2={20}
           curveOffset={24}
           height={54}
-          color={beat % 2 === 0 ? "#D97706" : "#0284C7"}
+          color={pkFocus.isActive ? "#D97706" : "#0284C7"}
           label="PK -> FK (1:M)"
           delay={6}
         />
       </SurfaceCard>
 
-      <div style={{ position: "relative" }}>
-        <div style={{ position: "absolute", left: 220, top: -26, pointerEvents: "none", zIndex: 10 }}>
-          <HandDrawnArrow
-            x1={20}
-            y1={28}
-            x2={210}
-            y2={28}
-            variant="sCurve"
-            curveOffset={-16}
-            color="#D97706"
-            strokeWidth={3.2}
-            delay={14}
-            drawDuration={18}
-            label="الربط المرجعي"
-            width={240}
-            height={56}
-          />
-        </div>
-      <SplitCompare
+      <FocusSplitCompare
         delay={10}
+        frame={frame}
+        duration={duration}
         left={{
           badge: "فريد ولا يُترك فارغاً",
           title: "المفتاح الأساسي (PK)",
@@ -783,27 +944,14 @@ const Scene05KeysCompare = ({ from, duration }) => {
           ],
         }}
       />
-      </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 2 }}>
-        <StampSticker
-          text="سؤال مضمون"
-          subtext="EXAM KEY"
-          color="#DC2626"
-          icon="alert"
-          rotateDeg={-5}
-          delay={28}
-        />
-        <SocialBadge variant="notification" label="سؤال امتحان" count="PK/FK" color="#D97706" delay={20} />
-      </div>
-
-      <SmartCaption
-        text="الأساسي فريد والأجنبي للربط"
-        keyword="فريد"
+      <CalloutBanner
+        delay={24}
+        icon="🔑"
+        title="قاعدة الامتحان: الـ PK يميز كل صف ولا يقبل NULL، والـ FK يربط الجداول وقد يتكرر."
         accent="#DC2626"
-        badge="!"
-        delay={18}
-        bottom={46}
+        bg="#FEF2F2"
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="سؤال مضمون" accent="#DC2626" bg="#FEE2E2" />}
       />
     </SceneShell>
   );
@@ -813,7 +961,7 @@ const Scene05KeysCompare = ({ from, duration }) => {
 // SCENE 06: RELATIONSHIP DEGREES & CARDINALITIES
 // =========================================================================
 const Scene06Relationships = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const degrees = ["Unary (أحادية)", "Binary (ثنائية)", "Ternary (ثلاثية)", "n-ary (ن من الكينونات)"];
 
   const cards = [
@@ -822,12 +970,12 @@ const Scene06Relationships = ({ from, duration }) => {
       ex: "المدير ↔ القسم | المواطن ↔ الرقم الوطني",
       color: "#4F46E5",
       svg: (
-        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48 }}>
+        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48, direction: "ltr" }}>
           <rect x="6" y="12" width="66" height="28" rx="6" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="2" />
           <text x="39" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#1E1B4B">المدير</text>
           <line x1="72" y1="26" x2="100" y2="26" stroke="#4F46E5" strokeWidth="2" />
           <polygon points="120,8 142,26 120,44 98,26" fill="#E0E7FF" stroke="#4F46E5" strokeWidth="2" />
-          <text x="120" y="30" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="900" fill="#4F46E5">1:1</text>
+          <text x="120" y="30" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="900" fill="#4F46E5" style={{ direction: "ltr", unicodeBidi: "isolate" }}>1:1</text>
           <line x1="142" y1="26" x2="168" y2="26" stroke="#4F46E5" strokeWidth="2" />
           <rect x="168" y="12" width="66" height="28" rx="6" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="2" />
           <text x="201" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#1E1B4B">القسم</text>
@@ -839,12 +987,12 @@ const Scene06Relationships = ({ from, duration }) => {
       ex: "القسم يضم عدة موظفين (الأكثر شيوعاً)",
       color: "#0284C7",
       svg: (
-        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48 }}>
+        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48, direction: "ltr" }}>
           <rect x="6" y="12" width="66" height="28" rx="6" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2" />
           <text x="39" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#0369A1">القسم</text>
           <line x1="72" y1="26" x2="98" y2="26" stroke="#0284C7" strokeWidth="2" />
           <polygon points="120,8 142,26 120,44 98,26" fill="#F0F9FF" stroke="#0284C7" strokeWidth="2" />
-          <text x="120" y="30" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="900" fill="#0284C7">1:M</text>
+          <text x="120" y="30" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="900" fill="#0284C7" style={{ direction: "ltr", unicodeBidi: "isolate" }}>1:M</text>
           <line x1="142" y1="26" x2="168" y2="26" stroke="#0284C7" strokeWidth="2" />
           <rect x="168" y="12" width="66" height="28" rx="6" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2" />
           <text x="201" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#0369A1">الموظفون</text>
@@ -853,16 +1001,16 @@ const Scene06Relationships = ({ from, duration }) => {
     },
     {
       title: "M:M (متعدد لمتعدد)",
-      ex: "تُكسر بجدول وسيط إلى علاقتي 1:M",
+      ex: <>تُكسر بجدول وسيط إلى علاقتي <Ltr accent="#059669">1:M</Ltr></>,
       color: "#059669",
       svg: (
-        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48 }}>
+        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48, direction: "ltr" }}>
           <rect x="4" y="12" width="58" height="28" rx="6" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
           <text x="33" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10.5" fontWeight="900" fill="#065F46">موظفون</text>
           <line x1="62" y1="26" x2="80" y2="26" stroke="#059669" strokeWidth="2" />
           <rect x="80" y="9" width="80" height="34" rx="6" fill="#D1FAE5" stroke="#059669" strokeWidth="2.4" />
           <text x="120" y="24" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9.5" fontWeight="900" fill="#064E3B">جدول وسيط</text>
-          <text x="120" y="37" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="9" fontWeight="700" fill="#059669">1:M | 1:M</text>
+          <text x="120" y="37" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="9" fontWeight="700" fill="#059669" style={{ direction: "ltr", unicodeBidi: "isolate" }}>1:M | 1:M</text>
           <line x1="160" y1="26" x2="178" y2="26" stroke="#059669" strokeWidth="2" />
           <rect x="178" y="12" width="58" height="28" rx="6" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
           <text x="207" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10.5" fontWeight="900" fill="#065F46">مشاريع</text>
@@ -874,7 +1022,7 @@ const Scene06Relationships = ({ from, duration }) => {
       ex: "الكينونة مع نفسها: موظف يشرف على موظف",
       color: "#7C3AED",
       svg: (
-        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48 }}>
+        <svg viewBox="0 0 240 52" style={{ width: "100%", height: 48, direction: "ltr" }}>
           <rect x="24" y="12" width="84" height="28" rx="6" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2" />
           <text x="66" y="30" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#4C1D95">الموظفون</text>
           <path d="M 108 18 C 165 2, 165 50, 108 34" fill="none" stroke="#7C3AED" strokeWidth="2.3" />
@@ -904,7 +1052,7 @@ const Scene06Relationships = ({ from, duration }) => {
       <ProceduralSfxCue name="click" at={16} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -913,80 +1061,84 @@ const Scene06Relationships = ({ from, duration }) => {
             subtitle="الدرجة تُقاس بعدد الكينونات المشاركة، والـ n-ary تعني ن من الكينونات وليس من العلاقات."
           />
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <ReactionSticker type="idea" size={40} delay={10} idle="wiggle" rotateDeg={6} />
-          <AnimatedSticker name="target" size={48} delay={6} entrance="pop" />
-        </div>
+        <AnimatedSticker name="target" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
       <div dir="rtl" style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
-        {degrees.map((d, idx) => (
-          <div
-            key={d}
-            dir="ltr"
-            style={{
-              fontFamily: FONT_MONO,
-              fontSize: 11.5,
-              fontWeight: 700,
-              background: beat % 4 === idx ? "#0284C7" : "#FFFFFF",
-              color: beat % 4 === idx ? "#FFFFFF" : "#0284C7",
-              border: "1.5px solid #0284C755",
-              borderRadius: 999,
-              padding: "4px 11px",
-            }}
-          >
-            {d}
-          </div>
-        ))}
+        {degrees.map((d, idx) => {
+          const degFocus = getFocusState(frame, duration, 4, idx, { dimOpacity: 0.55, activeScale: 1.03 });
+          return (
+            <div
+              key={d}
+              dir="ltr"
+              style={{
+                fontFamily: FONT_MONO,
+                fontSize: 11.5,
+                fontWeight: 700,
+                background: degFocus.isActive ? "#0284C7" : "#FFFFFF",
+                color: degFocus.isActive ? "#FFFFFF" : "#0284C7",
+                border: "1.5px solid #0284C755",
+                borderRadius: 999,
+                padding: "4px 11px",
+                opacity: degFocus.opacity,
+                transform: `scale(${degFocus.scale.toFixed(4)})`,
+              }}
+            >
+              {d}
+            </div>
+          );
+        })}
       </div>
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontFamily: FONT_AR }}>
-        {cards.map((c, idx) => (
-          <SpringReveal key={c.title} delay={6 + idx * 7} direction="up" distance={14}>
-            <SurfaceCard
-              padding="11px 12px"
-              borderAccent={beat % 4 === idx ? c.color : `${c.color}44`}
-              bg={beat % 4 === idx ? `${c.color}0D` : "#FFFFFF"}
-              style={{ display: "flex", flexDirection: "column", gap: 6 }}
-            >
-              <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 13.5, fontWeight: 900, color: c.color, textAlign: "center" }}>
-                {c.title}
-              </div>
-              {c.svg}
-              <div style={{ fontSize: 12.2, fontWeight: 700, color: LIGHT_THEME.textSecondary, textAlign: "center" }}>
-                {c.ex}
-              </div>
-            </SurfaceCard>
-          </SpringReveal>
-        ))}
+        {cards.map((c, idx) => {
+          const cardFocus = getFocusState(frame, duration, 4, idx, {
+            dimOpacity: 0.3,
+            activeScale: 1.025,
+          });
+          return (
+            <SpringReveal key={c.title} delay={6 + idx * 7} direction="up" distance={14}>
+              <SurfaceCard
+                padding="11px 12px"
+                borderAccent={cardFocus.isActive ? c.color : `${c.color}44`}
+                bg={cardFocus.isActive ? `${c.color}0D` : "#FFFFFF"}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                  opacity: cardFocus.opacity,
+                  transform: `scale(${cardFocus.scale.toFixed(4)})`,
+                  boxShadow: cardFocus.isActive
+                    ? `0 12px 24px -6px ${c.color}38, 0 0 0 2px ${c.color}28`
+                    : undefined,
+                }}
+              >
+                <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 13.5, fontWeight: 900, color: c.color, textAlign: "center" }}>
+                  {c.title}
+                </div>
+                {c.svg}
+                <div style={{ fontSize: 12.2, fontWeight: 700, color: LIGHT_THEME.textSecondary, textAlign: "center" }}>
+                  {c.ex}
+                </div>
+              </SurfaceCard>
+            </SpringReveal>
+          );
+        })}
       </div>
 
-      <div style={{ position: "relative" }}>
-        <div style={{ position: "absolute", left: 195, top: -44, pointerEvents: "none", zIndex: 10 }}>
-          <HandDrawnArrow
-            x1={20}
-            y1={10}
-            x2={120}
-            y2={42}
-            variant="curved"
-            curveOffset={-16}
-            color="#059669"
-            strokeWidth={3.2}
-            delay={22}
-            drawDuration={16}
-            label="فك M:M"
-            width={160}
-            height={54}
-          />
-        </div>
-        <CalloutBanner
-          delay={24}
-          icon="🧩"
-          title="تذكير مهم: علاقة M:M تُكسر دائماً بكينونة مركبة (جدول وسيط) إلى علاقتي 1:M."
-          accent="#059669"
-          bg="#ECFDF5"
-        />
-      </div>
+      <CalloutBanner
+        delay={24}
+        icon="🧩"
+        title={
+          <>
+            تذكير مهم: علاقة <Ltr accent="#059669">M:M</Ltr> تُكسر دائماً بكينونة مركبة (جدول وسيط) إلى علاقتي{" "}
+            <Ltr accent="#059669">1:M</Ltr>.
+          </>
+        }
+        accent="#059669"
+        bg="#ECFDF5"
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="فك M:M" accent="#059669" bg="#D1FAE5" />}
+      />
     </SceneShell>
   );
 };
@@ -995,7 +1147,7 @@ const Scene06Relationships = ({ from, duration }) => {
 // SCENE 07: 5 DBMS TYPES
 // =========================================================================
 const Scene07DbmsTypes = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(5, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const types = [
     {
       num: "1",
@@ -1007,13 +1159,22 @@ const Scene07DbmsTypes = ({ from, duration }) => {
       num: "2",
       name: "النظم الهرمية (Hierarchical)",
       color: "#0284C7",
-      desc: "بنية شجرية من أب وابن (Parent/Child) تدعم علاقة واحد لمتعدد (1:M) فقط.",
+      desc: (
+        <>
+          بنية شجرية من أب وابن (<Ltr accent="#0284C7">Parent/Child</Ltr>) تدعم علاقة واحد لمتعدد{" "}
+          <Ltr accent="#0284C7">1:M</Ltr> فقط.
+        </>
+      ),
     },
     {
       num: "3",
       name: "النظم الشبكية (Network)",
       color: "#059669",
-      desc: "الأقدم والأقدر على رسم علاقات متعدد لمتعدد (M:M) مباشرة كالطلاب والمساقات.",
+      desc: (
+        <>
+          الأقدم والأقدر على رسم علاقات متعدد لمتعدد <Ltr accent="#059669">M:M</Ltr> مباشرة كالطلاب والمساقات.
+        </>
+      ),
     },
     {
       num: "4",
@@ -1042,7 +1203,7 @@ const Scene07DbmsTypes = ({ from, duration }) => {
       <ProceduralSfxCue name="tick" at={14} leadFrames={2} volume={0.15} />
       <ProceduralSfxCue name="bubble" at={24} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -1051,25 +1212,29 @@ const Scene07DbmsTypes = ({ from, duration }) => {
             subtitle="من الشجرة الهرمية والشبكة القديمة إلى العلائقي المرن والشيئي المهجن."
           />
         </div>
-        <AnimatedSticker name="laptop" size={50} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="laptop" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <DoodleBracket height={110} width={24} side="right" color="#4F46E5" delay={12} />
-        <div style={{ flex: 1 }}>
-          <StaggerList
+      <StaggerList
         items={types}
         startFrame={4}
         stepFrames={7}
         gap={8}
         renderItem={(item, idx) => {
-          const active = beat % 5 === idx;
+          const focus = getFocusState(frame, duration, 5, idx, { dimOpacity: 0.34, activeScale: 1.015 });
           return (
             <SurfaceCard
               padding="10px 13px"
-              borderAccent={active ? item.color : LIGHT_THEME.cardBorder}
-              bg={active ? `${item.color}10` : "#FFFFFF"}
-              style={{ display: "flex", alignItems: "center", gap: 11 }}
+              borderAccent={focus.isActive ? item.color : LIGHT_THEME.cardBorder}
+              bg={focus.isActive ? `${item.color}10` : "#FFFFFF"}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 11,
+                opacity: focus.opacity,
+                transform: `scale(${focus.scale.toFixed(4)})`,
+                boxShadow: focus.isActive ? `0 8px 20px -6px ${item.color}36` : undefined,
+              }}
             >
               <div
                 dir="ltr"
@@ -1077,8 +1242,8 @@ const Scene07DbmsTypes = ({ from, duration }) => {
                   width: 30,
                   height: 30,
                   borderRadius: 9,
-                  background: active ? item.color : `${item.color}1C`,
-                  color: active ? "#FFFFFF" : item.color,
+                  background: focus.isActive ? item.color : `${item.color}1C`,
+                  color: focus.isActive ? "#FFFFFF" : item.color,
                   fontFamily: FONT_MONO,
                   fontWeight: 900,
                   fontSize: 15,
@@ -1100,20 +1265,14 @@ const Scene07DbmsTypes = ({ from, duration }) => {
           );
         }}
       />
-        </div>
-      </div>
 
-      <div style={{ display: "flex", justifyContent: "flex-start" }}>
-        <StickerPillTag label="العلائقي الأكثر شيوعاً" icon="check" bg="#4F46E5" delay={22} idle="boil" rotateDeg={-1} />
-      </div>
-
-      <SmartCaption
-        text="العلائقي أسهل والشيئي للوسائط"
-        keyword="العلائقي"
+      <CalloutBanner
+        delay={22}
+        icon="🏆"
+        title="الأكثر شيوعاً: العلائقي (Relational) لمرونته، والشيئي (OODB) للوسائط المتعددة."
         accent="#4F46E5"
-        badge="✓"
-        delay={18}
-        bottom={46}
+        bg="#EEF2FF"
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="5 نماذج" accent="#4F46E5" bg="#E0E7FF" />}
       />
     </SceneShell>
   );
@@ -1123,7 +1282,9 @@ const Scene07DbmsTypes = ({ from, duration }) => {
 // SCENE 08: ORGANIZATIONAL ELEMENTS & TEAM ROLES
 // =========================================================================
 const Scene08TeamRoles = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
+  const pipeFocusIdx =
+    [0, 1, 2, 3].find((idx) => getFocusState(frame, duration, 4, idx).isActive) ?? 0;
 
   const roles = [
     { role: "إدارة البيانات (Data Admin)", task: "الاستراتيجيات والسياسات وقاموس البيانات على مستوى المنظمة.", color: "#4F46E5" },
@@ -1146,7 +1307,7 @@ const Scene08TeamRoles = ({ from, duration }) => {
       <ProceduralSfxCue name="click" at={14} leadFrames={2} volume={0.15} />
       <ProceduralSfxCue name="chime" at={24} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -1154,28 +1315,13 @@ const Scene08TeamRoles = ({ from, duration }) => {
             title="العناصر التنظيمية الأربعة وأدوار الفريق"
             subtitle="الفرق الدقيق بين التخطيط الاستراتيجي، التشغيل والأمن، التصميم المنطقي، والبرمجة."
           />
-          <div style={{ marginTop: 4 }}>
-            <SocialBadge variant="verified" label="4 أدوار قيادية" color="#4F46E5" delay={14} />
-          </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <AnimatedSticker name="brain" size={46} delay={6} entrance="pop" />
-          <AvatarRailBadge
-            avatars={[
-              { initials: "DBA", bg: "#DC2626" },
-              { initials: "Des", bg: "#0284C7" },
-              { initials: "Dev", bg: "#059669" },
-              { initials: "Usr", bg: "#7C3AED" },
-            ]}
-            delay={10}
-            stagger={4}
-          />
-        </div>
+        <AnimatedSticker name="brain" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
       <PipelineNodesDiagram
         accent="#4F46E5"
-        activeIndex={beat % 4}
+        activeIndex={pipeFocusIdx}
         nodes={[
           { icon: "📋", title: "إدارة البيانات", sub: "Data Admin", color: "#4F46E5" },
           { icon: "📐", title: "منهجية النمذجة", sub: "Modeling", color: "#0284C7" },
@@ -1189,19 +1335,30 @@ const Scene08TeamRoles = ({ from, duration }) => {
         startFrame={6}
         stepFrames={6}
         gap={7}
-        renderItem={(r, idx) => (
-          <SurfaceCard
-            padding="9px 12px"
-            borderAccent={beat % 4 === idx % 4 ? r.color : `${r.color}44`}
-            bg={beat % 4 === idx % 4 ? `${r.color}0E` : "#FFFFFF"}
-            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
-          >
-            <div style={{ fontFamily: FONT_AR }}>
-              <div style={{ fontSize: 13.8, fontWeight: 900, color: r.color }}>{r.role}</div>
-              <div style={{ fontSize: 12.6, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>{r.task}</div>
-            </div>
-          </SurfaceCard>
-        )}
+        renderItem={(r, idx) => {
+          const focus = getFocusState(frame, duration, 5, idx, { dimOpacity: 0.34, activeScale: 1.015 });
+          return (
+            <SurfaceCard
+              padding="9px 12px"
+              borderAccent={focus.isActive ? r.color : `${r.color}44`}
+              bg={focus.isActive ? `${r.color}0E` : "#FFFFFF"}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 10,
+                opacity: focus.opacity,
+                transform: `scale(${focus.scale.toFixed(4)})`,
+                boxShadow: focus.isActive ? `0 8px 18px -6px ${r.color}36` : undefined,
+              }}
+            >
+              <div style={{ fontFamily: FONT_AR }}>
+                <div style={{ fontSize: 13.8, fontWeight: 900, color: r.color }}>{r.role}</div>
+                <div style={{ fontSize: 12.6, fontWeight: 700, color: LIGHT_THEME.textSecondary }}>{r.task}</div>
+              </div>
+            </SurfaceCard>
+          );
+        }}
       />
     </SceneShell>
   );
@@ -1211,7 +1368,9 @@ const Scene08TeamRoles = ({ from, duration }) => {
 // SCENE 09: PROS, CONS & INFORMATION BANKS
 // =========================================================================
 const Scene09ProsConsBank = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
+  const pipeFocusIdx =
+    [0, 1, 2, 3].find((idx) => getFocusState(frame, duration, 4, idx).isActive) ?? 0;
 
   return (
     <SceneShell
@@ -1226,7 +1385,7 @@ const Scene09ProsConsBank = ({ from, duration }) => {
       <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="shimmer" at={22} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="aha_surprised"
@@ -1235,17 +1394,13 @@ const Scene09ProsConsBank = ({ from, duration }) => {
             subtitle="6 مزايا استراتيجية مقابل 3 تحديات، وتكامل قواعد البيانات لبناء بنك المعلومات."
           />
         </div>
-        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          <AnimatedSticker name="balance_scale" size={48} delay={6} entrance="pop" />
-          <BurstBadgeSticker label="6 مزايا" sublabel="vs 3" size={76} bg="#059669" delay={16} spinSpeed={0.3} />
-          <div style={{ position: "absolute", left: -12, top: -12 }}>
-            <SparkleCluster triggerFrame={22} durationFrames={26} radius={44} color="#059669" accent="#F59E0B" />
-          </div>
-        </div>
+        <AnimatedSticker name="balance_scale" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
-      <SplitCompare
+      <FocusSplitCompare
         delay={6}
+        frame={frame}
+        duration={duration}
         left={{
           badge: "6 مزايا كبرى",
           title: "مزايا DBMS",
@@ -1272,7 +1427,7 @@ const Scene09ProsConsBank = ({ from, duration }) => {
 
       <PipelineNodesDiagram
         accent="#0284C7"
-        activeIndex={beat % 4}
+        activeIndex={pipeFocusIdx}
         nodes={[
           { icon: "🌐", title: "شبكة معلومات", sub: "Info Network", color: "#4F46E5" },
           { icon: "🏛️", title: "بنك المعلومات", sub: "Info Bank", color: "#0284C7" },
@@ -1287,15 +1442,7 @@ const Scene09ProsConsBank = ({ from, duration }) => {
         title="أمثلة بنوك المعلومات: بنك نيويورك تايمز وبنك معلومات الأمانة لجامعة الدول العربية."
         accent="#4F46E5"
         bg="#EEF2FF"
-      />
-
-      <SmartCaption
-        text="ست مزايا وتكامل بنوك المعلومات"
-        keyword="ست مزايا"
-        accent="#059669"
-        badge="✓"
-        delay={16}
-        bottom={46}
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="6 مزايا vs 3" accent="#059669" bg="#D1FAE5" />}
       />
     </SceneShell>
   );
@@ -1305,7 +1452,7 @@ const Scene09ProsConsBank = ({ from, duration }) => {
 // SCENE 10: DISTANCE LEARNING CASE STUDY (FIG 1-10)
 // =========================================================================
 const Scene10CaseStudy = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const entities = [
     { ar: "الطالب", en: "Student", x: 35, y: 20, col: "#4F46E5" },
     { ar: "الأستاذ", en: "Professor", x: 245, y: 20, col: "#0284C7" },
@@ -1343,7 +1490,7 @@ const Scene10CaseStudy = ({ from, duration }) => {
       <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="chime" at={24} leadFrames={2} volume={0.15} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="aha_surprised"
@@ -1351,39 +1498,36 @@ const Scene10CaseStudy = ({ from, duration }) => {
             title="نظام التعليم عن بعد — من الفكرة إلى ERD"
             subtitle="تحديد الكينونات الست، أنواع البيانات في الأعمدة، والعلاقات الاثنتي عشرة."
           />
-          <div style={{ marginTop: 4 }}>
-            <StickerPillTag label="6 كيانات · 12 علاقة" icon="zap" bg="#059669" delay={16} idle="boil" rotateDeg={-1} />
-          </div>
         </div>
-        <AnimatedSticker name="graduation_cap" size={52} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="graduation_cap" size={48} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
       </div>
 
       <SurfaceCard borderAccent="#05966944" padding="10px 12px">
-        <svg viewBox="0 0 620 185" style={{ width: "100%", height: 175, display: "block" }}>
+        <svg viewBox="0 0 620 185" style={{ width: "100%", height: 175, display: "block", direction: "ltr" }}>
           <line x1="165" y1="44" x2="245" y2="44" stroke="#4F46E5" strokeWidth="2.5" strokeDasharray="5 4" />
           <line x1="375" y1="44" x2="455" y2="44" stroke="#0284C7" strokeWidth="2.5" strokeDasharray="5 4" />
           <line x1="310" y1="68" x2="100" y2="120" stroke="#7C3AED" strokeWidth="2.2" />
           <line x1="375" y1="144" x2="455" y2="144" stroke="#DC2626" strokeWidth="2.5" />
           <rect x="180" y="18" width="50" height="20" rx="6" fill="#EEF2FF" />
-          <text x="205" y="32" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#4F46E5">M:M</text>
+          <text x="205" y="32" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#4F46E5" style={{ direction: "ltr", unicodeBidi: "isolate" }}>M:M</text>
           <rect x="172" y="79" width="50" height="20" rx="6" fill="#F5F3FF" />
-          <text x="197" y="93" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#7C3AED">1:M</text>
+          <text x="197" y="93" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#7C3AED" style={{ direction: "ltr", unicodeBidi: "isolate" }}>1:M</text>
           <rect x="392" y="120" width="46" height="20" rx="6" fill="#FEE2E2" />
-          <text x="415" y="134" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#DC2626">1:1</text>
+          <text x="415" y="134" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#DC2626" style={{ direction: "ltr", unicodeBidi: "isolate" }}>1:1</text>
 
           {entities.map((ent, idx) => {
-            const hi = beat % 4 === idx % 4;
+            const entFocus = getFocusState(frame, duration, 6, idx, { dimOpacity: 0.35 });
             return (
-              <g key={ent.en}>
+              <g key={ent.en} opacity={entFocus.opacity}>
                 <rect
                   x={ent.x}
                   y={ent.y}
                   width="130"
                   height="48"
                   rx="10"
-                  fill={hi ? `${ent.col}18` : "#FFFFFF"}
+                  fill={entFocus.isActive ? `${ent.col}18` : "#FFFFFF"}
                   stroke={ent.col}
-                  strokeWidth={hi ? "3" : "2"}
+                  strokeWidth={entFocus.isActive ? "3.2" : "2"}
                 />
                 <text x={ent.x + 65} y={ent.y + 22} textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#0F172A">
                   {ent.ar}
@@ -1423,7 +1567,12 @@ const Scene10CaseStudy = ({ from, duration }) => {
       <CalloutBanner
         delay={20}
         icon="🔗"
-        title="العلاقات المحورية: الطالب والأستاذ M:M | الأستاذ والمحاضرة 1:M | المدير والحاسوب 1:1."
+        title={
+          <>
+            العلاقات المحورية: الطالب والأستاذ <Ltr accent="#059669">M:M</Ltr> | الأستاذ والمحاضرة{" "}
+            <Ltr accent="#059669">1:M</Ltr> | المدير والحاسوب <Ltr accent="#059669">1:1</Ltr>.
+          </>
+        }
         accent="#059669"
         bg="#ECFDF5"
       />
@@ -1435,12 +1584,60 @@ const Scene10CaseStudy = ({ from, duration }) => {
 // SCENE 11: DR. AMIRA SECTION EXAM PROBLEM (UNIVERSITY ERD)
 // =========================================================================
 const Scene11AmiraUniversityERD = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
+  const slot0 = getFocusState(frame, duration, 4, 0, { dimOpacity: 0.3 });
+  const slot1 = getFocusState(frame, duration, 4, 1, { dimOpacity: 0.3 });
+  const slot2 = getFocusState(frame, duration, 4, 2, { dimOpacity: 0.3 });
+  const slot3 = getFocusState(frame, duration, 4, 3, { dimOpacity: 0.3 });
+
+  const drOpacity = Math.max(slot0.opacity, slot1.opacity, slot2.opacity);
+  const drActive = slot0.isActive || slot1.isActive || slot2.isActive;
+  const stuOpacity = Math.max(slot0.opacity, slot2.opacity, slot3.opacity);
+  const stuActive = slot0.isActive || slot2.isActive || slot3.isActive;
+
+  const legendItems = [
+    {
+      id: "dept",
+      label: (
+        <>
+          🔑 <span dir="ltr" style={{ display: "inline-block", unicodeBidi: "isolate" }}>1:M</span> القسم والمفتاح
+        </>
+      ),
+      color: "#4F46E5",
+      focus: slot0,
+    },
+    {
+      id: "course",
+      label: (
+        <>
+          🎓 <span dir="ltr" style={{ display: "inline-block", unicodeBidi: "isolate" }}>1:M</span> الدكتور←مادة
+        </>
+      ),
+      color: "#059669",
+      focus: slot1,
+    },
+    {
+      id: "mm",
+      label: (
+        <>
+          🔗 <span dir="ltr" style={{ display: "inline-block", unicodeBidi: "isolate" }}>M:M</span> طالب↔دكتور
+        </>
+      ),
+      color: "#D97706",
+      focus: slot2,
+    },
+    {
+      id: "attrs",
+      label: "📞 مركبة ومتعددة",
+      color: "#7C3AED",
+      focus: slot3,
+    },
+  ];
 
   return (
     <SceneShell
       mood="warning_pitfall"
-      sectionTitle="مسألة د. أميرة المهمة جداً (ERD الجامعة)"
+      sectionTitle="مسألة الجامعة (ERD)"
       sceneNum={11}
       from={from}
       duration={duration}
@@ -1450,7 +1647,7 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
       <ProceduralSfxCue name="alert" at={20} leadFrames={2} volume={0.17} />
       <ProceduralSfxCue name="success" at={30} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="warning_pitfall"
@@ -1458,116 +1655,186 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
             title="مسألة الجامعة: 4 كينونات وصفات مركبة ومتعددة"
             subtitle="ارسم 4 مستطيلات، ضع خطاً تحت المفاتيح الأساسية، وميّز العنوان المركب والهواتف المتعددة."
           />
-          <div style={{ marginTop: 4 }}>
-            <SocialBadge variant="live" label="هام جداً للامتحان" count="ERD" color="#DC2626" delay={8} />
-          </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
-          <div style={{ display: "flex", gap: 4 }}>
-            <AnimatedSticker name="police_light" size={44} delay={4} entrance="pop" />
-            <AnimatedSticker name="fire" size={44} delay={12} entrance="pop" />
-          </div>
-          <StampSticker
-            text="هام للامتحان"
-            subtext="DR. AMIRA"
-            color="#DC2626"
-            icon="alert"
-            rotateDeg={-6}
-            delay={20}
-          />
-        </div>
+        <AnimatedSticker name="fire" size={46} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
-      <HeroStage accent="#DC2626" bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.005} style={{ position: "relative" }}>
-        <CircularSpotlightLoupe x={106} y={202} radius={42} color="#DC2626" delay={26} pulse />
-        <div style={{ position: "absolute", left: 132, top: 210, pointerEvents: "none" }}>
-          <PointerTapSticker tapFrame={34} delay={24} color="#DC2626" size={34} />
-        </div>
-        <div style={{ position: "absolute", left: 210, top: 215, pointerEvents: "none" }}>
-          <HandDrawnArrow
-            x1={150}
-            y1={28}
-            x2={20}
-            y2={28}
-            variant="curved"
-            curveOffset={-14}
-            color="#7C3AED"
-            strokeWidth={3}
-            delay={28}
-            drawDuration={16}
-            label="متعددة"
-            width={170}
-            height={52}
-          />
-        </div>
-        <svg viewBox="0 0 620 278" style={{ width: "100%", height: 268, display: "block" }}>
-          {/* Relationships lines: 4 exact relationships across 4 entities */}
-          <line x1="158" y1="82" x2="452" y2="82" stroke="#0284C7" strokeWidth="2.5" />
-          <line x1="100" y1="106" x2="100" y2="178" stroke="#7C3AED" strokeWidth="2.5" />
-          <line x1="510" y1="106" x2="510" y2="178" stroke="#059669" strokeWidth="2.5" />
-          <line x1="170" y1="190" x2="452" y2="92" stroke="#D97706" strokeWidth="2.5" />
+      <HeroStage accent="#DC2626" bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.005}>
+        <svg viewBox="0 0 620 296" style={{ width: "100%", height: 282, display: "block", direction: "ltr" }}>
+          {/* Relationships lines & diamonds with Focus/Dim choreography */}
+          <g opacity={slot0.opacity}>
+            <line x1="158" y1="80" x2="452" y2="80" stroke="#0284C7" strokeWidth={slot0.isActive ? "3" : "2.4"} />
+            <line x1="100" y1="104" x2="100" y2="178" stroke="#7C3AED" strokeWidth={slot0.isActive ? "3" : "2.4"} />
+            <ellipse cx="100" cy="22" rx="46" ry="13" fill="#FEF3C7" stroke="#D97706" strokeWidth={slot0.isActive ? "2.4" : "1.8"} />
+            <text x="100" y="26" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#92400E" textDecoration="underline">كود القسم</text>
+            <line x1="100" y1="35" x2="100" y2="56" stroke="#D97706" strokeWidth="1.8" />
+            <polygon points="100,119 148,141 100,163 52,141" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2.2" />
+            <text x="100" y="145" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#5B21B6" style={{ direction: "rtl" }}>
+              ينتمي <tspan style={{ direction: "ltr", unicodeBidi: "isolate" }}>(1:M)</tspan>
+            </text>
+            <polygon points="305,56 353,80 305,104 257,80" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2.2" />
+            <text x="305" y="84" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#0369A1" style={{ direction: "rtl" }}>
+              يعمل <tspan style={{ direction: "ltr", unicodeBidi: "isolate" }}>(1:M)</tspan>
+            </text>
+          </g>
 
-          {/* Composite Address attached to Student */}
-          <line x1="62" y1="195" x2="26" y2="238" stroke="#0F172A" strokeWidth="1.5" />
-          <line x1="26" y1="238" x2="10" y2="264" stroke="#0F172A" strokeWidth="1.3" />
-          <line x1="26" y1="238" x2="58" y2="264" stroke="#0F172A" strokeWidth="1.3" />
-          <ellipse cx="44" cy="238" rx="34" ry="12" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.8" />
-          <text x="44" y="242" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10.5" fontWeight="900" fill="#0369A1">العنوان</text>
-          <ellipse cx="22" cy="266" rx="20" ry="9" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.5" />
-          <text x="22" y="269" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9" fontWeight="700" fill="#0F172A">شارع</text>
-          <ellipse cx="66" cy="266" rx="20" ry="9" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.5" />
-          <text x="66" y="269" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9" fontWeight="700" fill="#0F172A">مدينة</text>
+          <g opacity={slot1.opacity}>
+            <line x1="510" y1="104" x2="510" y2="178" stroke="#059669" strokeWidth={slot1.isActive ? "3" : "2.4"} />
+            <polygon points="510,119 558,141 510,163 462,141" fill="#ECFDF5" stroke="#059669" strokeWidth="2.2" />
+            <text x="510" y="145" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#065F46" style={{ direction: "rtl" }}>
+              يشرح <tspan style={{ direction: "ltr", unicodeBidi: "isolate" }}>(1:M)</tspan>
+            </text>
+          </g>
 
-          {/* Multivalued Phones attached to Student */}
-          <line x1="138" y1="226" x2="174" y2="250" stroke="#7C3AED" strokeWidth="1.6" />
-          <ellipse cx="188" cy="256" rx="44" ry="14" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.8" />
-          <ellipse cx="188" cy="256" rx="37" ry="10" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.4" />
-          <text x="188" y="259" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9.5" fontWeight="900" fill="#6D28D9">أرقام الهاتف</text>
+          <g opacity={slot2.opacity}>
+            <line x1="168" y1="186" x2="452" y2="92" stroke="#D97706" strokeWidth={slot2.isActive ? "3.2" : "2.4"} />
+            <polygon points="310,115 362,139 310,163 258,139" fill="#FEF3C7" stroke="#D97706" strokeWidth={slot2.isActive ? "2.8" : "2.2"} />
+            <text x="310" y="143" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#92400E" style={{ direction: "rtl" }}>
+              يدرس <tspan style={{ direction: "ltr", unicodeBidi: "isolate" }}>(M:M)</tspan>
+            </text>
+          </g>
 
-          {/* PK Attribute linked to Department */}
-          <ellipse cx="100" cy="22" rx="44" ry="13" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" />
-          <text x="100" y="26" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#92400E" textDecoration="underline">كود القسم</text>
-          <line x1="100" y1="35" x2="100" y2="58" stroke="#D97706" strokeWidth="1.5" />
+          {/* Composite Address & Multivalued Phones attached cleanly below Student */}
+          <g opacity={slot3.opacity}>
+            <line x1="78" y1="226" x2="56" y2="239" stroke="#0284C7" strokeWidth="1.8" />
+            <line x1="40" y1="260" x2="24" y2="272" stroke="#0284C7" strokeWidth="1.5" />
+            <line x1="70" y1="260" x2="86" y2="272" stroke="#0284C7" strokeWidth="1.5" />
+            <ellipse
+              cx="56"
+              cy="250"
+              rx="34"
+              ry="11"
+              fill={slot3.isActive ? "#BAE6FD" : "#E0F2FE"}
+              stroke="#0284C7"
+              strokeWidth={slot3.isActive ? "2.4" : "1.8"}
+            />
+            <text x="56" y="253.5" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10.5" fontWeight="900" fill="#0369A1">العنوان</text>
+            <ellipse cx="24" cy="282" rx="21" ry="10" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.6" />
+            <text x="24" y="285" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9.5" fontWeight="700" fill="#0F172A">شارع</text>
+            <ellipse cx="86" cy="282" rx="21" ry="10" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.6" />
+            <text x="86" y="285" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="9.5" fontWeight="700" fill="#0F172A">مدينة</text>
 
-          {/* Diamond: Dept -> Students (1:M) */}
-          <polygon points="100,122 146,144 100,166 54,144" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2" />
-          <text x="100" y="148" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#5B21B6">ينتمي (1:M)</text>
-
-          {/* Diamond: Dept -> Doctors (1:M) */}
-          <polygon points="305,58 351,82 305,106 259,82" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2" />
-          <text x="305" y="86" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#0369A1">يعمل (1:M)</text>
-
-          {/* Diamond: Doctors -> Courses (1:M) */}
-          <polygon points="510,122 558,144 510,166 462,144" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
-          <text x="510" y="148" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#065F46">يشرح (1:M)</text>
-
-          {/* Diamond: Student <-> Doctors (M:M) */}
-          <polygon points="305,120 356,144 305,168 254,144" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.2" />
-          <text x="305" y="148" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#92400E">يدرس (M:M)</text>
+            <line x1="144" y1="226" x2="180" y2="251" stroke="#7C3AED" strokeWidth={slot3.isActive ? "2.4" : "1.8"} />
+            <ellipse
+              cx="214"
+              cy="262"
+              rx="48"
+              ry="15"
+              fill={slot3.isActive ? "#EDE9FE" : "#F5F3FF"}
+              stroke="#7C3AED"
+              strokeWidth={slot3.isActive ? "2.6" : "1.8"}
+            />
+            <ellipse cx="214" cy="262" rx="40" ry="11" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.6" />
+            <text x="214" y="265.5" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="10" fontWeight="900" fill="#6D28D9">أرقام الهاتف</text>
+          </g>
 
           {/* 4 Exact Entities */}
-          <rect x="42" y="58" width="116" height="48" rx="10" fill={beat % 4 === 0 ? "#EEF2FF" : "#FFFFFF"} stroke="#4F46E5" strokeWidth="2.6" />
-          <text x="100" y="80" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#1E1B4B">القسم العلمي</text>
-          <text x="100" y="97" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#4F46E5" textDecoration="underline">Dept_ID</text>
+          <g opacity={slot0.opacity}>
+            <rect
+              x="42"
+              y="56"
+              width="116"
+              height="48"
+              rx="10"
+              fill={slot0.isActive ? "#EEF2FF" : "#FFFFFF"}
+              stroke="#4F46E5"
+              strokeWidth={slot0.isActive ? "3.2" : "2.4"}
+            />
+            <text x="100" y="78" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#1E1B4B">القسم العلمي</text>
+            <text x="100" y="95" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#4F46E5" textDecoration="underline">Dept_ID</text>
+          </g>
 
-          <rect x="452" y="58" width="116" height="48" rx="10" fill={beat % 4 === 1 ? "#ECFDF5" : "#FFFFFF"} stroke="#059669" strokeWidth="2.6" />
-          <text x="510" y="80" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#064E3B">الدكتور</text>
-          <text x="510" y="97" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#059669" textDecoration="underline">Doc_ID</text>
+          <g opacity={drOpacity}>
+            <rect
+              x="452"
+              y="56"
+              width="116"
+              height="48"
+              rx="10"
+              fill={drActive ? "#ECFDF5" : "#FFFFFF"}
+              stroke="#059669"
+              strokeWidth={drActive ? "3.2" : "2.4"}
+            />
+            <text x="510" y="78" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#064E3B">الدكتور</text>
+            <text x="510" y="95" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#059669" textDecoration="underline">Doc_ID</text>
+          </g>
 
-          <rect x="42" y="178" width="128" height="48" rx="10" fill={beat % 4 === 2 ? "#FEF2F2" : "#FFFFFF"} stroke="#DC2626" strokeWidth="2.6" />
-          <text x="106" y="200" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#7F1D1D">الطالب</text>
-          <text x="106" y="217" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#DC2626" textDecoration="underline">Student_ID</text>
+          <g opacity={stuOpacity}>
+            <rect
+              x="42"
+              y="178"
+              width="128"
+              height="48"
+              rx="10"
+              fill={stuActive ? "#FEF2F2" : "#FFFFFF"}
+              stroke="#DC2626"
+              strokeWidth={stuActive ? "3.2" : "2.4"}
+            />
+            <text x="106" y="200" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#7F1D1D">الطالب</text>
+            <text x="106" y="217" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#DC2626" textDecoration="underline">Student_ID</text>
+          </g>
 
-          <rect x="442" y="178" width="136" height="48" rx="10" fill={beat % 4 === 3 ? "#E0F2FE" : "#FFFFFF"} stroke="#0284C7" strokeWidth="2.6" />
-          <text x="510" y="200" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#0C4A6E">المادة الدراسية</text>
-          <text x="510" y="217" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#0284C7" textDecoration="underline">Course_ID · Hours</text>
+          <g opacity={slot1.opacity}>
+            <rect
+              x="442"
+              y="178"
+              width="136"
+              height="48"
+              rx="10"
+              fill={slot1.isActive ? "#E0F2FE" : "#FFFFFF"}
+              stroke="#0284C7"
+              strokeWidth={slot1.isActive ? "3.2" : "2.4"}
+            />
+            <text x="510" y="200" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#0C4A6E">المادة الدراسية</text>
+            <text x="510" y="217" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#0284C7" textDecoration="underline">Course_ID · Hours</text>
+          </g>
         </svg>
+
+        <div
+          dir="rtl"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 6,
+            marginTop: 8,
+            paddingTop: 8,
+            borderTop: "1px dashed #E2E8F0",
+            fontFamily: FONT_AR,
+          }}
+        >
+          {legendItems.map((leg) => (
+            <div
+              key={leg.id}
+              style={{
+                flex: 1,
+                textAlign: "center",
+                fontSize: 11.5,
+                fontWeight: 900,
+                padding: "4px 6px",
+                borderRadius: 999,
+                background: leg.focus.isActive ? leg.color : `${leg.color}12`,
+                color: leg.focus.isActive ? "#FFFFFF" : leg.color,
+                border: `1.5px solid ${leg.color}${leg.focus.isActive ? "" : "44"}`,
+                opacity: leg.focus.isActive ? 1 : 0.65,
+              }}
+            >
+              {leg.label}
+            </div>
+          ))}
+        </div>
       </HeroStage>
 
       <CalloutBanner
         delay={18}
         icon="📝"
-        title="العلاقات الأربع: القسم←طلاب (1:M) | القسم←دكاترة (1:M) | الدكتور←مواد (1:M) | الطالب↔دكاترة (M:M)."
+        title={
+          <>
+            العلاقات الأربع: القسم←طلاب <Ltr accent="#DC2626">1:M</Ltr> | القسم←دكاترة{" "}
+            <Ltr accent="#DC2626">1:M</Ltr> | الدكتور←مواد <Ltr accent="#DC2626">1:M</Ltr> | الطالب↔دكاترة{" "}
+            <Ltr accent="#DC2626">M:M</Ltr>.
+          </>
+        }
         accent="#DC2626"
         bg="#FEF2F2"
       />
@@ -1579,7 +1846,7 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
 // SCENE 12: DR. BASMA SHEET Q1-Q10
 // =========================================================================
 const Scene12SheetBasma = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(3, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const qaCards = [
     {
       q: "أقرب مستوى للمستخدم vs المصمم vs نظام التشغيل؟",
@@ -1593,7 +1860,12 @@ const Scene12SheetBasma = ({ from, duration }) => {
     },
     {
       q: "كيف نرسم العلاقة ونوضح درجتها في نموذج ERD؟",
-      a: "الشكل دائماً معين، ونكتب الدرجة (1:1 أو 1:M أو M:M) فوق الخطوط.",
+      a: (
+        <>
+          الشكل دائماً معين، ونكتب الدرجة (<Ltr accent="#059669">1:1</Ltr> أو{" "}
+          <Ltr accent="#059669">1:M</Ltr> أو <Ltr accent="#059669">M:M</Ltr>) فوق الخطوط.
+        </>
+      ),
       color: "#059669",
     },
   ];
@@ -1611,7 +1883,7 @@ const Scene12SheetBasma = ({ from, duration }) => {
       <ProceduralSfxCue name="tick" at={14} leadFrames={2} volume={0.15} />
       <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -1628,7 +1900,7 @@ const Scene12SheetBasma = ({ from, duration }) => {
             subtitle="الأسئلة المباشرة حول المستويات الثلاثة والعلاقات الدائرية وترميز المعين."
           />
         </div>
-        <AnimatedSticker name="magnifying_glass" size={50} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="magnifying_glass" size={48} delay={6} entrance="pop" style={{ flexShrink: 0 }} />
       </div>
 
       <StaggerList
@@ -1637,13 +1909,18 @@ const Scene12SheetBasma = ({ from, duration }) => {
         stepFrames={10}
         gap={12}
         renderItem={(item, idx) => {
-          const hi = beat % 3 === idx;
+          const focus = getFocusState(frame, duration, 3, idx, { dimOpacity: 0.34, activeScale: 1.015 });
           return (
             <SurfaceCard
               padding="14px 16px"
-              borderAccent={hi ? item.color : `${item.color}44`}
-              bg={hi ? `${item.color}10` : "#FFFFFF"}
-              style={{ fontFamily: FONT_AR }}
+              borderAccent={focus.isActive ? item.color : `${item.color}44`}
+              bg={focus.isActive ? `${item.color}10` : "#FFFFFF"}
+              style={{
+                fontFamily: FONT_AR,
+                opacity: focus.opacity,
+                transform: `scale(${focus.scale.toFixed(4)})`,
+                boxShadow: focus.isActive ? `0 10px 22px -6px ${item.color}36` : undefined,
+              }}
             >
               <div style={{ fontSize: 15.5, fontWeight: 900, color: item.color, marginBottom: 6 }}>
                 ❓ {item.q}
@@ -1662,7 +1939,13 @@ const Scene12SheetBasma = ({ from, duration }) => {
         accent="#0284C7"
         badge="✓"
         delay={18}
-        bottom={46}
+        style={{
+          position: "relative",
+          bottom: "auto",
+          left: "auto",
+          right: "auto",
+          marginTop: "auto",
+        }}
       />
     </SceneShell>
   );
@@ -1672,12 +1955,16 @@ const Scene12SheetBasma = ({ from, duration }) => {
 // SCENE 13: CHAPTER 1 COMPARISONS & ROLES (Q11-Q16)
 // =========================================================================
 const Scene13Comparisons = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, Math.max(3, Math.round(duration / 60)));
+  const frame = useCurrentFrame();
   const comparisons = [
     {
       badge: "المقارنة 1",
       title: "الهرمي (Hierarchical) مقابل العلائقي (Relational)",
-      body: "بنية شجرية محدودة المرونة (1:M فقط) مقابل جداول ثنائية الأبعاد مرنة وشائعة حديثاً.",
+      body: (
+        <>
+          بنية شجرية محدودة المرونة (<Ltr accent="#4F46E5">1:M</Ltr> فقط) مقابل جداول ثنائية الأبعاد مرنة وشائعة حديثاً.
+        </>
+      ),
       color: "#4F46E5",
     },
     {
@@ -1707,7 +1994,7 @@ const Scene13Comparisons = ({ from, duration }) => {
       <ProceduralSfxCue name="tick" at={14} leadFrames={2} volume={0.15} />
       <ProceduralSfxCue name="bubble" at={22} leadFrames={2} volume={0.16} />
 
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="concept_thinking"
@@ -1716,7 +2003,7 @@ const Scene13Comparisons = ({ from, duration }) => {
             subtitle="اربط كلمات المفتاح الامتحانية بكل نموذج ودور تنظيمي."
           />
         </div>
-        <AnimatedSticker name="monocle" size={50} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
+        <AnimatedSticker name="monocle" size={48} delay={6} entrance="tumble" style={{ flexShrink: 0 }} />
       </div>
 
       <StaggerList
@@ -1725,13 +2012,18 @@ const Scene13Comparisons = ({ from, duration }) => {
         stepFrames={10}
         gap={12}
         renderItem={(c, idx) => {
-          const active = beat % 3 === idx;
+          const focus = getFocusState(frame, duration, 3, idx, { dimOpacity: 0.34, activeScale: 1.015 });
           return (
             <SurfaceCard
               padding="13px 16px"
-              borderAccent={active ? c.color : `${c.color}44`}
-              bg={active ? `${c.color}0F` : "#FFFFFF"}
-              style={{ fontFamily: FONT_AR }}
+              borderAccent={focus.isActive ? c.color : `${c.color}44`}
+              bg={focus.isActive ? `${c.color}0F` : "#FFFFFF"}
+              style={{
+                fontFamily: FONT_AR,
+                opacity: focus.opacity,
+                transform: `scale(${focus.scale.toFixed(4)})`,
+                boxShadow: focus.isActive ? `0 10px 22px -6px ${c.color}36` : undefined,
+              }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
                 <span
@@ -1756,7 +2048,7 @@ const Scene13Comparisons = ({ from, duration }) => {
         }}
       />
 
-      <div style={{ display: "flex", justifyContent: "center" }}>
+      <div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}>
         <StickyNoteSticker
           title="قاعدة حسم المقالي"
           palette="sunburst"
@@ -1797,7 +2089,7 @@ const Scene14SummaryOutro = ({ from, duration }) => {
       <ProceduralSfxCue name="shimmer" at={18} leadFrames={2} volume={0.16} />
       <ProceduralSfxCue name="success" at={22} leadFrames={2} volume={0.17} />
 
-      <div style={{ position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+      <div dir="rtl" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
           <HeroHeader
             mood="hook_excited"
@@ -1805,35 +2097,35 @@ const Scene14SummaryOutro = ({ from, duration }) => {
             title="تم تغطية الفصل الأول بنسبة 100%"
             subtitle="قبل الانتقال إلى بنك الأسئلة التفاعلي، تأكد من تثبيت الركائز الأربع:"
           />
-          <div style={{ marginTop: 4 }}>
-            <SocialBadge variant="verified" label="100% مكتمل" color="#059669" delay={14} />
+        </div>
+        <div
+          style={{
+            position: "relative",
+            width: 52,
+            height: 52,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", pointerEvents: "none" }}>
+            <ConfettiBurst triggerFrame={18} durationFrames={36} spread={110} />
           </div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          <ProgressRingSticker percent={100} label="الفصل ١" size={84} color="#10B981" delay={10} />
-          <AnimatedSticker name="trophy" size={54} delay={6} entrance="pop" />
-        </div>
-        <div style={{ position: "absolute", left: 40, top: 20, pointerEvents: "none" }}>
-          <ConfettiBurst triggerFrame={18} durationFrames={36} spread={130} />
-          <SparkleCluster triggerFrame={20} durationFrames={30} radius={64} color="#10B981" accent="#F59E0B" />
+          <AnimatedSticker name="trophy" size={50} delay={6} entrance="pop" />
         </div>
       </div>
 
       <StepChecklist steps={pillars} activeIdx={3} accent="#4F46E5" startFrame={6} stepFrames={8} />
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <CalloutBanner
-            delay={24}
-            icon="🚀"
-            title="الفيديو القادم (فيديو ٢): مقدمة شاملة إلى لغة SQL وإصداراتها وأقسامها الأربعة!"
-            accent="#059669"
-            bg="#ECFDF5"
-            pill={<PulseBadge label="إلى الاختبار ↓" accent="#7C3AED" bg="#EDE9FE" />}
-          />
-        </div>
-        <AnimatedSticker name="rocket" size={54} delay={16} entrance="tumble" style={{ flexShrink: 0 }} />
-      </div>
+      <CalloutBanner
+        delay={24}
+        icon="🚀"
+        title="الفيديو القادم (فيديو ٢): مقدمة شاملة إلى لغة SQL وإصداراتها وأقسامها الأربعة!"
+        accent="#059669"
+        bg="#ECFDF5"
+        pill={<PulseBadge style={{ whiteSpace: "nowrap", flexShrink: 0 }} label="إلى الاختبار ↓" accent="#7C3AED" bg="#EDE9FE" />}
+      />
     </SceneShell>
   );
 };
@@ -2028,19 +2320,40 @@ const QuizQuestionWrapper = ({ item, qFrames, cdFrames, globalStart }) => {
           cdFrames={cdFrames}
           countdownSec={4}
         />
+        <div
+          dir="rtl"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            minHeight: 46,
+            marginTop: 2,
+            fontFamily: FONT_AR,
+          }}
+        >
+          {frame < revealFrame ? (
+            <>
+              <AnimatedSticker name="thinking" size={38} delay={4} entrance="pop" />
+              <span style={{ fontSize: 13.5, fontWeight: 700, color: "#6D28D9" }}>
+                فكّر سريعاً واختر إجابتك قبل انتهاء العدّاد
+              </span>
+            </>
+          ) : (
+            <div style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 10 }}>
+              <div style={{ position: "relative", width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", pointerEvents: "none" }}>
+                  <ConfettiBurst triggerFrame={revealFrame} durationFrames={30} spread={95} seed={item.id * 17 + 7} />
+                </div>
+                <AnimatedSticker name="check_mark" size={40} delay={revealFrame} entrance="pop" />
+              </div>
+              <span style={{ fontSize: 14, fontWeight: 900, color: "#047857" }}>
+                أحسنت! ثبّت القاعدة في ذهنك
+              </span>
+            </div>
+          )}
+        </div>
       </SceneStage>
-      <div style={{ position: "absolute", left: 36, bottom: 72, pointerEvents: "none", zIndex: 18 }}>
-        <AnimatedSticker name="thinking" size={44} delay={4} exitFrame={Math.max(8, revealFrame - 6)} entrance="pop" />
-      </div>
-      <div style={{ position: "absolute", left: 36, bottom: 72, width: 48, height: 48, pointerEvents: "none", zIndex: 18 }}>
-        <AnimatedSticker name="check_mark" size={48} delay={revealFrame} entrance="pop" />
-        <div style={{ position: "absolute", left: -120, top: -120, pointerEvents: "none" }}>
-          <ConfettiBurst triggerFrame={revealFrame} durationFrames={30} spread={120} seed={item.id * 17 + 7} />
-        </div>
-        <div style={{ position: "absolute", left: 24, top: 24, pointerEvents: "none" }}>
-          <SparkleCluster triggerFrame={revealFrame} durationFrames={26} radius={44} color="#10B981" accent="#F59E0B" />
-        </div>
-      </div>
       <ProceduralSfxCue name="pop" at={revealFrame} leadFrames={2} volume={0.15} />
       <StudioFinishOverlay />
     </AbsoluteFill>
@@ -2071,10 +2384,8 @@ const Scene15QuizBank = ({ cfg }) => {
           subtitle="صح أم خطأ، اختيار من متعدد، ومسائل ERD ومفاتيح الجداول العملية."
         />
         <OrbitalDepthBackdrop accent="#7C3AED" secondary="#F59E0B" />
-        <div style={{ position: "absolute", top: 112, left: 48, right: 48, display: "flex", justifyContent: "space-between", alignItems: "center", pointerEvents: "none", zIndex: 18 }}>
-          <AnimatedSticker name="target" size={62} delay={8} entrance="pop" />
-          <RibbonBannerSticker text="تحدي بنك الأسئلة" subtext="14 Qs" palette="violetPop" delay={12} rotateDeg={-1} />
-          <AnimatedSticker name="alarm_clock" size={56} delay={16} entrance="tumble" />
+        <div style={{ position: "absolute", top: 124, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 18 }}>
+          <AnimatedSticker name="target" size={56} delay={8} entrance="pop" />
         </div>
         <ProceduralSfxCue name="shimmer" at={6} leadFrames={0} volume={0.16} />
         <UniversalChrome

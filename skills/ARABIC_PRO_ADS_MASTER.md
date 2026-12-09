@@ -87,3 +87,22 @@ All future ads and explainer videos MUST inherit the visual and audio standards 
   - **12 procedural WAV SFX** (`whoosh_fast`, `whoosh_soft`, `swoosh_in`, `pop`, `bubble`, `tick`, `click`, `chime`, `success`, `alert`, `error_soft`, `shimmer`) + **3 seamless ambient WAV background loops** (`bg_tech_clean.wav`, `bg_explainer_calm.wav`, `bg_upbeat_ad.wav`), plus **95 studio MP3 SFX** and **8 VO-safe MP3 beds** in `AudioKit.jsx`.
   - **CRITICAL VO-Clarity Rule:** Background music loops (`remotion/public/music/*.wav` / `*.mp3`) MUST always stay at very low volume (**`0.06`–`0.10`**) so the Arabic voiceover remains 100% clear (SFX at `0.14–0.20`, VO at `1.0`).
   - Strictly keep `remotion/public/audio/` reserved for Gemini TTS VO `.wav` clips only.
+
+---
+
+## Zero-Overlap Layout Rule (Mandatory for All Explainers & Ads)
+
+To prevent V2 stickers, callout pills, hand-drawn arrows, and captions from colliding with dense diagrams, ERD schemas, tables, or Arabic typography:
+
+1. **NO Floating Overlays Over Text or Diagrams:**
+   - NEVER place `position: "absolute"` callout pills, `HandDrawnArrow`, `HandDrawnCircle`, `CircularSpotlightLoupe`, `PointerTapSticker`, `HandTapGesture`, `SmartCaption`, or stickers on top of existing cards, tables, banners, or ERD nodes.
+   - Any caption or legend (`SmartCaption`, badge pills, ERD legend chips) MUST sit in normal flex/grid flow inside dedicated whitespace zones below or beside the content—never overlapping it.
+2. **Focus/Dim Choreography Instead of Slapping Pills:**
+   - When highlighting a specific card, comparison column, or ERD concept (e.g., `M:M`, `PK/FK`, or multivalued attributes), smoothly dim non-active cards/nodes (`opacity: 0.25–0.35`, `scale: 0.985`) and elevate the active item (`opacity: 1.0`, `scale: 1.015–1.025`, crisp accent border and soft shadow) over a clamped `10`-frame ease—or place callouts/pills strictly inside built-in flex slots (`CalloutBanner.pill`) or dedicated margin legend strips.
+3. **Clean Header & Vertical Breathing Room (`720x900` 4:5):**
+   - Keep top scene headers uncluttered: **max 1 small badge** (via `HeroHeader`) **+ 1 subtle corner sticker** (`<= 50px`). NEVER stack multiple badges, `SocialBadge`, `StampSticker`, or double stickers over Arabic titles.
+   - Keep inner `SceneStage` content height **`<= 730px`** (within the `752px` safe stage between `top: 80` and `bottom: 68`) so cards and callouts never collide with the top chrome or bottom progress bar.
+4. **Mandatory Visual Verification & Arabic RTL Integrity:**
+   - Before committing/pushing scene layout changes, render representative stills with `npx remotion still` across intro, diagram, dense highlight, outro, and quiz frames and inspect every PNG visually to confirm **100% zero overlap**.
+   - Preserve strict `direction: "rtl"` (`dir="rtl"`), `Cairo` / `CairoLocal` font, ZERO positive Arabic `letter-spacing`, ZERO `scaleX` stretching, BiDi-isolated LTR tokens (`Ltr`), and clamped `interpolate(..., { extrapolateLeft: "clamp", extrapolateRight: "clamp" })`.
+

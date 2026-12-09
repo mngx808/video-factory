@@ -305,6 +305,26 @@ jobs:
           ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
             -of default=nw=1 "out/$OUTPUT_NAME"
 
+      - name: Compress mobile MP4 (4G Data Saver)
+        if: inputs.render_mode != 'still_preview'
+        env:
+          LESSON_ID: ${{ inputs.lesson_id }}
+        run: |
+          set -euo pipefail
+          if [ "$LESSON_ID" = "lesson3" ]; then
+            OUTPUT_NAME="lesson_03_apis_json_ar_v4_modern_light.mp4"
+          else
+            OUTPUT_NAME="${LESSON_ID}_v4_modern_light.mp4"
+          fi
+          INPUT_MP4="out/$OUTPUT_NAME"
+          MOBILE_MP4="out/${OUTPUT_NAME%.mp4}_mobile.mp4"
+          ffmpeg -y -i "$INPUT_MP4" \
+            -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p \
+            -movflags +faststart -c:a aac -b:a 96k "$MOBILE_MP4"
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
+            -of default=nw=1 "$MOBILE_MP4"
+          ls -lh "$INPUT_MP4" "$MOBILE_MP4"
+
       - name: Write GitHub Job Summary
         if: always()
         env:
@@ -318,16 +338,21 @@ jobs:
           else
             OUTPUT_NAME="${LESSON_ID}_v4_modern_light.mp4"
           fi
+          MOBILE_NAME="${OUTPUT_NAME%.mp4}_mobile.mp4"
           {
             echo "## Video Factory Render Summary"
             echo "- **Lesson ID:** \`$LESSON_ID\`"
             echo "- **Composition:** \`$COMPOSITION_ID\`"
             echo "- **Render Mode:** \`$RENDER_MODE\`"
             echo "- **TTS Executed:** \`$RUN_TTS\`"
+            if [ -f "out/$MOBILE_NAME" ]; then
+              MOB_SIZE=$(du -h "out/$MOBILE_NAME" | cut -f1)
+              echo "- **Mobile 4G Video:** \`out/$MOBILE_NAME\` ($MOB_SIZE)"
+            fi
             if [ -f "out/$OUTPUT_NAME" ]; then
               SIZE=$(du -h "out/$OUTPUT_NAME" | cut -f1)
               DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "out/$OUTPUT_NAME" || echo "unknown")
-              echo "- **Output Video:** \`out/$OUTPUT_NAME\` ($SIZE, ${DUR}s)"
+              echo "- **Output Video (HQ):** \`out/$OUTPUT_NAME\` ($SIZE, ${DUR}s)"
             elif [ -f "out/preview_frame.png" ]; then
               SIZE=$(du -h "out/preview_frame.png" | cut -f1)
               echo "- **Preview Still:** \`out/preview_frame.png\` ($SIZE)"
