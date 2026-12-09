@@ -1,0 +1,689 @@
+{
+  "lessonId": "db_video1",
+  "fps": 30,
+  "alignmentSource": "faster-whisper (small, ar, word_timestamps) on ALL 14 cached TTS scenes + quiz_intro (zero TTS regeneration)",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1268,
+      "audioDurationSec": 41.69,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 29.3, "keyword": "اتخاذ القرارات" },
+        "stickerLightbulb": { "enterSec": 24.6, "keyword": "المعلومات" },
+        "flowDiagram": {
+          "enterSec": 7.8,
+          "keyword": "في عالم اليوم... يعتمد على شريان واحد هو البيانات",
+          "rawDataHighlights": [
+            { "startSec": 14.8, "endSec": 16.0, "keyword": "هو البيانات" },
+            { "startSec": 19.8, "endSec": 24.6, "keyword": "البيانات وهي حقائق أولية أو مادة خام قبل المعالجة" }
+          ],
+          "infoHighlights": [
+            { "startSec": 24.6, "endSec": 30.9, "keyword": "والمعلومات، وهي بيانات تمت معالجتها وتنظيمها لتصبح مفيدة في اتخاذ القرارات" }
+          ],
+          "processingFlowWindows": [
+            { "startSec": 23.4, "endSec": 28.4, "keyword": "قبل المعالجة... معالجتها وتنظيمها" }
+          ],
+          "decisionFlowWindows": [
+            { "startSec": 28.4, "endSec": 30.9, "keyword": "لتصبح مفيدة في اتخاذ القرارات" }
+          ]
+        },
+        "compareCards": [
+          {
+            "id": "raw_data",
+            "enterSec": 19.8,
+            "highlights": [
+              { "startSec": 19.8, "endSec": 24.6, "keyword": "البيانات وهي حقائق أولية أو مادة خام قبل المعالجة" }
+            ]
+          },
+          {
+            "id": "information",
+            "enterSec": 24.6,
+            "highlights": [
+              { "startSec": 24.6, "endSec": 30.9, "keyword": "المعلومات... اتخاذ القرارات" }
+            ]
+          }
+        ],
+        "databaseCallout": {
+          "enterSec": 31.0,
+          "highlights": [
+            { "startSec": 31.0, "endSec": 41.7, "keyword": "قاعدة البيانات... تمنع التكرار وتسهل الاسترجاع" }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1268,
+      "durationFrames": 1515,
+      "audioDurationSec": 49.94,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBooks": { "enterSec": 20.7, "keyword": "برنامج أكسيس" },
+        "pipelineContainer": { "enterSec": 2.0, "keyword": "تسلسل هرمي واضح" },
+        "pipelineArrowWindows": [
+          { "startSec": 4.7, "endSec": 19.5, "keyword": "تسلسل هرمي من الحقل إلى السجل إلى الجدول" }
+        ],
+        "pipelineNodes": [
+          {
+            "id": "field",
+            "enterSec": 4.7,
+            "highlights": [{ "startSec": 4.7, "endSec": 10.1, "keyword": "الحقل أو العمود" }]
+          },
+          {
+            "id": "record",
+            "enterSec": 10.3,
+            "highlights": [{ "startSec": 10.3, "endSec": 15.0, "keyword": "السجل أو الصف" }]
+          },
+          {
+            "id": "table",
+            "enterSec": 15.2,
+            "highlights": [{ "startSec": 15.2, "endSec": 18.7, "keyword": "الملف أو الجدول" }]
+          },
+          {
+            "id": "database",
+            "enterSec": 18.4,
+            "highlights": [{ "startSec": 18.4, "endSec": 19.5, "keyword": "السجلات المرتبطة (قاعدة البيانات)" }]
+          }
+        ],
+        "accessObjects": [
+          {
+            "id": "tables",
+            "enterSec": 24.5,
+            "highlights": [{ "startSec": 24.5, "endSec": 26.6, "keyword": "الجداول لتخزين البيانات" }]
+          },
+          {
+            "id": "queries",
+            "enterSec": 26.6,
+            "highlights": [{ "startSec": 26.6, "endSec": 28.9, "keyword": "الاستعلامات للبحث والتصفية" }]
+          },
+          {
+            "id": "forms",
+            "enterSec": 28.9,
+            "highlights": [{ "startSec": 28.9, "endSec": 30.8, "keyword": "النماذج لواجهات الإدخال" }]
+          },
+          {
+            "id": "reports",
+            "enterSec": 30.8,
+            "highlights": [{ "startSec": 30.8, "endSec": 32.3, "keyword": "التقارير للطباعة" }]
+          },
+          {
+            "id": "relations",
+            "enterSec": 32.3,
+            "highlights": [{ "startSec": 32.3, "endSec": 34.4, "keyword": "العلاقات لربط الجداول" }]
+          }
+        ],
+        "dbmsCard": { "enterSec": 37.5, "keyword": "قاعدة البيانات مقابل DBMS" },
+        "dbmsBoxes": [
+          {
+            "id": "users",
+            "enterSec": 47.4,
+            "highlights": [{ "startSec": 47.4, "endSec": 49.9, "keyword": "وصول المستخدمين والتطبيقات إليها" }]
+          },
+          {
+            "id": "dbms",
+            "enterSec": 41.4,
+            "highlights": [{ "startSec": 41.4, "endSec": 47.5, "keyword": "نظام إدارة قواعد البيانات DBMS فهو البرنامج الوسيط" }]
+          },
+          {
+            "id": "database",
+            "enterSec": 37.7,
+            "highlights": [{ "startSec": 37.7, "endSec": 41.3, "keyword": "قاعدة البيانات هي الملفات والبيانات نفسها" }]
+          }
+        ],
+        "examCallout": {
+          "enterSec": 35.0,
+          "highlights": [{ "startSec": 35.0, "endSec": 37.7, "keyword": "فرق جوهري في الامتحان" }]
+        }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2783,
+      "durationFrames": 1544,
+      "audioDurationSec": 50.89,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 4.7, "keyword": "معماريته إلى ثلاثة مستويات" },
+        "layers": [
+          {
+            "id": "external",
+            "enterSec": 7.7,
+            "highlights": [{ "startSec": 7.7, "endSec": 17.2, "keyword": "المستوى الخارجي... المستخدم النهائي والتطبيقات" }]
+          },
+          {
+            "id": "conceptual",
+            "enterSec": 17.2,
+            "highlights": [
+              { "startSec": 17.2, "endSec": 29.9, "keyword": "المستوى المفاهيمي أو المنطقي... مصمم قاعدة البيانات" },
+              { "startSec": 43.4, "endSec": 45.3, "keyword": "فصل المستوى المنطقي عن المادي" }
+            ]
+          },
+          {
+            "id": "internal",
+            "enterSec": 29.9,
+            "highlights": [
+              { "startSec": 29.9, "endSec": 42.2, "keyword": "المستوى الداخلي أو المادي... نظام التشغيل وأقراص التخزين" },
+              { "startSec": 43.4, "endSec": 45.3, "keyword": "فصل المستوى المنطقي عن المادي" }
+            ]
+          }
+        ],
+        "independenceCallout": {
+          "enterSec": 42.2,
+          "highlights": [{ "startSec": 42.2, "endSec": 50.9, "keyword": "الهدف الذهبي... تحقيق استقلالية البيانات" }]
+        }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4327,
+      "durationFrames": 1700,
+      "audioDurationSec": 56.11,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPencil": { "enterSec": 2.5, "keyword": "نرسم خريطة النظام" },
+        "symbols": [
+          {
+            "id": "strong_entity",
+            "enterSec": 8.0,
+            "highlights": [{ "startSec": 8.0, "endSec": 21.6, "keyword": "الكينونة... الكينونة القوية بمستطيل مفرد" }]
+          },
+          {
+            "id": "weak_entity",
+            "enterSec": 22.0,
+            "highlights": [{ "startSec": 22.0, "endSec": 30.2, "keyword": "الكينونة الضعيفة مثل أبناء الموظفين بمستطيل مزدوج" }]
+          },
+          {
+            "id": "strong_rel",
+            "enterSec": 5.0,
+            "highlights": [{ "startSec": 5.0, "endSec": 7.5, "keyword": "نموذج علاقات الكيانات ERD" }]
+          },
+          {
+            "id": "weak_rel",
+            "enterSec": 30.4,
+            "highlights": [{ "startSec": 30.4, "endSec": 33.0, "keyword": "تمهيد الرموز والصفات" }]
+          },
+          {
+            "id": "simple_attr",
+            "enterSec": 35.1,
+            "highlights": [{ "startSec": 35.1, "endSec": 36.8, "keyword": "صفة بسيطة كالعمر" }]
+          },
+          {
+            "id": "key_attr",
+            "enterSec": 36.8,
+            "highlights": [{ "startSec": 36.8, "endSec": 41.4, "keyword": "صفة مفتاحية تحتها خط كالرقم القومي" }]
+          },
+          {
+            "id": "multi_attr",
+            "enterSec": 41.4,
+            "highlights": [{ "startSec": 41.4, "endSec": 46.1, "keyword": "صفة متعددة القيم بشكل بيضوي مزدوج كأرقام الهواتف" }]
+          },
+          {
+            "id": "comp_attr",
+            "enterSec": 46.1,
+            "highlights": [{ "startSec": 46.1, "endSec": 50.3, "keyword": "صفة مركبة تتفرع لأجزاء كالاسم والعنوان" }]
+          },
+          {
+            "id": "derived_attr",
+            "enterSec": 50.3,
+            "highlights": [{ "startSec": 50.3, "endSec": 56.1, "keyword": "الصفة المشتقة بشكل بيضوي منقط مثل العمر المحسوب" }]
+          }
+        ],
+        "goldenRuleCallout": {
+          "enterSec": 30.4,
+          "highlights": [{ "startSec": 30.4, "endSec": 35.0, "keyword": "أما الصفات فترسم بشكل بيضوي ولها خمسة أنواع" }]
+        }
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 6027,
+      "durationFrames": 1367,
+      "audioDurationSec": 44.95,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLocked": { "enterSec": 7.2, "keyword": "المفتاح الأساسي" },
+        "schemaCard": {
+          "enterSec": 1.8,
+          "arcEnterSec": 28.8,
+          "pkHighlights": [{ "startSec": 7.2, "endSec": 22.9, "keyword": "المفتاح الأساسي برايمري كي" }],
+          "fkHighlights": [{ "startSec": 24.7, "endSec": 45.0, "keyword": "المفتاح الأجنبي فورين كي... كود القسم داخل جدول الطلاب" }]
+        },
+        "compareCards": [
+          {
+            "id": "pk",
+            "enterSec": 7.2,
+            "highlights": [{ "startSec": 7.2, "endSec": 22.9, "keyword": "المفتاح الأساسي برايمري كي لا تكرار ولا NULL" }]
+          },
+          {
+            "id": "fk",
+            "enterSec": 24.7,
+            "highlights": [{ "startSec": 24.7, "endSec": 45.0, "keyword": "المفتاح الأجنبي فورين كي يربط الجداول وقد يتكرر" }]
+          }
+        ],
+        "pkRuleTimes": { "noDupSec": 13.9, "noNullSec": 15.6, "oneOnlySec": 17.8 },
+        "examRuleCallout": {
+          "enterSec": 36.8,
+          "highlights": [{ "startSec": 36.8, "endSec": 45.0, "keyword": "يُسمح بتكرار القيمة وبأكثر من مفتاح أجنبي واحد" }]
+        }
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7394,
+      "durationFrames": 1803,
+      "audioDurationSec": 59.46,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTarget": { "enterSec": 4.1, "keyword": "ويرمز لها بالمعين" },
+        "degrees": [
+          {
+            "id": "unary",
+            "enterSec": 9.8,
+            "highlights": [{ "startSec": 9.8, "endSec": 13.0, "keyword": "الأحادية تربط كينونة واحدة بنفسها" }]
+          },
+          {
+            "id": "binary",
+            "enterSec": 13.0,
+            "highlights": [{ "startSec": 13.0, "endSec": 15.2, "keyword": "والثنائية تربط كينونتين" }]
+          },
+          {
+            "id": "ternary",
+            "enterSec": 15.2,
+            "highlights": [{ "startSec": 15.2, "endSec": 17.6, "keyword": "والثلاثية تربط ثلاث كينونات" }]
+          },
+          {
+            "id": "nary",
+            "enterSec": 17.6,
+            "highlights": [{ "startSec": 17.6, "endSec": 22.3, "keyword": "والدرجة نون تربط نون من الكينونات وليس نون من العلاقات" }]
+          }
+        ],
+        "cards": [
+          {
+            "id": "1_to_1",
+            "enterSec": 26.0,
+            "highlights": [{ "startSec": 26.0, "endSec": 30.6, "keyword": "واحد لواحد مثل المدير والقسم والمواطن ورقمه الوطني" }]
+          },
+          {
+            "id": "1_to_m",
+            "enterSec": 30.6,
+            "highlights": [
+              { "startSec": 30.6, "endSec": 36.2, "keyword": "وواحد لمتعدد وهو الأكثر شيوعاً مثل القسم والموظفين" },
+              { "startSec": 47.7, "endSec": 50.2, "keyword": "لتحويلها إلى علاقتين واحد لمتعدد" }
+            ]
+          },
+          {
+            "id": "m_to_m",
+            "enterSec": 36.2,
+            "highlights": [{ "startSec": 36.2, "endSec": 43.0, "keyword": "ومتعدد لمتعدد مثل الموظفين والمشاريع أو الطلاب والمقررات" }]
+          },
+          {
+            "id": "recursive",
+            "enterSec": 50.2,
+            "highlights": [{ "startSec": 50.2, "endSec": 59.5, "keyword": "العلاقة الدائرية مثل موظف يشرف على موظفين" }]
+          }
+        ],
+        "breakCallout": {
+          "enterSec": 43.0,
+          "highlights": [{ "startSec": 43.0, "endSec": 50.2, "keyword": "نكسرها باستخدام كينونة مركبة أو جدول وسيط إلى علاقتي 1:M" }]
+        }
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 9197,
+      "durationFrames": 1659,
+      "audioDurationSec": 54.88,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 4.8, "keyword": "أولها وأشهرها النظم العلائقية" },
+        "types": [
+          {
+            "id": "relational",
+            "enterSec": 4.8,
+            "highlights": [{ "startSec": 4.8, "endSec": 20.6, "keyword": "النظم العلائقية... جداول ثنائية الأبعاد... سهولة التصميم والاستعلامات الفورية" }]
+          },
+          {
+            "id": "hierarchical",
+            "enterSec": 21.1,
+            "highlights": [{ "startSec": 21.1, "endSec": 27.5, "keyword": "النظم الهرمية ذات البنية الشجرية من أب وابن 1:M فقط" }]
+          },
+          {
+            "id": "network",
+            "enterSec": 27.6,
+            "highlights": [{ "startSec": 27.6, "endSec": 35.4, "keyword": "النظم الشبكية الأقدم والأقدر على رسم علاقات متعدد لمتعدد" }]
+          },
+          {
+            "id": "oodb",
+            "enterSec": 35.5,
+            "highlights": [{ "startSec": 35.5, "endSec": 47.9, "keyword": "قواعد البيانات الشيئية أو الموجهة للكائنات من الجيل الرابع... صوت وصورة وجافا" }]
+          },
+          {
+            "id": "object_relational",
+            "enterSec": 48.1,
+            "highlights": [{ "startSec": 48.1, "endSec": 54.9, "keyword": "النظم العلائقية الموجهة للكائنات المهجنة التي تجمع قوة النموذجين معاً" }]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 48.1,
+          "highlights": [{ "startSec": 48.1, "endSec": 54.9, "keyword": "تجمع قوة النموذجين معاً" }]
+        }
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 10856,
+      "durationFrames": 1577,
+      "audioDurationSec": 52.16,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBrain": { "enterSec": 19.6, "keyword": "العنصر البشري" },
+        "pipelineContainer": { "enterSec": 4.3, "keyword": "أربعة عناصر تنظيمية" },
+        "pipelineArrowWindows": [{ "startSec": 6.5, "endSec": 21.3 }],
+        "pipelineNodes": [
+          {
+            "id": "data_admin",
+            "enterSec": 6.5,
+            "highlights": [{ "startSec": 6.5, "endSec": 13.4, "keyword": "إدارة البيانات التي تضع الاستراتيجيات والسياسات وقاموس البيانات" }]
+          },
+          {
+            "id": "modeling",
+            "enterSec": 13.4,
+            "highlights": [{ "startSec": 13.4, "endSec": 15.3, "keyword": "منهجية النمذجة" }]
+          },
+          {
+            "id": "tech",
+            "enterSec": 15.3,
+            "highlights": [{ "startSec": 15.3, "endSec": 18.6, "keyword": "التكنولوجيا والأجهزة وفئات البرمجيات الأربعة" }]
+          },
+          {
+            "id": "people",
+            "enterSec": 18.6,
+            "highlights": [{ "startSec": 18.6, "endSec": 23.8, "keyword": "العنصر البشري... أدوار الفريق" }]
+          }
+        ],
+        "roles": [
+          {
+            "id": "role_data_admin",
+            "enterSec": 21.3,
+            "highlights": [{ "startSec": 21.3, "endSec": 24.4, "keyword": "التمييز الدقيق بين أدوار الفريق" }]
+          },
+          {
+            "id": "role_dba",
+            "enterSec": 24.5,
+            "highlights": [{ "startSec": 24.5, "endSec": 32.6, "keyword": "مدير قاعدة البيانات DBA متطلبات الأجهزة والأمان والصلاحيات والأداء" }]
+          },
+          {
+            "id": "role_designer",
+            "enterSec": 32.8,
+            "highlights": [{ "startSec": 32.8, "endSec": 39.2, "keyword": "مصمم قاعدة البيانات التراكيب المنطقية وشاشات التخاطب" }]
+          },
+          {
+            "id": "role_programmer",
+            "enterSec": 39.5,
+            "highlights": [{ "startSec": 39.5, "endSec": 46.4, "keyword": "مبرمج قاعدة البيانات يكتب البرامج وينفذها ويصمم شاشات الإدخال والتقارير" }]
+          },
+          {
+            "id": "role_end_user",
+            "enterSec": 46.6,
+            "highlights": [{ "startSec": 46.6, "endSec": 52.2, "keyword": "المستخدم النهائي عادي يحتاج تدريباً أو خبير" }]
+          }
+        ]
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 12433,
+      "durationFrames": 1436,
+      "audioDurationSec": 47.28,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBalance": { "enterSec": 18.8, "keyword": "لكن مقابل ذلك لها ثلاثة عيوب واضحة" },
+        "prosCons": [
+          {
+            "id": "pros",
+            "enterSec": 5.5,
+            "highlights": [{ "startSec": 5.5, "endSec": 18.8, "keyword": "ست مزايا كبرى إزالة التكرار... استقلالية... استرداد... أمن... ربط... تنميط" }]
+          },
+          {
+            "id": "cons",
+            "enterSec": 20.8,
+            "highlights": [{ "startSec": 20.8, "endSec": 31.6, "keyword": "ثلاثة عيوب تعقيد وتكلفة... كادر مؤهل... موارد مادية" }]
+          }
+        ],
+        "proItemTimes": [7.7, 10.6, 12.1, 14.1, 15.4, 17.4],
+        "infoBankContainer": { "enterSec": 32.6, "keyword": "تتكامل عدة قواعد بيانات" },
+        "infoBankArrowWindows": [{ "startSec": 32.6, "endSec": 41.6 }],
+        "infoBankNodes": [
+          {
+            "id": "network",
+            "enterSec": 38.8,
+            "highlights": [{ "startSec": 39.8, "endSec": 41.6, "keyword": "بنك المعلومات والشبكة" }]
+          },
+          {
+            "id": "bank",
+            "enterSec": 38.8,
+            "highlights": [{ "startSec": 38.8, "endSec": 41.6, "keyword": "نحصل على ما يُعرف ببنك المعلومات" }]
+          },
+          {
+            "id": "dbs",
+            "enterSec": 32.6,
+            "highlights": [{ "startSec": 32.6, "endSec": 38.8, "keyword": "تتكامل عدة قواعد بيانات لتعكس أنشطة منشأة كبرى" }]
+          },
+          {
+            "id": "files",
+            "enterSec": 32.6,
+            "highlights": [{ "startSec": 32.6, "endSec": 34.8, "keyword": "قواعد البيانات والملفات" }]
+          }
+        ],
+        "bankCallout": {
+          "enterSec": 41.6,
+          "highlights": [{ "startSec": 41.6, "endSec": 47.3, "keyword": "بنك معلومات نيويورك تايمز وبنك معلومات الأمانة لجامعة الدول العربية" }]
+        }
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 13869,
+      "durationFrames": 1436,
+      "audioDurationSec": 47.28,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGrad": { "enterSec": 4.4, "keyword": "نظام التعليم عن بعد" },
+        "erdCard": { "enterSec": 9.9, "keyword": "ستة كيانات رئيسية" },
+        "entities": [
+          { "id": "Student", "enterSec": 12.8, "highlights": [{ "startSec": 12.8, "endSec": 14.0 }, { "startSec": 36.1, "endSec": 38.5 }] },
+          { "id": "Professor", "enterSec": 14.0, "highlights": [{ "startSec": 14.0, "endSec": 14.8 }, { "startSec": 36.1, "endSec": 41.1 }] },
+          { "id": "Course", "enterSec": 14.8, "highlights": [{ "startSec": 14.8, "endSec": 15.6 }, { "startSec": 43.3, "endSec": 47.3 }] },
+          { "id": "Lecture", "enterSec": 15.6, "highlights": [{ "startSec": 15.6, "endSec": 16.5 }, { "startSec": 38.5, "endSec": 41.1 }] },
+          { "id": "Computer", "enterSec": 16.5, "highlights": [{ "startSec": 16.5, "endSec": 17.2 }, { "startSec": 41.1, "endSec": 43.3 }] },
+          { "id": "Manager", "enterSec": 17.2, "highlights": [{ "startSec": 17.2, "endSec": 18.1 }, { "startSec": 41.1, "endSec": 43.3 }] }
+        ],
+        "relations": {
+          "mmLine": { "enterSec": 36.1, "highlights": [{ "startSec": 36.1, "endSec": 38.5 }] },
+          "oneToMLine": { "enterSec": 38.5, "highlights": [{ "startSec": 38.5, "endSec": 41.1 }] },
+          "oneToOneLine": { "enterSec": 41.1, "highlights": [{ "startSec": 41.1, "endSec": 43.3 }] },
+          "profCourseLine": { "enterSec": 33.2, "highlights": [{ "startSec": 43.3, "endSec": 47.3 }] }
+        },
+        "colTypesCard": { "enterSec": 18.6, "keyword": "تحديد نوع بيانات كل عمود" },
+        "colTypes": [
+          { "id": "int", "enterSec": 23.1, "highlights": [{ "startSec": 23.1, "endSec": 25.1 }] },
+          { "id": "str", "enterSec": 25.1, "highlights": [{ "startSec": 25.1, "endSec": 26.3 }] },
+          { "id": "date", "enterSec": 26.3, "highlights": [{ "startSec": 26.3, "endSec": 27.8 }] },
+          { "id": "bool", "enterSec": 27.8, "highlights": [{ "startSec": 27.8, "endSec": 29.7 }] },
+          { "id": "dec", "enterSec": 29.7, "highlights": [{ "startSec": 29.7, "endSec": 32.2 }] }
+        ],
+        "relCallout": {
+          "enterSec": 33.2,
+          "highlights": [{ "startSec": 36.1, "endSec": 47.3, "keyword": "الطالب والأستاذ M:M والأستاذ والمحاضرة 1:M والمدير والحاسوب 1:1" }]
+        }
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 15305,
+      "durationFrames": 1941,
+      "audioDurationSec": 64.16,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerFire": { "enterSec": 5.3, "keyword": "أكدت الدكتورة بسمة على أهميتها العالية في الامتحان" },
+        "erdStage": { "enterSec": 9.5, "keyword": "وتقول المسألة إن جامعة تريد إنشاء قاعدة بيانات" },
+        "entities": [
+          {
+            "id": "dept",
+            "enterSec": 19.7,
+            "highlights": [
+              { "startSec": 19.7, "endSec": 22.8 },
+              { "startSec": 32.7, "endSec": 38.4 },
+              { "startSec": 49.5, "endSec": 56.4 }
+            ]
+          },
+          {
+            "id": "course",
+            "enterSec": 26.2,
+            "highlights": [
+              { "startSec": 26.2, "endSec": 31.2 },
+              { "startSec": 32.7, "endSec": 38.4 },
+              { "startSec": 56.4, "endSec": 60.1 }
+            ]
+          },
+          {
+            "id": "mm",
+            "enterSec": 38.5,
+            "highlights": [
+              { "startSec": 60.1, "endSec": 64.2 }
+            ]
+          },
+          {
+            "id": "attrs",
+            "enterSec": 15.8,
+            "highlights": [
+              { "startSec": 15.8, "endSec": 19.6 },
+              { "startSec": 38.5, "endSec": 47.3 }
+            ]
+          }
+        ],
+        "svgItems": {
+          "studentEnterSec": 13.1,
+          "studentHighlights": [
+            { "startSec": 13.1, "endSec": 16.0 },
+            { "startSec": 32.7, "endSec": 38.4 },
+            { "startSec": 49.5, "endSec": 52.8 },
+            { "startSec": 60.1, "endSec": 64.2 }
+          ],
+          "doctorEnterSec": 22.8,
+          "doctorHighlights": [
+            { "startSec": 22.8, "endSec": 26.2 },
+            { "startSec": 32.7, "endSec": 38.4 },
+            { "startSec": 52.8, "endSec": 64.2 }
+          ],
+          "pkUnderlineWindows": [{ "startSec": 35.2, "endSec": 38.4 }],
+          "addressAttrEnterSec": 15.8,
+          "addressAttrHighlights": [
+            { "startSec": 15.8, "endSec": 18.5 },
+            { "startSec": 38.5, "endSec": 43.0 }
+          ],
+          "phoneAttrEnterSec": 18.5,
+          "phoneAttrHighlights": [
+            { "startSec": 18.5, "endSec": 19.7 },
+            { "startSec": 43.0, "endSec": 47.3 }
+          ],
+          "deptStudentLineEnterSec": 49.5,
+          "deptStudentLineHighlights": [{ "startSec": 49.5, "endSec": 52.8 }],
+          "deptDocLineEnterSec": 52.8,
+          "deptDocLineHighlights": [{ "startSec": 52.8, "endSec": 56.4 }],
+          "docCourseLineEnterSec": 56.4,
+          "docCourseLineHighlights": [{ "startSec": 56.4, "endSec": 60.1 }],
+          "mmLineEnterSec": 60.1,
+          "mmLineHighlights": [{ "startSec": 60.1, "endSec": 64.2 }]
+        },
+        "relCallout": {
+          "enterSec": 48.0,
+          "highlights": [{ "startSec": 48.0, "endSec": 64.2, "keyword": "نربط العلاقات الأربع" }]
+        }
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 17246,
+      "durationFrames": 1147,
+      "audioDurationSec": 37.72,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "highlighter": { "enterSec": 4.3, "keyword": "الدكتورة بسمة" },
+        "stickerGlass": { "enterSec": 3.9, "keyword": "أسئلة شيت الدكتورة بسمة" },
+        "qaCards": [
+          {
+            "id": "q_levels",
+            "enterSec": 7.7,
+            "highlights": [{ "startSec": 7.7, "endSec": 18.8, "keyword": "أقرب مستوى للمستخدم الخارجي، وللمصمم المفاهيمي، وللتخزين الداخلي" }]
+          },
+          {
+            "id": "q_recursive",
+            "enterSec": 18.9,
+            "highlights": [{ "startSec": 18.9, "endSec": 28.7, "keyword": "مثال لعلاقة دائرية: الطالب يرشد مستجداً أو المقرر ومتطلبه السابق" }]
+          },
+          {
+            "id": "q_diamond",
+            "enterSec": 29.0,
+            "highlights": [{ "startSec": 29.0, "endSec": 37.7, "keyword": "المعين يرمز للعلاقات ونكتب فوق خطوطه الدرجة 1:1 / 1:M / M:M" }]
+          }
+        ],
+        "smartCaption": {
+          "enterSec": 29.8,
+          "highlights": [{ "startSec": 29.8, "endSec": 37.7, "keyword": "المعين للعلاقة والدرجة على الخط" }]
+        }
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 18393,
+      "durationFrames": 1204,
+      "audioDurationSec": 39.56,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerMonocle": { "enterSec": 2.9, "keyword": "ثلاث مقارنات محورية" },
+        "comparisons": [
+          {
+            "id": "comp_hier_rel",
+            "enterSec": 4.9,
+            "highlights": [{ "startSec": 4.9, "endSec": 15.5, "keyword": "النموذج الهرمي والعلائقي: البنية الشجرية مقابل الجداول والمرونة العالية" }]
+          },
+          {
+            "id": "comp_oodb_rel",
+            "enterSec": 15.5,
+            "highlights": [{ "startSec": 15.5, "endSec": 23.9, "keyword": "الموجهة للكائنات والعلائقية: دعم الوسائط المتعددة والبيانات المعقدة" }]
+          },
+          {
+            "id": "comp_roles",
+            "enterSec": 23.9,
+            "highlights": [{ "startSec": 23.9, "endSec": 39.6, "keyword": "إدارة البيانات vs الـ DBA vs المصمم" }]
+          }
+        ],
+        "stickyNote": {
+          "enterSec": 26.0,
+          "highlights": [{ "startSec": 26.0, "endSec": 39.6, "keyword": "Data Admin استراتيجي vs DBA تنفيذي وأمن وأداء" }]
+        }
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 19597,
+      "durationFrames": 731,
+      "audioDurationSec": 23.74,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "trophyBurst": { "enterSec": 1.7, "keyword": "أتممنا تغطية مئة بالمئة" },
+        "pillars": [
+          { "id": "p1", "enterSec": 4.5, "highlights": [{ "startSec": 4.5, "endSec": 5.5, "keyword": "بكل مفاهيمه" }] },
+          { "id": "p2", "enterSec": 5.5, "highlights": [{ "startSec": 5.5, "endSec": 6.4, "keyword": "ورموزه" }] },
+          { "id": "p3", "enterSec": 6.4, "highlights": [{ "startSec": 6.4, "endSec": 7.2, "keyword": "وعلاقاته" }] },
+          { "id": "p4", "enterSec": 7.2, "highlights": [{ "startSec": 7.2, "endSec": 8.6, "keyword": "وحالاته العملية" }] }
+        ],
+        "sqlCallout": {
+          "enterSec": 8.85,
+          "highlights": [{ "startSec": 11.2, "endSec": 19.6, "keyword": "الفصل الثاني... لغة الاستعلام المهيكلة SQL وتاريخها وإصداراتها وأقسامها الأربعة" }]
+        }
+      }
+    },
+    "quizIntro": {
+      "durationFrames": 650,
+      "audioDurationSec": 21.16,
+      "elements": {
+        "countBadge": { "enterSec": 4.6, "keyword": "أمامك ١٤ سؤالاً" },
+        "catTrueFalse": { "enterSec": 8.3, "keyword": "من الصح والخطأ" },
+        "catMcq": { "enterSec": 9.4, "keyword": "والاختيار من متعدد" },
+        "catPractical": { "enterSec": 11.0, "keyword": "والمسائل العملية" },
+        "timerBanner": { "enterSec": 13.8, "keyword": "ومع كل سؤال عداد لأربع ثوانٍ لتختار إجابتك قبل كشف الحل" },
+        "readyCta": { "enterSec": 18.4, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}

@@ -106,3 +106,28 @@ To prevent V2 stickers, callout pills, hand-drawn arrows, and captions from coll
    - Before committing/pushing scene layout changes, render representative stills with `npx remotion still` across intro, diagram, dense highlight, outro, and quiz frames and inspect every PNG visually to confirm **100% zero overlap**.
    - Preserve strict `direction: "rtl"` (`dir="rtl"`), `Cairo` / `CairoLocal` font, ZERO positive Arabic `letter-spacing`, ZERO `scaleX` stretching, BiDi-isolated LTR tokens (`Ltr`), and clamped `interpolate(..., { extrapolateLeft: "clamp", extrapolateRight: "clamp" })`.
 
+---
+
+## V3 Mandatory Standard: 100% Audio-Semantic Sync & Zero-Dead-Space Story Beats
+
+All explainer videos and SaaS ads MUST follow the V3 choreography standard proven in `db_video1`:
+
+1. **Strict Ban on Blind Loops & Idle Jitter:**
+   - **NEVER** use `getFocusState()` modulo timers, unconditional `PulseBadge` / `Math.sin` pulses, `HeroStage` `breatheAmplitude > 0`, uncontrolled `AnimatedFlowDiagram` packet loops, random `guideWaypoints` orb trails, or indefinite `loop={true}` corner stickers sitting statically across entire scenes.
+2. **Real Spoken-Word Alignment (No TTS Regeneration):**
+   - Extract word-level Arabic timestamps directly from the verified cached TTS audio using `faster-whisper` (`language="ar"`, `word_timestamps=True`, `initial_prompt=<exact scene script>`) and store scene-local timestamps in `remotion/src/cues/<lesson_id>_full_cues.json`.
+3. **1-to-1 Progressive Entrances, Semantic Highlights & Scene Exits (`remotion/src/lib/semanticCues.js`):**
+   - Keep permanent cards/nodes hidden (`opacity: 0`) until their exact spoken `enterSec`. Reveal each item cleanly via Canva spring (`translateY: 22->0`, `scale: 0.92->1.0`, `opacity: 0->1`).
+   - Highlight an item **ONLY** during its spoken `[startSec, endSec]` window(s), gently dimming entered sibling items to `0.36` ONLY during active focus windows. Outside active focus windows, all revealed items sit calm and steady (`opacity: 1, scale: 1`).
+   - Animate every scene out cleanly with `getExitMotion()` (10–12 frame fade + directional slide + subtle scale-out) right before `<TransitionSeries>` cuts.
+   - Trigger procedural WAV SFX (`0.14`–`0.16` volume) strictly on actual spoken entrances/highlights.
+4. **Zero-Dead-Space Story Beats (`getBeatState`):**
+   - Whenever permanent elements have not yet arrived on screen and leave an empty zone of canvas for **`> 2.5s`**, fill that exact empty space with a temporary **Story Beat** (curated Lottie stickers from `STICKER_CATALOG`, live mini-tables, mini-ERDs, visual contrasts, or animated highlight badges) illustrating the narrator's exact words.
+   - Nest each Story Beat inside the `position: "relative"` container of the upcoming permanent element(s), and terminate its `getBeatState(frame, fps, startSec, endSec)` at least **`0.25s` BEFORE** the permanent card enters that space (Zero Overlap).
+   - **Strict RTL & Card Alignment:** Because `SurfaceCard` does not forward React `dir` props automatically, ALWAYS set `direction: "rtl"` in `style={{ ... }}` on horizontal flex `SurfaceCard` banners, keep Arabic words outside `<Ltr>` monospace pills, and keep `1:1` / `1:M` / `M:M` SVG labels BiDi-isolated (`direction: "ltr", unicodeBidi: "isolate"`).
+5. **Mandatory Per-Scene Visual Self-Check:**
+   - Render `npx remotion still` (from `Cwd = remotion/`) across **EVERY SINGLE SCENE** (`01..N`), explicitly checking Story Beat frames, active spoken highlights, dense completed layouts, and quiz slides via `view_file` before committing/pushing.
+6. **4G Mobile Data Saver CI Delivery:**
+   - Always generate lightweight `*_mobile.mp4` (`ffmpeg -y -i input.mp4 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k`) alongside HQ `*.mp4` in GitHub Actions and publish to GitHub Releases.
+
+
