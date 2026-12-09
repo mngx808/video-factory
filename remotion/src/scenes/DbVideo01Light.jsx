@@ -1192,8 +1192,8 @@ const Scene08TeamRoles = ({ from, duration }) => {
         renderItem={(r, idx) => (
           <SurfaceCard
             padding="9px 12px"
-            borderAccent={beat === idx % 4 ? r.color : `${r.color}44`}
-            bg={beat === idx % 4 ? `${r.color}0E` : "#FFFFFF"}
+            borderAccent={beat % 4 === idx % 4 ? r.color : `${r.color}44`}
+            bg={beat % 4 === idx % 4 ? `${r.color}0E` : "#FFFFFF"}
             style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
           >
             <div style={{ fontFamily: FONT_AR }}>
@@ -1655,12 +1655,6 @@ const Scene12SheetBasma = ({ from, duration }) => {
           );
         }}
       />
-        </div>
-      </div>
-
-      <div style={{ display: "flex", justifyContent: "flex-start" }}>
-        <StickerPillTag label="العلائقي الأكثر شيوعاً" icon="check" bg="#4F46E5" delay={22} idle="boil" rotateDeg={-1} />
-      </div>
 
       <SmartCaption
         text="المعين للعلاقة والدرجة على الخط"
@@ -1761,12 +1755,6 @@ const Scene13Comparisons = ({ from, duration }) => {
           );
         }}
       />
-        </div>
-      </div>
-
-      <div style={{ display: "flex", justifyContent: "flex-start" }}>
-        <StickerPillTag label="العلائقي الأكثر شيوعاً" icon="check" bg="#4F46E5" delay={22} idle="boil" rotateDeg={-1} />
-      </div>
 
       <div style={{ display: "flex", justifyContent: "center" }}>
         <StickyNoteSticker
