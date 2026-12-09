@@ -137,7 +137,7 @@ def main() -> None:
     parser.add_argument("--output-name", required=True)
     parser.add_argument(
         "--render-mode",
-        choices=["chunked", "full", "preview_3min", "still_preview"],
+        choices=["chunked", "full", "preview_3min", "preview_1min", "still_preview"],
         default="chunked",
     )
     parser.add_argument("--frame-range", default="", help="Optional explicit Remotion frame range (e.g. 0-5400)")
@@ -257,13 +257,14 @@ def main() -> None:
                 f"[RENDER_OK] {final_mp4.name} codecs={codecs} dur={duration_sec:.2f}s size={size_bytes / 1048576:.2f}MB",
                 flush=True,
             )
-        elif args.render_mode == "preview_3min":
+        elif args.render_mode in ("preview_3min", "preview_1min"):
             fps = int(timings.get("fps") or 30)
-            total_frames = int(timings.get("totalFrames") or (fps * 180 + 1))
+            preview_sec = 60 if args.render_mode == "preview_1min" else 180
+            total_frames = int(timings.get("totalFrames") or (fps * preview_sec + 1))
             max_end = max(1, total_frames - 1)
-            default_end = min(fps * 180, max_end)
+            default_end = min(fps * preview_sec, max_end)
             frame_range = args.frame_range.strip() or f"0-{default_end}"
-            print(f"[PREVIEW_3MIN_START] {final_mp4.name} frames={frame_range}", flush=True)
+            print(f"[{args.render_mode.upper()}_START] {final_mp4.name} frames={frame_range}", flush=True)
             duration_sec, size_bytes, codecs = _run_remotion_render(
                 remotion_dir=remotion_dir,
                 composition_id=args.composition_id,

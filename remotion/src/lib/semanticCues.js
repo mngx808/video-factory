@@ -224,3 +224,83 @@ export const getGroupCueStates = (
     };
   });
 };
+
+/**
+ * Compute entrance + smooth exit for a temporary explanatory Story Beat
+ * (stickers / micro-illustrations filling empty canvas zones while narrating)
+ * that disappears cleanly BEFORE the permanent card enters that space.
+ */
+export const getBeatState = (
+  frame,
+  fps,
+  startSec,
+  endSec,
+  {
+    enterDistance = 20,
+    exitDistance = -14,
+    scaleFrom = 0.9,
+    exitScaleTo = 0.92,
+    exitFrames = 9,
+  } = {}
+) => {
+  const startF = Math.max(0, Math.round(startSec * fps));
+  const endF = Math.max(startF + exitFrames + 2, Math.round(endSec * fps));
+  if (frame < startF || frame >= endF) {
+    return {
+      visible: false,
+      startFrame: startF,
+      endFrame: endF,
+      opacity: 0,
+      translateY: enterDistance,
+      scale: scaleFrom,
+    };
+  }
+
+  const localF = frame - startF;
+  const pEnter = spring({
+    frame: localF,
+    fps,
+    config: { damping: 16, stiffness: 165, mass: 0.68 },
+  });
+  const enterOpacity = interpolate(pEnter, [0, 0.4, 1], [0, 1, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const enterY = interpolate(pEnter, [0, 1], [enterDistance, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const enterScale = interpolate(pEnter, [0, 1], [scaleFrom, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const exitStart = Math.max(startF + 1, endF - Math.max(5, exitFrames));
+  const pExit = interpolate(frame, [exitStart, endF], [0, 1], {
+    easing: EXIT_EASE,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const exitOpacity = interpolate(pExit, [0, 1], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const exitY = interpolate(pExit, [0, 1], [0, exitDistance], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const exitScale = interpolate(pExit, [0, 1], [1, exitScaleTo], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return {
+    visible: true,
+    startFrame: startF,
+    endFrame: endF,
+    opacity: enterOpacity * exitOpacity,
+    translateY: enterY + exitY,
+    scale: enterScale * exitScale,
+  };
+};
+

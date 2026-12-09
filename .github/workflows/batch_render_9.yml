@@ -9,7 +9,7 @@ on:
         type: string
         default: "all"
       render_mode:
-        description: "Render mode (chunked 3-part merge, single full render, 3-minute pilot preview, or still preview)"
+        description: "Render mode (chunked 3-part merge, single full render, 3-minute pilot, 1-minute fast pilot, or still preview)"
         required: true
         type: choice
         default: chunked
@@ -17,6 +17,7 @@ on:
           - chunked
           - full
           - preview_3min
+          - preview_1min
           - still_preview
       crf:
         description: "H.264 CRF quality (lower = higher quality)"
@@ -366,6 +367,8 @@ jobs:
           RESOLVED_OUTPUT="$OUTPUT_NAME"
           if [ "$RENDER_MODE" = "preview_3min" ]; then
             RESOLVED_OUTPUT="${OUTPUT_NAME%.mp4}_3min.mp4"
+          elif [ "$RENDER_MODE" = "preview_1min" ]; then
+            RESOLVED_OUTPUT="${OUTPUT_NAME%.mp4}_1min.mp4"
           fi
           echo "RESOLVED_OUTPUT_NAME=$RESOLVED_OUTPUT" >> "$GITHUB_ENV"
           python3 scripts/ci_render_video.py \

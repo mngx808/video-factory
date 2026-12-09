@@ -49,6 +49,13 @@ import {
 import { HeroStage, ConnectorArc, SmartCaption } from "../components/motion";
 import timings from "../timings.json";
 import pilotCues from "../cues/db_video1_3min_cues.json";
+import {
+  Scene01WelcomeBeat,
+  Scene01AppsBeat,
+  Scene01RawDataSideBeat,
+  Scene01DecisionBottomBeat,
+  Scene02HierarchyStoryBeat,
+} from "./DbVideo01StoryBeats";
 
 const TOTAL_SCENES = 15;
 const LESSON_LABEL = "قواعد البيانات · فيديو ١";
@@ -500,99 +507,113 @@ const Scene01Intro = ({ from, duration }) => {
         </div>
       </CueMotionBox>
 
-      <CueMotionBox state={flowState}>
-        <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0}>
-          <AnimatedFlowDiagram
-            leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
-            rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
-            forwardLabel="PROCESSING · معالجة ذكية"
-            returnLabel="DECISION · دعم القرار"
-            activeStage={activeStage}
-            activeFlow={activeFlow}
-            forwardColor="#4F46E5"
-            returnColor="#059669"
-          />
-        </HeroStage>
-      </CueMotionBox>
+      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Scene01WelcomeBeat frame={frame} fps={fps} />
 
-      <div dir="rtl" style={{ display: "flex", gap: 12, alignItems: "stretch" }}>
-        {compareCols.map((col, idx) => {
-          const st = compareStates[idx];
-          return (
-            <CueMotionBox key={col.title} state={st} style={{ flex: 1 }}>
-              <SurfaceCard
-                borderAccent={st.isActive ? col.accent : `${col.accent}55`}
-                bg={col.bg}
-                padding="13px 14px"
-                style={{
-                  height: "100%",
-                  boxSizing: "border-box",
-                  boxShadow: st.isActive
-                    ? `0 12px 26px -6px ${col.accent}3C, 0 0 0 2px ${col.accent}2A`
-                    : undefined,
-                }}
-              >
-                <div
-                  style={{
-                    display: "inline-block",
-                    background: `${col.accent}18`,
-                    color: col.accent,
-                    border: `1px solid ${col.accent}44`,
-                    borderRadius: 999,
-                    padding: "3px 10px",
-                    fontFamily: FONT_AR,
-                    fontSize: 12,
-                    fontWeight: 900,
-                    marginBottom: 6,
-                  }}
-                >
-                  {col.badge}
-                </div>
-                <div
-                  style={{
-                    fontFamily: FONT_AR,
-                    fontSize: 16,
-                    fontWeight: 900,
-                    color: LIGHT_THEME.textPrimary,
-                    marginBottom: 8,
-                  }}
-                >
-                  {col.title}
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  {col.items.map((item, itemIdx) => (
-                    <div
-                      key={itemIdx}
+        <CueMotionBox state={flowState}>
+          <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0}>
+            <AnimatedFlowDiagram
+              leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
+              rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
+              forwardLabel="PROCESSING · معالجة ذكية"
+              returnLabel="DECISION · دعم القرار"
+              activeStage={activeStage}
+              activeFlow={activeFlow}
+              forwardColor="#4F46E5"
+              returnColor="#059669"
+            />
+          </HeroStage>
+        </CueMotionBox>
+
+        <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+          <Scene01AppsBeat frame={frame} fps={fps} />
+
+          <div dir="rtl" style={{ display: "flex", gap: 12, alignItems: "stretch" }}>
+            {compareCols.map((col, idx) => {
+              const st = compareStates[idx];
+              return (
+                <div key={col.title} style={{ position: "relative", flex: 1, display: "flex" }}>
+                  {idx === 1 && <Scene01RawDataSideBeat frame={frame} fps={fps} />}
+                  <CueMotionBox state={st} style={{ flex: 1 }}>
+                    <SurfaceCard
+                      borderAccent={st.isActive ? col.accent : `${col.accent}55`}
+                      bg={col.bg}
+                      padding="13px 14px"
                       style={{
-                        fontFamily: FONT_AR,
-                        fontSize: 13.5,
-                        fontWeight: 700,
-                        color: LIGHT_THEME.textSecondary,
-                        background: "#FFFFFF",
-                        border: `1px solid ${col.accent}28`,
-                        borderRadius: 10,
-                        padding: "6px 9px",
-                        lineHeight: 1.45,
+                        height: "100%",
+                        boxSizing: "border-box",
+                        boxShadow: st.isActive
+                          ? `0 12px 26px -6px ${col.accent}3C, 0 0 0 2px ${col.accent}2A`
+                          : undefined,
                       }}
                     >
-                      {item}
-                    </div>
-                  ))}
+                      <div
+                        style={{
+                          display: "inline-block",
+                          background: `${col.accent}18`,
+                          color: col.accent,
+                          border: `1px solid ${col.accent}44`,
+                          borderRadius: 999,
+                          padding: "3px 10px",
+                          fontFamily: FONT_AR,
+                          fontSize: 12,
+                          fontWeight: 900,
+                          marginBottom: 6,
+                        }}
+                      >
+                        {col.badge}
+                      </div>
+                      <div
+                        style={{
+                          fontFamily: FONT_AR,
+                          fontSize: 16,
+                          fontWeight: 900,
+                          color: LIGHT_THEME.textPrimary,
+                          marginBottom: 8,
+                        }}
+                      >
+                        {col.title}
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        {col.items.map((item, itemIdx) => (
+                          <div
+                            key={itemIdx}
+                            style={{
+                              fontFamily: FONT_AR,
+                              fontSize: 13.5,
+                              fontWeight: 700,
+                              color: LIGHT_THEME.textSecondary,
+                              background: "#FFFFFF",
+                              border: `1px solid ${col.accent}28`,
+                              borderRadius: 10,
+                              padding: "6px 9px",
+                              lineHeight: 1.45,
+                            }}
+                          >
+                            {item}
+                          </div>
+                        ))}
+                      </div>
+                    </SurfaceCard>
+                  </CueMotionBox>
                 </div>
-              </SurfaceCard>
-            </CueMotionBox>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
 
-      <CueCalloutBanner
-        state={calloutState}
-        icon="🗄️"
-        title="قاعدة البيانات: تجميع رقمي منظم لبيانات مترابطة يمنع التكرار ويسهّل الاسترجاع."
-        accent="#0284C7"
-        bg="#F0F9FF"
-        pill={<CalmBadge label="100% تغطية" accent="#0284C7" bg="#E0F2FE" />}
-      />
+          <div style={{ position: "relative" }}>
+            <Scene01DecisionBottomBeat frame={frame} fps={fps} />
+            <CueCalloutBanner
+              state={calloutState}
+              icon="🗄️"
+              title="قاعدة البيانات: تجميع رقمي منظم لبيانات مترابطة يمنع التكرار ويسهّل الاسترجاع."
+              accent="#0284C7"
+              bg="#F0F9FF"
+              pill={<CalmBadge label="100% تغطية" accent="#0284C7" bg="#E0F2FE" />}
+            />
+          </div>
+        </div>
+      </div>
     </SceneShell>
   );
 };
@@ -725,125 +746,129 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
         />
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 7, fontFamily: FONT_AR }}>
-        {accessObjects.map((obj, idx) => {
-          const st = accessStates[idx];
-          return (
-            <CueMotionBox key={obj.en} state={st}>
-              <SurfaceCard
-                padding="8px 6px"
-                borderAccent={st.isActive ? p.accent : LIGHT_THEME.cardBorder}
-                bg={st.isActive ? "#F0F9FF" : "#FFFFFF"}
-                style={{
-                  textAlign: "center",
-                  boxShadow: st.isActive ? `0 8px 18px -6px ${p.accent}44, 0 0 0 2px ${p.accent}22` : undefined,
-                }}
-              >
-                <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{obj.name}</div>
-                <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 10.5, fontWeight: 700, color: "#0284C7", margin: "2px 0" }}>
-                  {obj.en}
-                </div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: LIGHT_THEME.textMuted }}>{obj.desc}</div>
-              </SurfaceCard>
-            </CueMotionBox>
-          );
-        })}
-      </div>
+      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Scene02HierarchyStoryBeat frame={frame} fps={fps} />
 
-      <CueCalloutBanner
-        state={examCalloutState}
-        icon="⚠️"
-        title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
-        accent="#DC2626"
-        bg="#FEF2F2"
-      />
+        <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 7, fontFamily: FONT_AR }}>
+          {accessObjects.map((obj, idx) => {
+            const st = accessStates[idx];
+            return (
+              <CueMotionBox key={obj.en} state={st}>
+                <SurfaceCard
+                  padding="8px 6px"
+                  borderAccent={st.isActive ? p.accent : LIGHT_THEME.cardBorder}
+                  bg={st.isActive ? "#F0F9FF" : "#FFFFFF"}
+                  style={{
+                    textAlign: "center",
+                    boxShadow: st.isActive ? `0 8px 18px -6px ${p.accent}44, 0 0 0 2px ${p.accent}22` : undefined,
+                  }}
+                >
+                  <div style={{ fontSize: 13.5, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{obj.name}</div>
+                  <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 10.5, fontWeight: 700, color: "#0284C7", margin: "2px 0" }}>
+                    {obj.en}
+                  </div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: LIGHT_THEME.textMuted }}>{obj.desc}</div>
+                </SurfaceCard>
+              </CueMotionBox>
+            );
+          })}
+        </div>
 
-      <CueMotionBox state={dbmsCardState}>
-        <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
-          <div
-            dir="rtl"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              marginBottom: 6,
-              fontFamily: FONT_AR,
-            }}
-          >
-            <span style={{ fontSize: 13.5, fontWeight: 900, color: "#0284C7" }}>
-              مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
-            </span>
-            <span
+        <CueCalloutBanner
+          state={examCalloutState}
+          icon="⚠️"
+          title="سؤال امتحان: القاعدة هي الملفات والبيانات، أما الـ DBMS فهو البرنامج الذي يديرها."
+          accent="#DC2626"
+          bg="#FEF2F2"
+        />
+
+        <CueMotionBox state={dbmsCardState}>
+          <SurfaceCard borderAccent="#0284C744" padding="10px 14px">
+            <div
+              dir="rtl"
               style={{
-                background: boxDbms.isActive ? "#0284C7" : "#E0F2FE",
-                color: boxDbms.isActive ? "#FFFFFF" : "#0369A1",
-                border: "1.5px solid #0284C755",
-                borderRadius: 999,
-                padding: "2px 10px",
-                fontSize: 11.5,
-                fontWeight: 900,
-                whiteSpace: "nowrap",
-                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+                marginBottom: 6,
+                fontFamily: FONT_AR,
               }}
             >
-              الوسيط الإداري
-            </span>
-          </div>
-          <svg viewBox="0 0 620 112" style={{ width: "100%", height: 108, display: "block" }}>
-            <g opacity={boxUsers.opacity}>
-              <rect
-                x="8"
-                y="18"
-                width="142"
-                height="74"
-                rx="14"
-                fill={boxUsers.isActive ? "#E0E7FF" : "#EEF2FF"}
-                stroke="#4F46E5"
-                strokeWidth={boxUsers.isActive ? "3.4" : "2"}
-              />
-              <text x="79" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#1E1B4B">المستخدمون</text>
-              <text x="79" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12" fontWeight="700" fill="#4F46E5">والتطبيقات</text>
-            </g>
+              <span style={{ fontSize: 13.5, fontWeight: 900, color: "#0284C7" }}>
+                مخطط شكل (1-1): نظام إدارة قواعد البيانات <Ltr accent="#0284C7">DBMS</Ltr> كوسيط إداري
+              </span>
+              <span
+                style={{
+                  background: boxDbms.isActive ? "#0284C7" : "#E0F2FE",
+                  color: boxDbms.isActive ? "#FFFFFF" : "#0369A1",
+                  border: "1.5px solid #0284C755",
+                  borderRadius: 999,
+                  padding: "2px 10px",
+                  fontSize: 11.5,
+                  fontWeight: 900,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                الوسيط الإداري
+              </span>
+            </div>
+            <svg viewBox="0 0 620 112" style={{ width: "100%", height: 108, display: "block" }}>
+              <g opacity={boxUsers.opacity}>
+                <rect
+                  x="8"
+                  y="18"
+                  width="142"
+                  height="74"
+                  rx="14"
+                  fill={boxUsers.isActive ? "#E0E7FF" : "#EEF2FF"}
+                  stroke="#4F46E5"
+                  strokeWidth={boxUsers.isActive ? "3.4" : "2"}
+                />
+                <text x="79" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#1E1B4B">المستخدمون</text>
+                <text x="79" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12" fontWeight="700" fill="#4F46E5">والتطبيقات</text>
+              </g>
 
-            <path d="M 154 55 L 222 55" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="6 5" opacity={usersToDbmsArrowOp} />
-            <polygon points="220,48 234,55 220,62" fill="#0284C7" opacity={usersToDbmsArrowOp} />
+              <path d="M 154 55 L 222 55" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="6 5" opacity={usersToDbmsArrowOp} />
+              <polygon points="220,48 234,55 220,62" fill="#0284C7" opacity={usersToDbmsArrowOp} />
 
-            <g opacity={boxDbms.opacity}>
-              <rect
-                x="236"
-                y="10"
-                width="150"
-                height="90"
-                rx="16"
-                fill={boxDbms.isActive ? "#BAE6FD" : "#E0F2FE"}
-                stroke="#0284C7"
-                strokeWidth={boxDbms.isActive ? "3.8" : "2.5"}
-              />
-              <text x="311" y="47" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="20" fontWeight="900" fill="#0369A1">DBMS</text>
-              <text x="311" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12.5" fontWeight="700" fill="#0F172A">البرنامج الوسيط</text>
-            </g>
+              <g opacity={boxDbms.opacity}>
+                <rect
+                  x="236"
+                  y="10"
+                  width="150"
+                  height="90"
+                  rx="16"
+                  fill={boxDbms.isActive ? "#BAE6FD" : "#E0F2FE"}
+                  stroke="#0284C7"
+                  strokeWidth={boxDbms.isActive ? "3.8" : "2.5"}
+                />
+                <text x="311" y="47" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="20" fontWeight="900" fill="#0369A1">DBMS</text>
+                <text x="311" y="72" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="12.5" fontWeight="700" fill="#0F172A">البرنامج الوسيط</text>
+              </g>
 
-            <path d="M 390 55 L 458 55" stroke="#059669" strokeWidth="3.5" strokeDasharray="6 5" opacity={dbmsToDbArrowOp} />
-            <polygon points="456,48 470,55 456,62" fill="#059669" opacity={dbmsToDbArrowOp} />
+              <path d="M 390 55 L 458 55" stroke="#059669" strokeWidth="3.5" strokeDasharray="6 5" opacity={dbmsToDbArrowOp} />
+              <polygon points="456,48 470,55 456,62" fill="#059669" opacity={dbmsToDbArrowOp} />
 
-            <g opacity={boxDb.opacity}>
-              <rect
-                x="472"
-                y="18"
-                width="140"
-                height="74"
-                rx="14"
-                fill={boxDb.isActive ? "#D1FAE5" : "#ECFDF5"}
-                stroke="#059669"
-                strokeWidth={boxDb.isActive ? "3.4" : "2"}
-              />
-              <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
-              <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
-            </g>
-          </svg>
-        </SurfaceCard>
-      </CueMotionBox>
+              <g opacity={boxDb.opacity}>
+                <rect
+                  x="472"
+                  y="18"
+                  width="140"
+                  height="74"
+                  rx="14"
+                  fill={boxDb.isActive ? "#D1FAE5" : "#ECFDF5"}
+                  stroke="#059669"
+                  strokeWidth={boxDb.isActive ? "3.4" : "2"}
+                />
+                <text x="542" y="50" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="14" fontWeight="900" fill="#064E3B">قاعدة البيانات</text>
+                <text x="542" y="72" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="12" fontWeight="700" fill="#059669">Data &amp; Files</text>
+              </g>
+            </svg>
+          </SurfaceCard>
+        </CueMotionBox>
+      </div>
     </SceneShell>
   );
 };
