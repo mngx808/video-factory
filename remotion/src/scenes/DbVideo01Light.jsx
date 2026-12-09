@@ -6,14 +6,20 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import { TransitionSeries } from "@remotion/transitions";
 import {
   AnimatedSticker,
   ConfettiBurst,
+  ExplainerMusicLoop,
+  ExplainerSceneShell,
   LIGHT_THEME,
   FONT_AR,
   FONT_MONO,
-  MusicBed,
-  SfxCue,
+  OrbitalDepthBackdrop,
+  ProceduralSfxCue,
+  SocialBadge,
+  StudioFinishOverlay,
+  getExplainerTransition,
   getMoodPalette,
   LightCanvas,
   SceneStage,
@@ -38,7 +44,7 @@ import {
   BurstBadgeSticker,
   CircularSpotlightLoupe,
   DoodleBracket,
-  GuideOrbTrail,
+  HandDrawnArrow,
   HandDrawnCircle,
   HandDrawnUnderline,
   HandTapGesture,
@@ -67,123 +73,45 @@ const getScene = (scenes, key, fallbackFrom = 0, fallbackDuration = 240) => {
   return { from: fallbackFrom, duration: fallbackDuration };
 };
 
-const OrbitalDepthBackdrop = ({ accent = "#4F46E5", secondary = "#10B981" }) => {
-  const frame = useCurrentFrame();
-  const rot = (frame * 0.22) % 360;
-  return (
-    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
-      <svg
-        width="720"
-        height="900"
-        viewBox="0 0 720 900"
-        style={{ position: "absolute", inset: 0, opacity: 0.13 }}
-      >
-        <g transform={`rotate(${rot} 360 450)`}>
-          <circle
-            cx="360"
-            cy="450"
-            r="295"
-            fill="none"
-            stroke={accent}
-            strokeWidth="1.5"
-            strokeDasharray="8 14"
-          />
-          <circle
-            cx="360"
-            cy="450"
-            r="385"
-            fill="none"
-            stroke={secondary}
-            strokeWidth="1.2"
-            strokeDasharray="5 12"
-          />
-        </g>
-      </svg>
-    </AbsoluteFill>
-  );
-};
-
-const StudioFinishOverlay = () => {
-  const frame = useCurrentFrame();
-  const noiseSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E")`;
-  return (
-    <>
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          background:
-            "linear-gradient(180deg, rgba(79,70,229,0.03) 0%, transparent 25%, transparent 80%, rgba(15,23,42,0.05) 100%)",
-        }}
-      />
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          backgroundImage: noiseSvg,
-          backgroundSize: "180px 180px",
-          backgroundPosition: `${(frame * 4) % 180}px ${(frame * 6) % 180}px`,
-          opacity: 0.025,
-        }}
-      />
-    </>
-  );
-};
-
 const SceneShell = ({
   mood,
   sectionTitle,
   sceneNum,
   from,
+  duration = 240,
   children,
   audioFile,
   enterSfx = "whoosh_soft",
   guideWaypoints = null,
-  guideDuration = 120,
   guideColor = "#F45D5D",
-}) => {
-  const frame = useCurrentFrame();
-  const totalFrames = timings.totalFrames || 240;
-  const fps = timings.fps || 30;
-  const palette = getMoodPalette(mood);
-
-  return (
-    <AbsoluteFill>
-      <LightCanvas mood={mood} />
-      <OrbitalDepthBackdrop accent={palette.accent} secondary="#10B981" />
-      {guideWaypoints && (
-        <GuideOrbTrail
-          waypoints={guideWaypoints}
-          startFrame={8}
-          durationFrames={guideDuration}
-          color={guideColor}
-          trailColor="#FCA5A5"
-          orbSize={20}
-        />
-      )}
-      <UniversalChrome
-        mood={mood}
-        lessonLabel={LESSON_LABEL}
-        sectionTitle={sectionTitle}
-        footerLabel={FOOTER_LABEL}
-        sceneNum={sceneNum}
-        totalScenes={TOTAL_SCENES}
-        globalFrame={from + frame}
-        totalFrames={totalFrames}
-        fps={fps}
-      />
-      <SceneStage gap={12}>{children}</SceneStage>
-      <StudioFinishOverlay />
-      {enterSfx && <SfxCue name={enterSfx} at={2} leadFrames={0} volume={0.14} />}
-      {audioFile && <Audio src={staticFile(audioFile)} />}
-    </AbsoluteFill>
-  );
-};
+}) => (
+  <ExplainerSceneShell
+    mood={mood}
+    lessonLabel={LESSON_LABEL}
+    sectionTitle={sectionTitle}
+    footerLabel={FOOTER_LABEL}
+    sceneNum={sceneNum}
+    totalScenes={TOTAL_SCENES}
+    from={from}
+    duration={duration}
+    totalFrames={timings.totalFrames || 240}
+    fps={timings.fps || 30}
+    audioFile={audioFile}
+    enterSfx={enterSfx}
+    guideWaypoints={guideWaypoints}
+    guideColor={guideColor}
+    cameraSeed={sceneNum}
+  >
+    {children}
+  </ExplainerSceneShell>
+);
 
 // =========================================================================
 // SCENE 01: INTRO — DATA VS INFORMATION & DATABASE
 // =========================================================================
 const Scene01Intro = ({ from, duration }) => {
   const p = getMoodPalette("hook_excited");
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
 
   return (
     <SceneShell
@@ -191,6 +119,7 @@ const Scene01Intro = ({ from, duration }) => {
       sectionTitle="البيانات والمعلومات وقاعدة البيانات"
       sceneNum={1}
       from={from}
+      duration={duration}
       audioFile="audio/scene1.wav"
       enterSfx="whoosh_soft"
       guideWaypoints={[
@@ -198,11 +127,10 @@ const Scene01Intro = ({ from, duration }) => {
         { x: 360, y: 270 },
         { x: 95, y: 390 },
       ]}
-      guideDuration={Math.min(180, Math.max(90, duration - 30))}
       guideColor="#4F46E5"
     >
-      <SfxCue name="highlighter_swipe" at={14} leadFrames={2} volume={0.15} />
-      <SfxCue name="pop_bubble" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="swoosh_in" at={14} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="bubble" at={26} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -224,9 +152,10 @@ const Scene01Intro = ({ from, duration }) => {
               </>
             }
           />
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4, flexWrap: "wrap" }}>
+            <SocialBadge variant="live" label="الفصل الأول" count="BIS" color="#4F46E5" delay={10} />
             <StickerPillTag label="منهجية منظمة" icon="zap" bg="#4F46E5" delay={18} idle="boil" rotateDeg={-1.5} />
-            <HandDrawnUnderline width={170} height={14} variant="double" color="#F59E0B" delay={14} rtl />
+            <HandDrawnUnderline width={150} height={14} variant="double" color="#F59E0B" delay={14} rtl />
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
@@ -235,17 +164,36 @@ const Scene01Intro = ({ from, duration }) => {
         </div>
       </div>
 
-      <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.006}>
-        <AnimatedFlowDiagram
-          leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
-          rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
-          forwardLabel="PROCESSING · معالجة وتنظيم"
-          returnLabel="DECISION · دعم القرار"
-          activeStage={beat % 2 === 0 ? 0 : 2}
-          forwardColor="#4F46E5"
-          returnColor="#059669"
-        />
-      </HeroStage>
+      <div style={{ position: "relative" }}>
+        <HeroStage accent={p.accent} bgTint="#FFFFFF" padding="10px 12px" breatheAmplitude={0.006}>
+          <AnimatedFlowDiagram
+            leftNode={{ icon: "🧱", title: "Raw Data", subtitle: "البيانات الخام", color: "#4F46E5" }}
+            rightNode={{ icon: "💡", title: "Information", subtitle: "المعلومات", color: "#059669" }}
+            forwardLabel="PROCESSING · معالجة وتنظيم"
+            returnLabel="DECISION · دعم القرار"
+            activeStage={beat % 2 === 0 ? 0 : 2}
+            forwardColor="#4F46E5"
+            returnColor="#059669"
+          />
+        </HeroStage>
+        <div style={{ position: "absolute", left: 165, top: -22, pointerEvents: "none" }}>
+          <HandDrawnArrow
+            x1={250}
+            y1={28}
+            x2={55}
+            y2={28}
+            variant="curved"
+            curveOffset={-18}
+            color="#059669"
+            strokeWidth={3.2}
+            delay={22}
+            drawDuration={18}
+            label="معالجة ذكية"
+            width={300}
+            height={58}
+          />
+        </div>
+      </div>
 
       <SplitCompare
         delay={10}
@@ -296,7 +244,7 @@ const Scene01Intro = ({ from, duration }) => {
 // SCENE 02: DB ANATOMY, 5 ACCESS OBJECTS & DB VS DBMS
 // =========================================================================
 const Scene02AnatomyDBMS = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
   const p = getMoodPalette("concept_thinking");
 
   const accessObjects = [
@@ -313,11 +261,12 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
       sectionTitle="تشريح القاعدة والفرق عن DBMS"
       sceneNum={2}
       from={from}
+      duration={duration}
       audioFile="audio/scene2.wav"
       enterSfx="swoosh_in"
     >
-      <SfxCue name="ui_maximize_1" at={18} leadFrames={2} volume={0.16} />
-      <SfxCue name="pop_bubble" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="click" at={18} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="bubble" at={26} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -338,7 +287,7 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
 
       <PipelineNodesDiagram
         accent="#0284C7"
-        activeIndex={beat}
+        activeIndex={beat % 4}
         nodes={[
           { icon: "🔤", title: "حقل / عمود", sub: "Field (صفة)", color: "#0284C7" },
           { icon: "📄", title: "سجل / صف", sub: "Record (طالب)", color: "#4F46E5" },
@@ -372,6 +321,23 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
         </svg>
         <div style={{ position: "absolute", left: "40%", top: 34, pointerEvents: "none" }}>
           <HandDrawnCircle width={144} height={82} color="#0284C7" strokeWidth={3} delay={16} drawDuration={18} />
+        </div>
+        <div style={{ position: "absolute", left: 20, top: -18, pointerEvents: "none" }}>
+          <HandDrawnArrow
+            x1={60}
+            y1={8}
+            x2={210}
+            y2={46}
+            variant="curved"
+            curveOffset={-18}
+            color="#0284C7"
+            strokeWidth={3.2}
+            delay={22}
+            drawDuration={16}
+            label="الوسيط"
+            width={240}
+            height={70}
+          />
         </div>
         <HandTapGesture x={325} y={96} tapFrame={28} delay={14} color="#0284C7" size={42} />
       </SurfaceCard>
@@ -415,7 +381,7 @@ const Scene02AnatomyDBMS = ({ from, duration }) => {
 // SCENE 03: 3-LEVEL DBMS ARCHITECTURE
 // =========================================================================
 const Scene03Architecture = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 3);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
   const layers = [
     {
       num: "01",
@@ -449,11 +415,12 @@ const Scene03Architecture = ({ from, duration }) => {
       sectionTitle="المعمارية ثلاثية المستويات"
       sceneNum={3}
       from={from}
+      duration={duration}
       audioFile="audio/scene3.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="ui_maximize_2" at={16} leadFrames={2} volume={0.16} />
-      <SfxCue name="ui_confirm_1" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -474,7 +441,7 @@ const Scene03Architecture = ({ from, duration }) => {
 
       <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: 11, fontFamily: FONT_AR }}>
         {layers.map((layer, idx) => {
-          const active = beat === idx;
+          const active = beat % 3 === idx;
           return (
             <SpringReveal key={layer.num} delay={6 + idx * 10} direction="up" distance={16}>
               <SurfaceCard
@@ -625,7 +592,7 @@ const ErdSymbolSvg = ({ kind, stroke = "#0F172A" }) => {
 };
 
 const Scene04ErdSymbols = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 3);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
   const symbols = [
     { kind: "strong_entity", title: "كينونة قوية", ex: "مستطيل مفرد · الطالب", color: "#4F46E5" },
     { kind: "weak_entity", title: "كينونة ضعيفة", ex: "مستطيل مزدوج · الأبناء", color: "#DC2626" },
@@ -644,11 +611,12 @@ const Scene04ErdSymbols = ({ from, duration }) => {
       sectionTitle="الرموز التسعة لنموذج ERD"
       sceneNum={4}
       from={from}
+      duration={duration}
       audioFile="audio/scene4.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="marker_draw" at={16} leadFrames={2} volume={0.16} />
-      <SfxCue name="ui_glass_1" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="tick" at={16} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="shimmer" at={26} leadFrames={2} volume={0.15} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -667,7 +635,7 @@ const Scene04ErdSymbols = ({ from, duration }) => {
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 9, fontFamily: FONT_AR }}>
         {symbols.map((sym, idx) => {
-          const isGroup = Math.floor(idx / 3) === beat;
+          const isGroup = Math.floor(idx / 3) === beat % 3;
           return (
             <SpringReveal key={sym.kind} delay={4 + idx * 4} direction="up" distance={12}>
               <SurfaceCard
@@ -703,7 +671,7 @@ const Scene04ErdSymbols = ({ from, duration }) => {
 // SCENE 05: PRIMARY KEY (PK) VS FOREIGN KEY (FK)
 // =========================================================================
 const Scene05KeysCompare = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 2);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
 
   return (
     <SceneShell
@@ -711,11 +679,12 @@ const Scene05KeysCompare = ({ from, duration }) => {
       sectionTitle="المفتاح الأساسي PK مقابل الأجنبي FK"
       sceneNum={5}
       from={from}
+      duration={duration}
       audioFile="audio/scene5.wav"
       enterSfx="whoosh_fast"
     >
-      <SfxCue name="pop_bubble" at={14} leadFrames={2} volume={0.16} />
-      <SfxCue name="stamp_thud" at={28} leadFrames={2} volume={0.17} />
+      <ProceduralSfxCue name="bubble" at={14} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="alert" at={28} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -763,12 +732,30 @@ const Scene05KeysCompare = ({ from, duration }) => {
           y2={20}
           curveOffset={24}
           height={54}
-          color={beat === 0 ? "#D97706" : "#0284C7"}
+          color={beat % 2 === 0 ? "#D97706" : "#0284C7"}
           label="PK -> FK (1:M)"
           delay={6}
         />
       </SurfaceCard>
 
+      <div style={{ position: "relative" }}>
+        <div style={{ position: "absolute", left: 220, top: -26, pointerEvents: "none", zIndex: 10 }}>
+          <HandDrawnArrow
+            x1={20}
+            y1={28}
+            x2={210}
+            y2={28}
+            variant="sCurve"
+            curveOffset={-16}
+            color="#D97706"
+            strokeWidth={3.2}
+            delay={14}
+            drawDuration={18}
+            label="الربط المرجعي"
+            width={240}
+            height={56}
+          />
+        </div>
       <SplitCompare
         delay={10}
         left={{
@@ -796,8 +783,9 @@ const Scene05KeysCompare = ({ from, duration }) => {
           ],
         }}
       />
+      </div>
 
-      <div style={{ display: "flex", justifyContent: "flex-start", marginTop: 2 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 2 }}>
         <StampSticker
           text="سؤال مضمون"
           subtext="EXAM KEY"
@@ -806,6 +794,7 @@ const Scene05KeysCompare = ({ from, duration }) => {
           rotateDeg={-5}
           delay={28}
         />
+        <SocialBadge variant="notification" label="سؤال امتحان" count="PK/FK" color="#D97706" delay={20} />
       </div>
 
       <SmartCaption
@@ -824,7 +813,7 @@ const Scene05KeysCompare = ({ from, duration }) => {
 // SCENE 06: RELATIONSHIP DEGREES & CARDINALITIES
 // =========================================================================
 const Scene06Relationships = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
   const degrees = ["Unary (أحادية)", "Binary (ثنائية)", "Ternary (ثلاثية)", "n-ary (ن من الكينونات)"];
 
   const cards = [
@@ -902,6 +891,7 @@ const Scene06Relationships = ({ from, duration }) => {
       sectionTitle="درجة العلاقة وأنواعها"
       sceneNum={6}
       from={from}
+      duration={duration}
       audioFile="audio/scene6.wav"
       enterSfx="whoosh_soft"
       guideWaypoints={[
@@ -909,11 +899,10 @@ const Scene06Relationships = ({ from, duration }) => {
         { x: 360, y: 420 },
         { x: 100, y: 630 },
       ]}
-      guideDuration={Math.min(180, Math.max(90, duration - 30))}
       guideColor="#0284C7"
     >
-      <SfxCue name="ui_pluck_1" at={16} leadFrames={2} volume={0.16} />
-      <SfxCue name="ui_confirm_1" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="click" at={16} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -939,8 +928,8 @@ const Scene06Relationships = ({ from, duration }) => {
               fontFamily: FONT_MONO,
               fontSize: 11.5,
               fontWeight: 700,
-              background: beat === idx ? "#0284C7" : "#FFFFFF",
-              color: beat === idx ? "#FFFFFF" : "#0284C7",
+              background: beat % 4 === idx ? "#0284C7" : "#FFFFFF",
+              color: beat % 4 === idx ? "#FFFFFF" : "#0284C7",
               border: "1.5px solid #0284C755",
               borderRadius: 999,
               padding: "4px 11px",
@@ -956,8 +945,8 @@ const Scene06Relationships = ({ from, duration }) => {
           <SpringReveal key={c.title} delay={6 + idx * 7} direction="up" distance={14}>
             <SurfaceCard
               padding="11px 12px"
-              borderAccent={beat === idx ? c.color : `${c.color}44`}
-              bg={beat === idx ? `${c.color}0D` : "#FFFFFF"}
+              borderAccent={beat % 4 === idx ? c.color : `${c.color}44`}
+              bg={beat % 4 === idx ? `${c.color}0D` : "#FFFFFF"}
               style={{ display: "flex", flexDirection: "column", gap: 6 }}
             >
               <div dir="ltr" style={{ fontFamily: FONT_MONO, fontSize: 13.5, fontWeight: 900, color: c.color, textAlign: "center" }}>
@@ -972,13 +961,32 @@ const Scene06Relationships = ({ from, duration }) => {
         ))}
       </div>
 
-      <CalloutBanner
-        delay={24}
-        icon="🧩"
-        title="تذكير مهم: علاقة M:M تُكسر دائماً بكينونة مركبة (جدول وسيط) إلى علاقتي 1:M."
-        accent="#059669"
-        bg="#ECFDF5"
-      />
+      <div style={{ position: "relative" }}>
+        <div style={{ position: "absolute", left: 195, top: -44, pointerEvents: "none", zIndex: 10 }}>
+          <HandDrawnArrow
+            x1={20}
+            y1={10}
+            x2={120}
+            y2={42}
+            variant="curved"
+            curveOffset={-16}
+            color="#059669"
+            strokeWidth={3.2}
+            delay={22}
+            drawDuration={16}
+            label="فك M:M"
+            width={160}
+            height={54}
+          />
+        </div>
+        <CalloutBanner
+          delay={24}
+          icon="🧩"
+          title="تذكير مهم: علاقة M:M تُكسر دائماً بكينونة مركبة (جدول وسيط) إلى علاقتي 1:M."
+          accent="#059669"
+          bg="#ECFDF5"
+        />
+      </div>
     </SceneShell>
   );
 };
@@ -987,7 +995,7 @@ const Scene06Relationships = ({ from, duration }) => {
 // SCENE 07: 5 DBMS TYPES
 // =========================================================================
 const Scene07DbmsTypes = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 5);
+  const beat = useBeatIndex(duration, Math.max(5, Math.round(duration / 60)));
   const types = [
     {
       num: "1",
@@ -1027,11 +1035,12 @@ const Scene07DbmsTypes = ({ from, duration }) => {
       sectionTitle="الأنواع الخمسة لنظم DBMS"
       sceneNum={7}
       from={from}
+      duration={duration}
       audioFile="audio/scene7.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="ui_scroll_1" at={14} leadFrames={2} volume={0.15} />
-      <SfxCue name="pop_double" at={24} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="tick" at={14} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="bubble" at={24} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1054,7 +1063,7 @@ const Scene07DbmsTypes = ({ from, duration }) => {
         stepFrames={7}
         gap={8}
         renderItem={(item, idx) => {
-          const active = beat === idx;
+          const active = beat % 5 === idx;
           return (
             <SurfaceCard
               padding="10px 13px"
@@ -1114,7 +1123,7 @@ const Scene07DbmsTypes = ({ from, duration }) => {
 // SCENE 08: ORGANIZATIONAL ELEMENTS & TEAM ROLES
 // =========================================================================
 const Scene08TeamRoles = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
 
   const roles = [
     { role: "إدارة البيانات (Data Admin)", task: "الاستراتيجيات والسياسات وقاموس البيانات على مستوى المنظمة.", color: "#4F46E5" },
@@ -1130,11 +1139,12 @@ const Scene08TeamRoles = ({ from, duration }) => {
       sectionTitle="العناصر التنظيمية وفريق العمل"
       sceneNum={8}
       from={from}
+      duration={duration}
       audioFile="audio/scene8.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="ui_click_2" at={14} leadFrames={2} volume={0.16} />
-      <SfxCue name="ui_confirm_2" at={24} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="click" at={14} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="chime" at={24} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1144,6 +1154,9 @@ const Scene08TeamRoles = ({ from, duration }) => {
             title="العناصر التنظيمية الأربعة وأدوار الفريق"
             subtitle="الفرق الدقيق بين التخطيط الاستراتيجي، التشغيل والأمن، التصميم المنطقي، والبرمجة."
           />
+          <div style={{ marginTop: 4 }}>
+            <SocialBadge variant="verified" label="4 أدوار قيادية" color="#4F46E5" delay={14} />
+          </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
           <AnimatedSticker name="brain" size={46} delay={6} entrance="pop" />
@@ -1162,7 +1175,7 @@ const Scene08TeamRoles = ({ from, duration }) => {
 
       <PipelineNodesDiagram
         accent="#4F46E5"
-        activeIndex={beat}
+        activeIndex={beat % 4}
         nodes={[
           { icon: "📋", title: "إدارة البيانات", sub: "Data Admin", color: "#4F46E5" },
           { icon: "📐", title: "منهجية النمذجة", sub: "Modeling", color: "#0284C7" },
@@ -1198,7 +1211,7 @@ const Scene08TeamRoles = ({ from, duration }) => {
 // SCENE 09: PROS, CONS & INFORMATION BANKS
 // =========================================================================
 const Scene09ProsConsBank = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
 
   return (
     <SceneShell
@@ -1206,11 +1219,12 @@ const Scene09ProsConsBank = ({ from, duration }) => {
       sectionTitle="المزايا والعيوب وبنوك المعلومات"
       sceneNum={9}
       from={from}
+      duration={duration}
       audioFile="audio/scene9.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="pop_bubble" at={16} leadFrames={2} volume={0.16} />
-      <SfxCue name="sparkle_magic" at={22} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="shimmer" at={22} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1258,7 +1272,7 @@ const Scene09ProsConsBank = ({ from, duration }) => {
 
       <PipelineNodesDiagram
         accent="#0284C7"
-        activeIndex={beat}
+        activeIndex={beat % 4}
         nodes={[
           { icon: "🌐", title: "شبكة معلومات", sub: "Info Network", color: "#4F46E5" },
           { icon: "🏛️", title: "بنك المعلومات", sub: "Info Bank", color: "#0284C7" },
@@ -1291,7 +1305,7 @@ const Scene09ProsConsBank = ({ from, duration }) => {
 // SCENE 10: DISTANCE LEARNING CASE STUDY (FIG 1-10)
 // =========================================================================
 const Scene10CaseStudy = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
   const entities = [
     { ar: "الطالب", en: "Student", x: 35, y: 20, col: "#4F46E5" },
     { ar: "الأستاذ", en: "Professor", x: 245, y: 20, col: "#0284C7" },
@@ -1315,6 +1329,7 @@ const Scene10CaseStudy = ({ from, duration }) => {
       sectionTitle="دراسة حالة التعليم عن بعد"
       sceneNum={10}
       from={from}
+      duration={duration}
       audioFile="audio/scene10.wav"
       enterSfx="whoosh_soft"
       guideWaypoints={[
@@ -1323,11 +1338,10 @@ const Scene10CaseStudy = ({ from, duration }) => {
         { x: 590, y: 310 },
         { x: 360, y: 390 },
       ]}
-      guideDuration={Math.min(180, Math.max(90, duration - 30))}
       guideColor="#059669"
     >
-      <SfxCue name="ui_maximize_1" at={16} leadFrames={2} volume={0.16} />
-      <SfxCue name="ui_glass_2" at={24} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="pop" at={16} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="chime" at={24} leadFrames={2} volume={0.15} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1358,7 +1372,7 @@ const Scene10CaseStudy = ({ from, duration }) => {
           <text x="415" y="134" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10.5" fontWeight="900" fill="#DC2626">1:1</text>
 
           {entities.map((ent, idx) => {
-            const hi = beat === idx % 4;
+            const hi = beat % 4 === idx % 4;
             return (
               <g key={ent.en}>
                 <rect
@@ -1421,7 +1435,7 @@ const Scene10CaseStudy = ({ from, duration }) => {
 // SCENE 11: DR. AMIRA SECTION EXAM PROBLEM (UNIVERSITY ERD)
 // =========================================================================
 const Scene11AmiraUniversityERD = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 4);
+  const beat = useBeatIndex(duration, Math.max(4, Math.round(duration / 60)));
 
   return (
     <SceneShell
@@ -1429,11 +1443,12 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
       sectionTitle="مسألة د. أميرة المهمة جداً (ERD الجامعة)"
       sceneNum={11}
       from={from}
+      duration={duration}
       audioFile="audio/scene11.wav"
       enterSfx="whoosh_fast"
     >
-      <SfxCue name="stamp_thud" at={20} leadFrames={2} volume={0.18} />
-      <SfxCue name="ui_confirm_4" at={30} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="alert" at={20} leadFrames={2} volume={0.17} />
+      <ProceduralSfxCue name="success" at={30} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1443,6 +1458,9 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
             title="مسألة الجامعة: 4 كينونات وصفات مركبة ومتعددة"
             subtitle="ارسم 4 مستطيلات، ضع خطاً تحت المفاتيح الأساسية، وميّز العنوان المركب والهواتف المتعددة."
           />
+          <div style={{ marginTop: 4 }}>
+            <SocialBadge variant="live" label="هام جداً للامتحان" count="ERD" color="#DC2626" delay={8} />
+          </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
           <div style={{ display: "flex", gap: 4 }}>
@@ -1464,6 +1482,23 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
         <CircularSpotlightLoupe x={106} y={202} radius={42} color="#DC2626" delay={26} pulse />
         <div style={{ position: "absolute", left: 132, top: 210, pointerEvents: "none" }}>
           <PointerTapSticker tapFrame={34} delay={24} color="#DC2626" size={34} />
+        </div>
+        <div style={{ position: "absolute", left: 210, top: 215, pointerEvents: "none" }}>
+          <HandDrawnArrow
+            x1={150}
+            y1={28}
+            x2={20}
+            y2={28}
+            variant="curved"
+            curveOffset={-14}
+            color="#7C3AED"
+            strokeWidth={3}
+            delay={28}
+            drawDuration={16}
+            label="متعددة"
+            width={170}
+            height={52}
+          />
         </div>
         <svg viewBox="0 0 620 278" style={{ width: "100%", height: 268, display: "block" }}>
           {/* Relationships lines: 4 exact relationships across 4 entities */}
@@ -1511,19 +1546,19 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
           <text x="305" y="148" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="11" fontWeight="900" fill="#92400E">يدرس (M:M)</text>
 
           {/* 4 Exact Entities */}
-          <rect x="42" y="58" width="116" height="48" rx="10" fill={beat === 0 ? "#EEF2FF" : "#FFFFFF"} stroke="#4F46E5" strokeWidth="2.6" />
+          <rect x="42" y="58" width="116" height="48" rx="10" fill={beat % 4 === 0 ? "#EEF2FF" : "#FFFFFF"} stroke="#4F46E5" strokeWidth="2.6" />
           <text x="100" y="80" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#1E1B4B">القسم العلمي</text>
           <text x="100" y="97" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#4F46E5" textDecoration="underline">Dept_ID</text>
 
-          <rect x="452" y="58" width="116" height="48" rx="10" fill={beat === 1 ? "#ECFDF5" : "#FFFFFF"} stroke="#059669" strokeWidth="2.6" />
+          <rect x="452" y="58" width="116" height="48" rx="10" fill={beat % 4 === 1 ? "#ECFDF5" : "#FFFFFF"} stroke="#059669" strokeWidth="2.6" />
           <text x="510" y="80" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#064E3B">الدكتور</text>
           <text x="510" y="97" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#059669" textDecoration="underline">Doc_ID</text>
 
-          <rect x="42" y="178" width="128" height="48" rx="10" fill={beat === 2 ? "#FEF2F2" : "#FFFFFF"} stroke="#DC2626" strokeWidth="2.6" />
+          <rect x="42" y="178" width="128" height="48" rx="10" fill={beat % 4 === 2 ? "#FEF2F2" : "#FFFFFF"} stroke="#DC2626" strokeWidth="2.6" />
           <text x="106" y="200" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#7F1D1D">الطالب</text>
           <text x="106" y="217" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#DC2626" textDecoration="underline">Student_ID</text>
 
-          <rect x="442" y="178" width="136" height="48" rx="10" fill={beat === 3 ? "#E0F2FE" : "#FFFFFF"} stroke="#0284C7" strokeWidth="2.6" />
+          <rect x="442" y="178" width="136" height="48" rx="10" fill={beat % 4 === 3 ? "#E0F2FE" : "#FFFFFF"} stroke="#0284C7" strokeWidth="2.6" />
           <text x="510" y="200" textAnchor="middle" fontFamily="CairoLocal, sans-serif" fontSize="13.5" fontWeight="900" fill="#0C4A6E">المادة الدراسية</text>
           <text x="510" y="217" textAnchor="middle" fontFamily="Liberation Mono, monospace" fontSize="10" fontWeight="700" fill="#0284C7" textDecoration="underline">Course_ID · Hours</text>
         </svg>
@@ -1544,7 +1579,7 @@ const Scene11AmiraUniversityERD = ({ from, duration }) => {
 // SCENE 12: DR. BASMA SHEET Q1-Q10
 // =========================================================================
 const Scene12SheetBasma = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 3);
+  const beat = useBeatIndex(duration, Math.max(3, Math.round(duration / 60)));
   const qaCards = [
     {
       q: "أقرب مستوى للمستخدم vs المصمم vs نظام التشغيل؟",
@@ -1569,11 +1604,12 @@ const Scene12SheetBasma = ({ from, duration }) => {
       sectionTitle="أفكار شيت د. بسمة (الأسئلة 1–10)"
       sceneNum={12}
       from={from}
+      duration={duration}
       audioFile="audio/scene12.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="ui_question_1" at={14} leadFrames={2} volume={0.16} />
-      <SfxCue name="ui_confirm_1" at={26} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="tick" at={14} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="chime" at={26} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1601,7 +1637,7 @@ const Scene12SheetBasma = ({ from, duration }) => {
         stepFrames={10}
         gap={12}
         renderItem={(item, idx) => {
-          const hi = beat === idx;
+          const hi = beat % 3 === idx;
           return (
             <SurfaceCard
               padding="14px 16px"
@@ -1642,7 +1678,7 @@ const Scene12SheetBasma = ({ from, duration }) => {
 // SCENE 13: CHAPTER 1 COMPARISONS & ROLES (Q11-Q16)
 // =========================================================================
 const Scene13Comparisons = ({ from, duration }) => {
-  const beat = useBeatIndex(duration, 3);
+  const beat = useBeatIndex(duration, Math.max(3, Math.round(duration / 60)));
   const comparisons = [
     {
       badge: "المقارنة 1",
@@ -1670,11 +1706,12 @@ const Scene13Comparisons = ({ from, duration }) => {
       sectionTitle="مقارنات الفصل الأول (11–16)"
       sceneNum={13}
       from={from}
+      duration={duration}
       audioFile="audio/scene13.wav"
       enterSfx="whoosh_soft"
     >
-      <SfxCue name="marker_draw" at={14} leadFrames={2} volume={0.16} />
-      <SfxCue name="pop_bubble" at={22} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="tick" at={14} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="bubble" at={22} leadFrames={2} volume={0.16} />
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1694,7 +1731,7 @@ const Scene13Comparisons = ({ from, duration }) => {
         stepFrames={10}
         gap={12}
         renderItem={(c, idx) => {
-          const active = beat === idx;
+          const active = beat % 3 === idx;
           return (
             <SurfaceCard
               padding="13px 16px"
@@ -1751,7 +1788,7 @@ const Scene13Comparisons = ({ from, duration }) => {
 // =========================================================================
 // SCENE 14: CHAPTER 1 COMPLETE & TRANSITION TO SQL
 // =========================================================================
-const Scene14SummaryOutro = ({ from }) => {
+const Scene14SummaryOutro = ({ from, duration }) => {
   const pillars = [
     { label: <>الفرق بين البيانات والمعلومات، ومفهوم <Ltr accent="#4F46E5">DBMS</Ltr> والمعمارية الثلاثية.</> },
     { label: <>إتقان الرموز التسعة في <Ltr accent="#0284C7">ERD</Ltr> والتمييز بين <Ltr accent="#D97706">PK</Ltr> و <Ltr accent="#0284C7">FK</Ltr>.</> },
@@ -1765,11 +1802,12 @@ const Scene14SummaryOutro = ({ from }) => {
       sectionTitle="إنجاز الفصل الأول 100%"
       sceneNum={14}
       from={from}
+      duration={duration}
       audioFile="audio/scene14.wav"
-      enterSfx="riser_short"
+      enterSfx="swoosh_in"
     >
-      <SfxCue name="confetti_pop" at={18} leadFrames={2} volume={0.17} />
-      <SfxCue name="level_up" at={22} leadFrames={2} volume={0.17} />
+      <ProceduralSfxCue name="shimmer" at={18} leadFrames={2} volume={0.16} />
+      <ProceduralSfxCue name="success" at={22} leadFrames={2} volume={0.17} />
 
       <div style={{ position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
         <div style={{ flex: 1 }}>
@@ -1779,6 +1817,9 @@ const Scene14SummaryOutro = ({ from }) => {
             title="تم تغطية الفصل الأول بنسبة 100%"
             subtitle="قبل الانتقال إلى بنك الأسئلة التفاعلي، تأكد من تثبيت الركائز الأربع:"
           />
+          <div style={{ marginTop: 4 }}>
+            <SocialBadge variant="verified" label="100% مكتمل" color="#059669" delay={14} />
+          </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
           <ProgressRingSticker percent={100} label="الفصل ١" size={84} color="#10B981" delay={10} />
@@ -2003,11 +2044,16 @@ const QuizQuestionWrapper = ({ item, qFrames, cdFrames, globalStart }) => {
       <div style={{ position: "absolute", left: 36, bottom: 72, pointerEvents: "none", zIndex: 18 }}>
         <AnimatedSticker name="thinking" size={44} delay={4} exitFrame={Math.max(8, revealFrame - 6)} entrance="pop" />
       </div>
-      <div style={{ position: "absolute", left: 36, bottom: 72, pointerEvents: "none", zIndex: 18 }}>
+      <div style={{ position: "absolute", left: 36, bottom: 72, width: 48, height: 48, pointerEvents: "none", zIndex: 18 }}>
         <AnimatedSticker name="check_mark" size={48} delay={revealFrame} entrance="pop" />
-        <SparkleCluster triggerFrame={revealFrame} durationFrames={26} radius={44} color="#10B981" accent="#F59E0B" />
+        <div style={{ position: "absolute", left: -120, top: -120, pointerEvents: "none" }}>
+          <ConfettiBurst triggerFrame={revealFrame} durationFrames={30} spread={120} seed={item.id * 17 + 7} />
+        </div>
+        <div style={{ position: "absolute", left: 24, top: 24, pointerEvents: "none" }}>
+          <SparkleCluster triggerFrame={revealFrame} durationFrames={26} radius={44} color="#10B981" accent="#F59E0B" />
+        </div>
       </div>
-      <SfxCue name="pop_bubble" at={revealFrame} leadFrames={2} volume={0.15} />
+      <ProceduralSfxCue name="pop" at={revealFrame} leadFrames={2} volume={0.15} />
       <StudioFinishOverlay />
     </AbsoluteFill>
   );
@@ -2042,7 +2088,7 @@ const Scene15QuizBank = ({ cfg }) => {
           <RibbonBannerSticker text="تحدي بنك الأسئلة" subtext="14 Qs" palette="violetPop" delay={12} rotateDeg={-1} />
           <AnimatedSticker name="alarm_clock" size={56} delay={16} entrance="tumble" />
         </div>
-        <SfxCue name="riser_sparkle" at={6} leadFrames={0} volume={0.16} />
+        <ProceduralSfxCue name="shimmer" at={6} leadFrames={0} volume={0.16} />
         <UniversalChrome
           mood="quiz_challenge"
           lessonLabel={LESSON_LABEL}
@@ -2087,6 +2133,7 @@ const Scene15QuizBank = ({ cfg }) => {
 // =========================================================================
 export const DbVideo01Light = () => {
   const sc = timings.scenes || {};
+  const T = 10;
   const s1 = getScene(sc, "scene1", 0, 240);
   const s2 = getScene(sc, "scene2", 240, 240);
   const s3 = getScene(sc, "scene3", 480, 240);
@@ -2105,61 +2152,90 @@ export const DbVideo01Light = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: LIGHT_THEME.baseBg }}>
-      <MusicBed
-        name="minimal_explainer_calm"
+      <ExplainerMusicLoop
+        name="bg_explainer_calm"
         volume={0.075}
         fadeInFrames={30}
         fadeOutFrames={45}
         totalFrames={timings.totalFrames || 4560}
         duckRanges={[{ from: qz.from, to: qz.from + qz.duration }]}
-        duckFactor={0.55}
-        loop
+        duckFactor={0.65}
       />
-      <Sequence from={s1.from} durationInFrames={s1.duration}>
-        <Scene01Intro from={s1.from} duration={s1.duration} />
-      </Sequence>
-      <Sequence from={s2.from} durationInFrames={s2.duration}>
-        <Scene02AnatomyDBMS from={s2.from} duration={s2.duration} />
-      </Sequence>
-      <Sequence from={s3.from} durationInFrames={s3.duration}>
-        <Scene03Architecture from={s3.from} duration={s3.duration} />
-      </Sequence>
-      <Sequence from={s4.from} durationInFrames={s4.duration}>
-        <Scene04ErdSymbols from={s4.from} duration={s4.duration} />
-      </Sequence>
-      <Sequence from={s5.from} durationInFrames={s5.duration}>
-        <Scene05KeysCompare from={s5.from} duration={s5.duration} />
-      </Sequence>
-      <Sequence from={s6.from} durationInFrames={s6.duration}>
-        <Scene06Relationships from={s6.from} duration={s6.duration} />
-      </Sequence>
-      <Sequence from={s7.from} durationInFrames={s7.duration}>
-        <Scene07DbmsTypes from={s7.from} duration={s7.duration} />
-      </Sequence>
-      <Sequence from={s8.from} durationInFrames={s8.duration}>
-        <Scene08TeamRoles from={s8.from} duration={s8.duration} />
-      </Sequence>
-      <Sequence from={s9.from} durationInFrames={s9.duration}>
-        <Scene09ProsConsBank from={s9.from} duration={s9.duration} />
-      </Sequence>
-      <Sequence from={s10.from} durationInFrames={s10.duration}>
-        <Scene10CaseStudy from={s10.from} duration={s10.duration} />
-      </Sequence>
-      <Sequence from={s11.from} durationInFrames={s11.duration}>
-        <Scene11AmiraUniversityERD from={s11.from} duration={s11.duration} />
-      </Sequence>
-      <Sequence from={s12.from} durationInFrames={s12.duration}>
-        <Scene12SheetBasma from={s12.from} duration={s12.duration} />
-      </Sequence>
-      <Sequence from={s13.from} durationInFrames={s13.duration}>
-        <Scene13Comparisons from={s13.from} duration={s13.duration} />
-      </Sequence>
-      <Sequence from={s14.from} durationInFrames={s14.duration}>
-        <Scene14SummaryOutro from={s14.from} duration={s14.duration} />
-      </Sequence>
-      <Sequence from={qz.from} durationInFrames={qz.duration}>
-        <Scene15QuizBank cfg={qz} />
-      </Sequence>
+      <TransitionSeries>
+        <TransitionSeries.Sequence durationInFrames={s1.duration + T}>
+          <Scene01Intro from={s1.from} duration={s1.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(0, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s2.duration + T}>
+          <Scene02AnatomyDBMS from={s2.from} duration={s2.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(1, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s3.duration + T}>
+          <Scene03Architecture from={s3.from} duration={s3.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(2, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s4.duration + T}>
+          <Scene04ErdSymbols from={s4.from} duration={s4.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(3, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s5.duration + T}>
+          <Scene05KeysCompare from={s5.from} duration={s5.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(4, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s6.duration + T}>
+          <Scene06Relationships from={s6.from} duration={s6.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(5, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s7.duration + T}>
+          <Scene07DbmsTypes from={s7.from} duration={s7.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(6, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s8.duration + T}>
+          <Scene08TeamRoles from={s8.from} duration={s8.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(7, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s9.duration + T}>
+          <Scene09ProsConsBank from={s9.from} duration={s9.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(8, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s10.duration + T}>
+          <Scene10CaseStudy from={s10.from} duration={s10.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(9, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s11.duration + T}>
+          <Scene11AmiraUniversityERD from={s11.from} duration={s11.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(10, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s12.duration + T}>
+          <Scene12SheetBasma from={s12.from} duration={s12.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(11, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s13.duration + T}>
+          <Scene13Comparisons from={s13.from} duration={s13.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(12, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={s14.duration + T}>
+          <Scene14SummaryOutro from={s14.from} duration={s14.duration + T} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition {...getExplainerTransition(13, T)} />
+
+        <TransitionSeries.Sequence durationInFrames={qz.duration}>
+          <Scene15QuizBank cfg={qz} />
+        </TransitionSeries.Sequence>
+      </TransitionSeries>
     </AbsoluteFill>
   );
 };

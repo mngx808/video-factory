@@ -26,3 +26,4 @@ export {
   getMusicPath,
   getSfxByCategory,
 } from "./AudioKit";
+export * from "./ExplainerProKit";
