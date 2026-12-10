@@ -67,9 +67,19 @@ on:
         required: false
         type: boolean
         default: false
+      publish_release:
+        description: Publish rendered MP4s into a GitHub Release for 1-click mobile download
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: Optional GitHub Release tag (defaults to render-<lesson_id>)
+        required: false
+        type: string
+        default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: render-${{ github.ref }}-${{ inputs.lesson_id }}
@@ -370,3 +380,46 @@ jobs:
             remotion/src/timings.json
           retention-days: 14
           if-no-files-found: error
+
+      - name: Publish rendered MP4s to GitHub Release
+        if: inputs.publish_release && inputs.render_mode != 'still_preview'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LESSON_ID: ${{ inputs.lesson_id }}
+          COMPOSITION_ID: ${{ inputs.composition_id }}
+          CUSTOM_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [ "$LESSON_ID" = "lesson3" ]; then
+            OUTPUT_NAME="lesson_03_apis_json_ar_v4_modern_light.mp4"
+          else
+            OUTPUT_NAME="${LESSON_ID}_v4_modern_light.mp4"
+          fi
+          MOBILE_NAME="${OUTPUT_NAME%.mp4}_mobile.mp4"
+          TAG="${CUSTOM_TAG// /}"
+          if [ -z "$TAG" ]; then
+            TAG="render-${LESSON_ID}"
+          fi
+
+          FILES=()
+          [ -f "out/$MOBILE_NAME" ] && FILES+=("out/$MOBILE_NAME")
+          [ -f "out/$OUTPUT_NAME" ] && FILES+=("out/$OUTPUT_NAME")
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "ERROR: No MP4 files found to publish." >&2
+            exit 1
+          fi
+
+          {
+            echo "## Video Render ($TAG)"
+            echo "- **Lesson ID:** \`$LESSON_ID\`"
+            echo "- **Composition:** \`$COMPOSITION_ID\`"
+            echo "- **CI Run:** https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > out/release_notes.md
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Video Render ($TAG)" \
+              --notes-file out/release_notes.md
+          fi
+          gh release upload "$TAG" "${FILES[@]}" --clobber
+          gh release edit "$TAG" --notes-file out/release_notes.md
