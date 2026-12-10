@@ -862,8 +862,8 @@ const Scene05ComparisonOps = ({ from, duration }) => {
             )}
 
             <div style={{ position: "relative", flex: 1, minHeight: 210 }}>
-              <Scene05BasicOpsDemoBeat frame={frame} fps={fps} startSec={7.9} endSec={23.8} />
-              <Scene05SpecialOpsPreviewBeat frame={frame} fps={fps} startSec={23.5} endSec={39.25} />
+              <Scene05BasicOpsDemoBeat frame={frame} fps={fps} startSec={7.9} endSec={23.5} />
+              <Scene05SpecialOpsPreviewBeat frame={frame} fps={fps} startSec={23.5} endSec={39.0} />
               <Scene05Ex8ResultBeat frame={frame} fps={fps} startSec={39.0} endSec={duration / fps - 0.35} />
             </div>
           </>
@@ -1123,14 +1123,14 @@ const Scene07LikeWildcards = ({ from, duration }) => {
                 {wildCols.map((w, idx) => {
                   const st = wildStates[idx];
                   return (
-                    <div key={w.title} style={{ position: "relative", minHeight: 96 }}>
+                    <div key={w.title} style={{ position: "relative", minHeight: 112 }}>
                       {idx === 1 && !st.isEntered && (
                         <Scene07UnderscoreSideBeat frame={frame} fps={fps} startSec={26.76} endSec={34.92} />
                       )}
                       {st.isEntered && (
                         <CueMotionBox state={st} style={{ height: "100%" }}>
                           <SurfaceCard
-                            padding="9px 11px"
+                            padding="7px 10px"
                             borderAccent={st.isActive ? w.accent : `${w.accent}55`}
                             bg={w.bg}
                             style={{
@@ -1140,9 +1140,9 @@ const Scene07LikeWildcards = ({ from, duration }) => {
                               boxShadow: st.isActive ? `0 8px 18px -6px ${w.accent}38` : undefined,
                             }}
                           >
-                            <CalmBadge label={w.badge} accent={w.accent} bg="#FFFFFF" style={{ fontSize: 10.8, padding: "2px 8px", marginBottom: 4 }} />
-                            <div style={{ fontFamily: FONT_AR, fontSize: 13.8, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{w.title}</div>
-                            <div style={{ fontFamily: FONT_AR, fontSize: 12, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 2 }}>{w.desc}</div>
+                            <CalmBadge label={w.badge} accent={w.accent} bg="#FFFFFF" style={{ fontSize: 10.6, padding: "2px 8px", marginBottom: 3 }} />
+                            <div style={{ fontFamily: FONT_AR, fontSize: 13.0, fontWeight: 900, color: LIGHT_THEME.textPrimary }}>{w.title}</div>
+                            <div style={{ fontFamily: FONT_AR, fontSize: 11.4, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 2 }}>{w.desc}</div>
                           </SurfaceCard>
                         </CueMotionBox>
                       )}
@@ -1152,11 +1152,11 @@ const Scene07LikeWildcards = ({ from, duration }) => {
               </div>
             )}
 
-            <div style={{ position: "relative", flex: 1, minHeight: 200 }}>
-              <Scene07PatternMatchBeat frame={frame} fps={fps} stage="starts" startSec={8.3} endSec={14.25} />
-              <Scene07PatternMatchBeat frame={frame} fps={fps} stage="contains" startSec={14.0} endSec={21.12} />
-              <Scene07PatternMatchBeat frame={frame} fps={fps} stage="ends" startSec={20.88} endSec={26.88} />
-              <Scene07WildcardTesterBeat frame={frame} fps={fps} startSec={26.65} endSec={duration / fps - 0.35} />
+            <div style={{ position: "relative", flex: 1, minHeight: 148 }}>
+              <Scene07PatternMatchBeat frame={frame} fps={fps} stage="starts" startSec={8.3} endSec={14.0} />
+              <Scene07PatternMatchBeat frame={frame} fps={fps} stage="contains" startSec={14.0} endSec={20.9} />
+              <Scene07PatternMatchBeat frame={frame} fps={fps} stage="ends" startSec={20.9} endSec={26.7} />
+              <Scene07WildcardTesterBeat frame={frame} fps={fps} startSec={26.7} endSec={duration / fps - 0.35} />
             </div>
           </>
         )}

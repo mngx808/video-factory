@@ -334,7 +334,7 @@ const Scene01IntroProgram = ({ from, duration }) => {
                   pill={<CalmBadge label="Syntax + Semantics" accent="#059669" bg="#FFFFFF" />}
                 />
 
-                <div style={{ position: "relative", flex: 1, minHeight: 130 }}>
+                <div style={{ position: "relative", flex: 1, minHeight: 102 }}>
                   {!calloutState.isEntered && (
                     <Scene01SyntaxVsSemanticsDemoBeat
                       frame={frame}

@@ -180,25 +180,44 @@ export const Scene01CodeVsLoopBeat = ({ frame, fps, startSec = 23.22, endSec = 3
   );
 };
 
-export const Scene01OptimizerFooterBeat = ({ frame, fps, startSec = 38.55, endSec = 45.2 }) => (
-  <RichStepFlowBeat
-    frame={frame}
-    fps={fps}
-    startSec={startSec}
-    endSec={endSec}
-    title="كيف ينفذ الـ DBMS استعلامك الوصفي تلقائياً؟"
-    accent="#059669"
-    bg="#ECFDF5"
-    steps={[
-      { sticker: "pencil", title: "1. استعلام SQL", sub: "تصف النتيجة فقط", col: "#4F46E5", enterSec: startSec },
-      { sticker: "gear", title: "2. محسن الاستعلام", sub: "يختار أفضل خوارزمية", col: "#0284C7", enterSec: startSec + 0.5 },
-      { sticker: "magnifying_glass", title: "3. الفهرس الأنسب", sub: "وصول فوري للبيانات", col: "#D97706", enterSec: startSec + 1.0 },
-      { sticker: "check_mark", title: "4. النتيجة النهائية", sub: "بدون حلقات يدوية", col: "#059669", enterSec: startSec + 1.4 },
-    ]}
-    bottomNote="الـ DBMS يتكفل بإدارة الذاكرة واختيار الخوارزمية والفهرس تلقائياً!"
-    bottomSticker="sparkles"
-  />
-);
+export const Scene01OptimizerFooterBeat = ({ frame, fps, startSec = 38.55, endSec = 45.2 }) => {
+  const wrap = getBeatState(frame, fps, startSec, endSec, { enterDistance: 12, exitFrames: 9 });
+  if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 6);
+  const steps = [
+    { title: "1. استعلام SQL", sub: "تصف النتيجة فقط", col: "#4F46E5", bg: "#E0E7FF", enterSec: startSec },
+    { title: "2. محسن الاستعلام", sub: "أفضل خوارزمية", col: "#0284C7", bg: "#E0F2FE", enterSec: startSec + 0.35 },
+    { title: "3. الفهرس الأنسب", sub: "وصول فوري", col: "#D97706", bg: "#FEF3C7", enterSec: startSec + 0.7 },
+    { title: "4. النتيجة النهائية", sub: "بدون حلقات يدوية", col: "#059669", bg: "#D1FAE5", enterSec: startSec + 1.05 },
+  ];
+
+  return (
+    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", pointerEvents: "none" }}>
+      <SurfaceCard bg="#ECFDF5" borderAccent="#059669" padding="7px 10px" style={{ direction: "rtl" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5 }}>
+          <span style={{ fontFamily: FONT_AR, fontSize: 12.2, fontWeight: 900, color: "#065F46" }}>
+            كيف ينفذ الـ <Ltr accent="#059669">DBMS</Ltr> استعلامك الوصفي تلقائياً؟
+          </span>
+          <AnimatedSticker name="sparkles" size={22} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+          {steps.map((s) => {
+            const st = getBeatState(frame, fps, s.enterSec, endSec, { enterDistance: 8, exitFrames: 7 });
+            if (!st.visible) return null;
+            return (
+              <BeatLayer key={s.title} state={st}>
+                <div style={{ background: s.bg, border: `1.5px solid ${s.col}55`, borderRadius: 8, padding: "5px 6px", textAlign: "center" }}>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 10.6, fontWeight: 900, color: s.col, lineHeight: 1.25 }}>{s.title}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 9.8, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 1.5, lineHeight: 1.2 }}>{s.sub}</div>
+                </div>
+              </BeatLayer>
+            );
+          })}
+        </div>
+      </SurfaceCard>
+    </BeatLayer>
+  );
+};
 
 // =========================================================================
 // SCENE 02 STORY BEATS (Edgar Codd 1970, Relational Table Anatomy, Integrity)

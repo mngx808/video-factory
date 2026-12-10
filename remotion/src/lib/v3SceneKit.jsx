@@ -693,26 +693,28 @@ export const RichSidePanelBeat = ({
       <SurfaceCard
         borderAccent={`${accent}55`}
         bg={bg}
-        padding="13px 13px"
+        padding="7px 9px"
         style={{
           direction: "rtl",
           height: "100%",
+          boxSizing: "border-box",
+          overflow: "hidden",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: 9,
+          gap: 4,
           textAlign: "center",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <AnimatedSticker name={sticker} size={46} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <AnimatedSticker name={sticker} size={30} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
           {secondSticker && (
-            <AnimatedSticker name={secondSticker} size={42} delay={wrap.startFrame + 4} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+            <AnimatedSticker name={secondSticker} size={26} delay={wrap.startFrame + 4} exitFrame={endF} exitDuration={7} loop entrance="pop" />
           )}
         </div>
-        {title && <div style={{ fontFamily: FONT_AR, fontSize: 14, fontWeight: 900, color: accent }}>{title}</div>}
-        <div style={{ display: "flex", flexDirection: "column", gap: 5, width: "100%" }}>
+        {title && <div style={{ fontFamily: FONT_AR, fontSize: 12.2, fontWeight: 900, color: accent }}>{title}</div>}
+        <div style={{ display: "flex", flexDirection: "column", gap: 3.5, width: "100%" }}>
           {pills.map((p, i) => {
             const pSt = getBeatState(frame, fps, p.enterSec !== undefined ? p.enterSec : startSec + i * 0.4, endSec, {
               enterDistance: 8,
@@ -728,10 +730,11 @@ export const RichSidePanelBeat = ({
                     border: `1.5px solid ${pc}44`,
                     color: pc,
                     borderRadius: 9,
-                    padding: "5px 9px",
+                    padding: "3.5px 7px",
                     fontFamily: FONT_AR,
-                    fontSize: 12.2,
+                    fontSize: 11.0,
                     fontWeight: 900,
+                    lineHeight: 1.25,
                   }}
                 >
                   {p.label}

@@ -344,7 +344,7 @@ const Scene01SqlIntro = ({ from, duration }) => {
             />
 
             {calloutState.isEntered && (
-              <div style={{ position: "relative", flex: 1, minHeight: 120 }}>
+              <div style={{ position: "relative", flex: 1, minHeight: 100 }}>
                 <Scene01OptimizerFooterBeat
                   frame={frame}
                   fps={fps}

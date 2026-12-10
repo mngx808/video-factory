@@ -170,24 +170,43 @@ export const Scene01SyntaxVsSemanticsDemoBeat = ({ frame, fps, startSec = 34.96,
   );
 };
 
-export const Scene01HumanToMachineBridgeBeat = ({ frame, fps, startSec = 41.32, endSec = 48.05 }) => (
-  <RichStepFlowBeat
-    frame={frame}
-    fps={fps}
-    startSec={startSec}
-    endSec={endSec}
-    title="جسر التخاطب الكامل بين الإنسان والحاسب"
-    accent="#059669"
-    bg="#D1FAE5"
-    steps={[
-      { sticker: "brain", title: "يفهمها الإنسان", sub: "مفردات واضحة", col: "#4F46E5", bg: "#E0E7FF", enterSec: startSec },
-      { sticker: "gear", title: "يترجمها الحاسب", sub: "تعليمات دقيقة", col: "#0284C7", bg: "#E0F2FE", enterSec: startSec + 0.18 },
-      { sticker: "check_mark", title: "نتائج مطلوبة", sub: "تنفيذ منضبط", col: "#059669", bg: "#D1FAE5", enterSec: startSec + 0.36 },
-    ]}
-    bottomNote="التفاهم بين البشر والآلة يبدأ بقواعد Syntax ودلالات Semantics السليمة!"
-    bottomSticker="rocket"
-  />
-);
+export const Scene01HumanToMachineBridgeBeat = ({ frame, fps, startSec = 41.32, endSec = 48.05 }) => {
+  const wrap = getBeatState(frame, fps, startSec, endSec, { enterDistance: 12, exitFrames: 9 });
+  if (!wrap.visible) return null;
+  const endF = Math.max(wrap.startFrame + 8, wrap.endFrame - 6);
+  const steps = [
+    { title: "1. يفهمها الإنسان", sub: "مفردات واضحة", col: "#4F46E5", bg: "#E0E7FF", enterSec: startSec },
+    { title: "2. يترجمها الحاسب", sub: "تعليمات دقيقة", col: "#0284C7", bg: "#E0F2FE", enterSec: startSec + 0.18 },
+    { title: "3. نتائج مطلوبة", sub: "تنفيذ منضبط", col: "#059669", bg: "#D1FAE5", enterSec: startSec + 0.36 },
+  ];
+
+  return (
+    <BeatLayer state={wrap} style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", pointerEvents: "none" }}>
+      <SurfaceCard bg="#D1FAE5" borderAccent="#059669" padding="7px 10px" style={{ direction: "rtl" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5 }}>
+          <span style={{ fontFamily: FONT_AR, fontSize: 12.2, fontWeight: 900, color: "#065F46" }}>
+            جسر التخاطب الكامل بين الإنسان والحاسب
+          </span>
+          <AnimatedSticker name="rocket" size={22} delay={wrap.startFrame} exitFrame={endF} exitDuration={7} loop entrance="pop" />
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+          {steps.map((s) => {
+            const st = getBeatState(frame, fps, s.enterSec, endSec, { enterDistance: 8, exitFrames: 7 });
+            if (!st.visible) return null;
+            return (
+              <BeatLayer key={s.title} state={st}>
+                <div style={{ background: s.bg, border: `1.5px solid ${s.col}55`, borderRadius: 8, padding: "5px 7px", textAlign: "center" }}>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 11.4, fontWeight: 900, color: s.col, lineHeight: 1.25 }}>{s.title}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 10.2, fontWeight: 700, color: LIGHT_THEME.textSecondary, marginTop: 1.5, lineHeight: 1.2 }}>{s.sub}</div>
+                </div>
+              </BeatLayer>
+            );
+          })}
+        </div>
+      </SurfaceCard>
+    </BeatLayer>
+  );
+};
 
 // =========================================================================
 // SCENE 02 STORY BEATS (5 Classification Axes Map + Live Axis Spotlight)
