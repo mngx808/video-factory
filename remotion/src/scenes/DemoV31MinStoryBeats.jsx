@@ -37,7 +37,7 @@ export const Scene01AppsBeat = ({ frame, fps, endSec }) => (
         sub: "رصيد فوري",
         col: "#059669",
         bg: "#ECFDF5",
-        enterSec: 0.5,
+        enterSec: 1.1,
       },
       {
         sticker: "delivery_truck",
@@ -45,7 +45,7 @@ export const Scene01AppsBeat = ({ frame, fps, endSec }) => (
         sub: "تتبع الطلب",
         col: "#0284C7",
         bg: "#F0F9FF",
-        enterSec: 1.4,
+        enterSec: 2.1,
       },
       {
         sticker: "cloud",
@@ -53,7 +53,7 @@ export const Scene01AppsBeat = ({ frame, fps, endSec }) => (
         sub: "تحديث حي",
         col: "#7C3AED",
         bg: "#F5F3FF",
-        enterSec: 2.3,
+        enterSec: 3.0,
       },
     ]}
     footerIcon="zap"
@@ -257,7 +257,7 @@ export const Scene02IntroBeat = ({ frame, fps, endSec }) => (
         sub: "HTTP Method",
         col: "#4F46E5",
         bg: "#EEF2FF",
-        enterSec: 0.4,
+        enterSec: 0.5,
       },
       {
         sticker: "rocket",
@@ -265,7 +265,7 @@ export const Scene02IntroBeat = ({ frame, fps, endSec }) => (
         sub: "API Endpoint",
         col: "#0284C7",
         bg: "#E0F2FE",
-        enterSec: 1.3,
+        enterSec: 1.8,
       },
       {
         sticker: "locked",
@@ -273,7 +273,7 @@ export const Scene02IntroBeat = ({ frame, fps, endSec }) => (
         sub: "CRUD Action",
         col: "#059669",
         bg: "#ECFDF5",
-        enterSec: 2.2,
+        enterSec: 3.2,
       },
     ]}
     bottomNote="أربعة أوامر قياسية تحكم قراءة وإنشاء وتحديث وحذف البيانات"
@@ -411,17 +411,17 @@ export const Scene03StatusTableBeat = ({ frame, fps, endSec }) => (
     headers={["رمز الحالة", "المعنى", "الدلالة في التطبيق"]}
     rows={[
       {
-        enterSec: 0.4,
+        enterSec: 0.3,
         accent: "#059669",
         cells: [<Ltr accent="#059669">200 OK</Ltr>, "نجاح الطلب", "البيانات عادت بنجاح"],
       },
       {
-        enterSec: 1.1,
+        enterSec: 0.9,
         accent: "#0284C7",
         cells: [<Ltr accent="#0284C7">201 Created</Ltr>, "تم الإنشاء", "حفظ سجل جديد"],
       },
       {
-        enterSec: 1.8,
+        enterSec: 1.5,
         accent: "#DC2626",
         cells: [<Ltr accent="#DC2626">404 Error</Ltr>, "غير موجود", "تحقق من المسار"],
       },

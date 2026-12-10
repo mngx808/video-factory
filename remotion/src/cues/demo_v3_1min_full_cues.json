@@ -1,102 +1,114 @@
 {
   "lessonId": "demo_v3_1min",
   "fps": 30,
-  "alignmentSource": "initial_estimate_pre_whisper",
+  "alignmentSource": "faster-whisper (small, ar, word_timestamps) on cached TTS audio (zero TTS regeneration)",
   "scenes": {
     "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 566,
+      "audioDurationSec": 18.29,
       "elements": {
         "header": { "enterSec": 0.0, "highlights": [] },
-        "stickerRocket": { "enterSec": 1.2, "keyword": "تطبيق البنك" },
-        "highlighter": { "enterSec": 9.8, "keyword": "النتيجة الفورية" },
+        "stickerRocket": { "enterSec": 1.45, "keyword": "تطبيق البنك" },
+        "highlighter": { "enterSec": 15.05, "keyword": "النتيجة الفورية" },
         "flowDiagram": {
-          "enterSec": 4.5,
-          "keyword": "يرسل طلباً سريعاً إلى السيرفر عبر API",
-          "clientHighlights": [{ "startSec": 4.5, "endSec": 6.6 }],
-          "serverHighlights": [{ "startSec": 8.4, "endSec": 10.6 }],
-          "requestFlowWindows": [{ "startSec": 5.5, "endSec": 8.2 }],
-          "responseFlowWindows": [{ "startSec": 9.2, "endSec": 11.8 }]
+          "enterSec": 3.92,
+          "keyword": "هاتفك لا يحفظ كل البيانات داخله، بل يرسل طلباً سريعاً إلى السيرفر",
+          "clientHighlights": [{ "startSec": 3.92, "endSec": 6.65 }],
+          "serverHighlights": [{ "startSec": 8.65, "endSec": 14.1 }],
+          "requestFlowWindows": [{ "startSec": 6.65, "endSec": 11.9 }],
+          "responseFlowWindows": [{ "startSec": 14.1, "endSec": 18.2 }]
         },
         "compareCards": [
           {
             "id": "request",
-            "enterSec": 7.0,
-            "highlights": [{ "startSec": 7.0, "endSec": 9.4 }]
+            "enterSec": 6.7,
+            "highlights": [{ "startSec": 6.7, "endSec": 11.92 }]
           },
           {
             "id": "response",
-            "enterSec": 9.6,
-            "highlights": [{ "startSec": 9.6, "endSec": 11.8 }]
+            "enterSec": 12.1,
+            "highlights": [{ "startSec": 12.1, "endSec": 17.5 }]
           }
         ],
         "summaryCallout": {
-          "enterSec": 11.6,
-          "highlights": [{ "startSec": 11.6, "endSec": 13.5 }]
+          "enterSec": 16.1,
+          "highlights": [{ "startSec": 16.1, "endSec": 18.2 }]
         }
       }
     },
     "scene2": {
+      "globalStartFrame": 566,
+      "durationFrames": 611,
+      "audioDurationSec": 19.81,
       "elements": {
         "header": { "enterSec": 0.0, "highlights": [] },
-        "stickerGear": { "enterSec": 1.2, "keyword": "أربعة أوامر" },
+        "stickerGear": { "enterSec": 3.5, "keyword": "API على أربعة أوامر" },
         "verbCards": [
           {
             "id": "get",
-            "enterSec": 4.1,
-            "highlights": [{ "startSec": 4.1, "endSec": 6.2 }]
+            "enterSec": 6.2,
+            "highlights": [{ "startSec": 6.2, "endSec": 8.65 }]
           },
           {
             "id": "post",
-            "enterSec": 6.4,
-            "highlights": [{ "startSec": 6.4, "endSec": 8.6 }]
+            "enterSec": 8.7,
+            "highlights": [{ "startSec": 8.7, "endSec": 11.25 }]
           },
           {
             "id": "put",
-            "enterSec": 8.8,
-            "highlights": [{ "startSec": 8.8, "endSec": 11.0 }]
+            "enterSec": 11.3,
+            "highlights": [{ "startSec": 11.3, "endSec": 14.05 }]
           },
           {
             "id": "delete",
-            "enterSec": 11.2,
-            "highlights": [{ "startSec": 11.2, "endSec": 13.0 }]
+            "enterSec": 14.1,
+            "highlights": [{ "startSec": 14.1, "endSec": 16.05 }]
           }
         ],
         "summaryCallout": {
-          "enterSec": 12.8,
-          "highlights": [{ "startSec": 12.8, "endSec": 14.5 }]
+          "enterSec": 16.1,
+          "highlights": [{ "startSec": 16.1, "endSec": 19.68 }]
         }
       }
     },
     "scene3": {
+      "globalStartFrame": 1177,
+      "durationFrames": 534,
+      "audioDurationSec": 17.25,
       "elements": {
         "header": { "enterSec": 0.0, "highlights": [] },
-        "stickerLaptop": { "enterSec": 1.2, "keyword": "في بايثون" },
+        "stickerLaptop": { "enterSec": 0.3, "keyword": "في بايثون" },
         "codeCard": {
-          "enterSec": 2.8,
-          "highlights": [{ "startSec": 2.8, "endSec": 6.8 }]
+          "enterSec": 2.6,
+          "highlights": [{ "startSec": 2.6, "endSec": 6.54 }]
         },
         "jsonExplorer": {
-          "enterSec": 6.8,
-          "highlights": [{ "startSec": 6.8, "endSec": 11.5 }],
+          "enterSec": 6.6,
+          "highlights": [{ "startSec": 6.6, "endSec": 13.1 }],
           "rowHighlights": [
-            [{ "startSec": 6.8, "endSec": 8.4 }],
-            [{ "startSec": 8.4, "endSec": 10.0 }],
-            [{ "startSec": 10.0, "endSec": 11.5 }]
+            [{ "startSec": 7.9, "endSec": 10.1 }],
+            [{ "startSec": 10.1, "endSec": 13.1 }],
+            [{ "startSec": 13.1, "endSec": 15.5 }]
           ]
         },
         "summaryCallout": {
-          "enterSec": 11.2,
-          "highlights": [{ "startSec": 11.2, "endSec": 13.2 }]
+          "enterSec": 13.1,
+          "highlights": [{ "startSec": 13.1, "endSec": 17.2 }]
         }
       }
     },
     "quizIntro": {
+      "globalStartFrame": 1711,
+      "durationFrames": 199,
+      "audioDurationSec": 6.15,
       "elements": {
-        "countBadge": { "enterSec": 0.4 },
-        "catApi": { "enterSec": 1.0 },
-        "catHttp": { "enterSec": 1.7 },
-        "catJson": { "enterSec": 2.4 },
-        "timerBanner": { "enterSec": 2.8 },
-        "readyCta": { "enterSec": 3.5 }
+        "countBadge": { "enterSec": 0.55 },
+        "catApi": { "enterSec": 1.3 },
+        "catHttp": { "enterSec": 1.9 },
+        "catJson": { "enterSec": 2.5 },
+        "timerBanner": { "enterSec": 2.85 },
+        "readyCta": { "enterSec": 4.18 }
       }
     }
   }
