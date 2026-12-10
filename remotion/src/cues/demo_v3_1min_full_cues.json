@@ -1,0 +1,103 @@
+{
+  "lessonId": "demo_v3_1min",
+  "fps": 30,
+  "alignmentSource": "initial_estimate_pre_whisper",
+  "scenes": {
+    "scene1": {
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerRocket": { "enterSec": 1.2, "keyword": "تطبيق البنك" },
+        "highlighter": { "enterSec": 9.8, "keyword": "النتيجة الفورية" },
+        "flowDiagram": {
+          "enterSec": 4.5,
+          "keyword": "يرسل طلباً سريعاً إلى السيرفر عبر API",
+          "clientHighlights": [{ "startSec": 4.5, "endSec": 6.6 }],
+          "serverHighlights": [{ "startSec": 8.4, "endSec": 10.6 }],
+          "requestFlowWindows": [{ "startSec": 5.5, "endSec": 8.2 }],
+          "responseFlowWindows": [{ "startSec": 9.2, "endSec": 11.8 }]
+        },
+        "compareCards": [
+          {
+            "id": "request",
+            "enterSec": 7.0,
+            "highlights": [{ "startSec": 7.0, "endSec": 9.4 }]
+          },
+          {
+            "id": "response",
+            "enterSec": 9.6,
+            "highlights": [{ "startSec": 9.6, "endSec": 11.8 }]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 11.6,
+          "highlights": [{ "startSec": 11.6, "endSec": 13.5 }]
+        }
+      }
+    },
+    "scene2": {
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 1.2, "keyword": "أربعة أوامر" },
+        "verbCards": [
+          {
+            "id": "get",
+            "enterSec": 4.1,
+            "highlights": [{ "startSec": 4.1, "endSec": 6.2 }]
+          },
+          {
+            "id": "post",
+            "enterSec": 6.4,
+            "highlights": [{ "startSec": 6.4, "endSec": 8.6 }]
+          },
+          {
+            "id": "put",
+            "enterSec": 8.8,
+            "highlights": [{ "startSec": 8.8, "endSec": 11.0 }]
+          },
+          {
+            "id": "delete",
+            "enterSec": 11.2,
+            "highlights": [{ "startSec": 11.2, "endSec": 13.0 }]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 12.8,
+          "highlights": [{ "startSec": 12.8, "endSec": 14.5 }]
+        }
+      }
+    },
+    "scene3": {
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 1.2, "keyword": "في بايثون" },
+        "codeCard": {
+          "enterSec": 2.8,
+          "highlights": [{ "startSec": 2.8, "endSec": 6.8 }]
+        },
+        "jsonExplorer": {
+          "enterSec": 6.8,
+          "highlights": [{ "startSec": 6.8, "endSec": 11.5 }],
+          "rowHighlights": [
+            [{ "startSec": 6.8, "endSec": 8.4 }],
+            [{ "startSec": 8.4, "endSec": 10.0 }],
+            [{ "startSec": 10.0, "endSec": 11.5 }]
+          ]
+        },
+        "summaryCallout": {
+          "enterSec": 11.2,
+          "highlights": [{ "startSec": 11.2, "endSec": 13.2 }]
+        }
+      }
+    },
+    "quizIntro": {
+      "elements": {
+        "countBadge": { "enterSec": 0.4 },
+        "catApi": { "enterSec": 1.0 },
+        "catHttp": { "enterSec": 1.7 },
+        "catJson": { "enterSec": 2.4 },
+        "timerBanner": { "enterSec": 2.8 },
+        "readyCta": { "enterSec": 3.5 }
+      }
+    }
+  }
+}
