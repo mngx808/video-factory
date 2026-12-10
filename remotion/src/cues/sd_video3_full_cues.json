@@ -1,0 +1,1850 @@
+{
+  "lessonId": "sd_video3",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 15 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1378,
+      "audioDurationSec": 45.93,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerLaptop": {
+          "enterSec": 0.78,
+          "keyword": "الفيديو الثالث"
+        },
+        "benefitsCard": {
+          "enterSec": 20.4,
+          "highlights": [
+            {
+              "startSec": 20.4,
+              "endSec": 23.8,
+              "keyword": "يفضلها المطورون لسبع فوائد رئيسية"
+            }
+          ]
+        },
+        "benefits": [
+          {
+            "id": "bn1",
+            "enterSec": 23.8,
+            "highlights": [
+              {
+                "startSec": 23.8,
+                "endSec": 27.04,
+                "keyword": "بناء بسيط يشبه الإنجليزية يسهل قراءته"
+              }
+            ]
+          },
+          {
+            "id": "bn2",
+            "enterSec": 27.04,
+            "highlights": [
+              {
+                "startSec": 27.04,
+                "endSec": 29.8,
+                "keyword": "وإنتاجية عالية بأسطر كود أقل"
+              }
+            ]
+          },
+          {
+            "id": "bn3",
+            "enterSec": 29.8,
+            "highlights": [
+              {
+                "startSec": 29.8,
+                "endSec": 33.32,
+                "keyword": "ومكتبة قياسية ضخمة قابلة لإعادة الاستخدام"
+              }
+            ]
+          },
+          {
+            "id": "bn4",
+            "enterSec": 33.32,
+            "highlights": [
+              {
+                "startSec": 33.32,
+                "endSec": 37.54,
+                "keyword": "وسهولة الدمج مع لغات مثل C وC++ وجافا"
+              }
+            ]
+          },
+          {
+            "id": "bn5",
+            "enterSec": 37.54,
+            "highlights": [
+              {
+                "startSec": 37.54,
+                "endSec": 41.14,
+                "keyword": "ومجتمع داعم بالملايين ووفرة الموارد التعليمية"
+              }
+            ]
+          },
+          {
+            "id": "bn6",
+            "enterSec": 41.14,
+            "highlights": [
+              {
+                "startSec": 41.14,
+                "endSec": 45.3,
+                "keyword": "وقابليتها للنقل عبر أنظمة Windows وMac وLinux وUnix"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "أهلا بكم في الفيديو الثالث",
+            "subs": [
+              0.78,
+              5.06,
+              8.94
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 14.24,
+            "keyword": "تستخدم في الشبكة والبرامج والبيانات والتعلم الآلي",
+            "subs": [
+              16.24,
+              17.34,
+              18.32,
+              19.34
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 20.4,
+            "keyword": "بناء بسيط يشبه الإنجليزية وإنتاجية عالية",
+            "subs": []
+          },
+          {
+            "id": "beat4",
+            "enterSec": 41.14,
+            "keyword": "قابليتها للنقل عبر أنظمة Windows وMac وLinux وUnix",
+            "subs": [
+              41.14,
+              41.44,
+              41.74,
+              42.04
+            ]
+          }
+        ]
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1378,
+      "durationFrames": 1532,
+      "audioDurationSec": 51.07,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerGear": {
+          "enterSec": 4.5,
+          "keyword": "المجال الأول تطوير الويب"
+        },
+        "domainsCard": {
+          "enterSec": 4.5,
+          "highlights": [
+            {
+              "startSec": 4.5,
+              "endSec": 11.34,
+              "keyword": "تتوزع استخدامات بايثون على خمسة مجالات"
+            }
+          ]
+        },
+        "domains": [
+          {
+            "id": "d1",
+            "enterSec": 4.5,
+            "highlights": [
+              {
+                "startSec": 4.5,
+                "endSec": 11.34,
+                "keyword": "المجال الأول هو تطوير الويب من جانب الخادم"
+              }
+            ]
+          },
+          {
+            "id": "d2",
+            "enterSec": 11.34,
+            "highlights": [
+              {
+                "startSec": 11.34,
+                "endSec": 29.38,
+                "keyword": "المجال الثاني هو أتمتة المهام اليومية"
+              }
+            ]
+          },
+          {
+            "id": "d3",
+            "enterSec": 29.38,
+            "highlights": [
+              {
+                "startSec": 29.38,
+                "endSec": 50.46,
+                "keyword": "المجال الثالث علم البيانات والتعلم الآلي"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "تتوزع استخدامات بايثون على خمسة مجالات كبرى",
+            "subs": [
+              0.72,
+              1.78,
+              2.84
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 4.5,
+            "keyword": "تطوير الويب للتفاعل مع قواعد البيانات وحماية البيانات",
+            "subs": [
+              8.76,
+              9.92
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 15.9,
+            "keyword": "مثل إعادة تسمية ملفات كثيرة وتحويل نوع ملف",
+            "subs": [
+              15.9,
+              19.84,
+              21.08,
+              22.92,
+              24.74,
+              26.1
+            ]
+          },
+          {
+            "id": "beat4",
+            "enterSec": 33.02,
+            "keyword": "انتبه للفرق بين علم البيانات والتعلم الآلي",
+            "subs": [
+              35.04,
+              44.12
+            ]
+          }
+        ]
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2910,
+      "durationFrames": 1299,
+      "audioDurationSec": 43.3,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerZap": {
+          "enterSec": 17.78,
+          "keyword": "المجال الخامس نظم اختبار البرامج"
+        },
+        "devCard": {
+          "enterSec": 3.56,
+          "highlights": [
+            {
+              "startSec": 3.56,
+              "endSec": 17.78,
+              "keyword": "ويشمل تتبع الأخطاء وإنشاء البرامج تلقائيا"
+            }
+          ]
+        },
+        "testCard": {
+          "enterSec": 17.78,
+          "highlights": [
+            {
+              "startSec": 17.78,
+              "endSec": 43.3,
+              "keyword": "نظم اختبار البرامج للتحقق من تطابق النتائج"
+            }
+          ]
+        },
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "المجال الرابع استخدام بايثن هو تطوير البرامج",
+            "subs": [
+              0.54,
+              2.46,
+              3.56
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 17.78,
+            "keyword": "النتائج الواقعية مع النتائج المتوقعة",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 30.92,
+            "keyword": "التكامل المستمر CI-CD مثل ترافس وجانكينز",
+            "subs": [
+              31.4,
+              35.94,
+              38.34,
+              40.5
+            ]
+          }
+        ]
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 4209,
+      "durationFrames": 1914,
+      "audioDurationSec": 63.8,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerBooks": {
+          "enterSec": 9.82,
+          "keyword": "برنامج كوميدي شهير لهيئة الإذاعات البريطانية"
+        },
+        "timelineCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.4,
+              "endSec": 14.48,
+              "keyword": "أنشأ المبرمج الهولندي جيدو فان روسم لغة بايثون عام 1989"
+            }
+          ]
+        },
+        "timeline": [
+          {
+            "id": "n1",
+            "enterSec": 0.4,
+            "highlights": [
+              {
+                "startSec": 0.4,
+                "endSec": 14.48,
+                "keyword": "جيدو فان روسم 1989"
+              }
+            ]
+          },
+          {
+            "id": "n2",
+            "enterSec": 14.48,
+            "highlights": [
+              {
+                "startSec": 14.48,
+                "endSec": 26.76,
+                "keyword": "أول إصدار 0.9.0 عام 1991"
+              }
+            ]
+          },
+          {
+            "id": "n3",
+            "enterSec": 26.76,
+            "highlights": [
+              {
+                "startSec": 26.76,
+                "endSec": 35.92,
+                "keyword": "بايثون 2 عام 2000"
+              }
+            ]
+          },
+          {
+            "id": "n4",
+            "enterSec": 35.92,
+            "highlights": [
+              {
+                "startSec": 35.92,
+                "endSec": 44.88,
+                "keyword": "بايثون 3 عام 2008"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "جيدو فان روسم في معهد CWI كمشروع هواية",
+            "subs": [
+              0.4,
+              6.12,
+              9.82
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 14.48,
+            "keyword": "أول إصدار 0.9 عام 1991 ثم الإصدار الأول 1994",
+            "subs": [
+              14.48,
+              20.56
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 26.76,
+            "keyword": "بايثون 2 عام 2000 مقابل بايثون 3 عام 2008",
+            "subs": []
+          },
+          {
+            "id": "beat4",
+            "enterSec": 44.88,
+            "keyword": "وتتميز بايثون بخمس صفات أساسية",
+            "subs": [
+              47.5,
+              49.32,
+              50.52,
+              54.04,
+              57.92
+            ]
+          }
+        ]
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 6123,
+      "durationFrames": 1622,
+      "audioDurationSec": 54.07,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerBooks": {
+          "enterSec": 5.08,
+          "keyword": "تضاف لمكتبتها القياسية"
+        },
+        "libsCard": {
+          "enterSec": 11.74,
+          "highlights": [
+            {
+              "startSec": 11.74,
+              "endSec": 14.9,
+              "keyword": "ويركز الكتاب ومحاضرة ثلاثة على ست مكتبات أساسية"
+            }
+          ]
+        },
+        "libs": [
+          {
+            "id": "lb1",
+            "enterSec": 14.9,
+            "highlights": [
+              {
+                "startSec": 14.9,
+                "endSec": 20.74,
+                "keyword": "مكتبة ماتبلوتلب ترسم بيانات ومخططات"
+              }
+            ]
+          },
+          {
+            "id": "lb2",
+            "enterSec": 20.74,
+            "highlights": [
+              {
+                "startSec": 20.74,
+                "endSec": 28.02,
+                "keyword": "ومكتبة بانداز توفر هياكل بيانات مرنة"
+              }
+            ]
+          },
+          {
+            "id": "lb3",
+            "enterSec": 28.02,
+            "highlights": [
+              {
+                "startSec": 28.02,
+                "endSec": 35.06,
+                "keyword": "ومكتبة نمباي تدير المصفوفات"
+              }
+            ]
+          },
+          {
+            "id": "lb4",
+            "enterSec": 35.06,
+            "highlights": [
+              {
+                "startSec": 35.06,
+                "endSec": 41.4,
+                "keyword": "ومكتبة ريكوستس ترسل طلبات الويب"
+              }
+            ]
+          },
+          {
+            "id": "lb5",
+            "enterSec": 41.4,
+            "highlights": [
+              {
+                "startSec": 41.4,
+                "endSec": 47.4,
+                "keyword": "ومكتبة أوبن سي في متخصصة في معالجة الصور"
+              }
+            ]
+          },
+          {
+            "id": "lb6",
+            "enterSec": 47.4,
+            "highlights": [
+              {
+                "startSec": 47.4,
+                "endSec": 53.5,
+                "keyword": "وأخيرا مكتبة كيراس لبناء الشبكات العصبونية"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "أكثر من مئة وسبعة وثلاثين ألف مكتبة خارجية",
+            "subs": [
+              0.3,
+              5.08,
+              7.08
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 14.9,
+            "keyword": "احفظ وظيفة كل مكتبة للامتحان",
+            "subs": [
+              14.9,
+              20.74,
+              28.02,
+              35.06,
+              41.4,
+              47.4
+            ]
+          }
+        ]
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7745,
+      "durationFrames": 1359,
+      "audioDurationSec": 45.3,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerGear": {
+          "enterSec": 10.32,
+          "keyword": "تنقسم الأطر إلى نوعين"
+        },
+        "gradeCallout": {
+          "enterSec": 8.24,
+          "highlights": [
+            {
+              "startSec": 8.24,
+              "endSec": 18.42,
+              "keyword": "والحزمة مجموعة وحدات وتنقسم الأطر إلى نوعين"
+            }
+          ]
+        },
+        "webCard": {
+          "enterSec": 18.42,
+          "highlights": [
+            {
+              "startSec": 18.42,
+              "endSec": 30.74,
+              "keyword": "من أشهر أطر الويب"
+            }
+          ]
+        },
+        "webRows": [
+          {
+            "id": "w1",
+            "enterSec": 19.9,
+            "highlights": [
+              {
+                "startSec": 19.9,
+                "endSec": 23.16,
+                "keyword": "إطار جانغو الشامل"
+              }
+            ]
+          },
+          {
+            "id": "w2",
+            "enterSec": 23.16,
+            "highlights": [
+              {
+                "startSec": 23.16,
+                "endSec": 26.24,
+                "keyword": "وإطار فلاسك الصغير والمرن"
+              }
+            ]
+          },
+          {
+            "id": "w3",
+            "enterSec": 26.24,
+            "highlights": [
+              {
+                "startSec": 26.24,
+                "endSec": 30.74,
+                "keyword": "وإطار تربو جيرز السريع"
+              }
+            ]
+          }
+        ],
+        "dlCard": {
+          "enterSec": 30.74,
+          "highlights": [
+            {
+              "startSec": 30.74,
+              "endSec": 45.3,
+              "keyword": "وفي التعلم العميق نجد إطار أباتشي MXNet"
+            }
+          ]
+        },
+        "dlRows": [
+          {
+            "id": "dl1",
+            "enterSec": 30.74,
+            "highlights": [
+              {
+                "startSec": 30.74,
+                "endSec": 37.1,
+                "keyword": "أباتشي MXNet الداعم لعدة لغات"
+              }
+            ]
+          },
+          {
+            "id": "dl2",
+            "enterSec": 37.1,
+            "highlights": [
+              {
+                "startSec": 37.1,
+                "endSec": 45.3,
+                "keyword": "وإطار باي تورش المبني على مكتبة تورش"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "إطار العمل هو مجموعة من الحزم والوحدات",
+            "subs": [
+              3.72,
+              6.3,
+              8.24
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 10.32,
+            "keyword": "الإطار الشامل والإطار الصغير",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 18.42,
+            "keyword": "من أشهر أطر الويب",
+            "subs": [
+              19.9,
+              23.16,
+              26.24
+            ]
+          },
+          {
+            "id": "beat4",
+            "enterSec": 30.74,
+            "keyword": "التعلم العميق MXNet وPyTorch",
+            "subs": []
+          }
+        ]
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 9104,
+      "durationFrames": 1751,
+      "audioDurationSec": 58.37,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerLaptop": {
+          "enterSec": 0.5,
+          "keyword": "بيئة التطوير المتكاملة"
+        },
+        "idesCard": {
+          "enterSec": 8.86,
+          "highlights": [
+            {
+              "startSec": 8.86,
+              "endSec": 11.44,
+              "keyword": "يذكر الكتاب خمس بيئات رئيسية"
+            }
+          ]
+        },
+        "ides": [
+          {
+            "id": "ide1",
+            "enterSec": 11.44,
+            "highlights": [
+              {
+                "startSec": 11.44,
+                "endSec": 16.64,
+                "keyword": "أولها PyCharm من شركة JetBrains"
+              }
+            ]
+          },
+          {
+            "id": "ide2",
+            "enterSec": 16.64,
+            "highlights": [
+              {
+                "startSec": 16.64,
+                "endSec": 26.34,
+                "keyword": "وثانيها IDLE المثبت افتراضيا مع Python"
+              }
+            ]
+          },
+          {
+            "id": "ide3",
+            "enterSec": 26.34,
+            "highlights": [
+              {
+                "startSec": 26.34,
+                "endSec": 35.6,
+                "keyword": "وثالثها Spyder مفتوحة المصدر للعلماء"
+              }
+            ]
+          },
+          {
+            "id": "ide4",
+            "enterSec": 35.6,
+            "highlights": [
+              {
+                "startSec": 35.6,
+                "endSec": 38.94,
+                "keyword": "ورابعها محرر Atom المجاني من GitHub"
+              }
+            ]
+          },
+          {
+            "id": "ide5",
+            "enterSec": 38.94,
+            "highlights": [
+              {
+                "startSec": 38.94,
+                "endSec": 46.6,
+                "keyword": "وخامسها منصة Anaconda"
+              }
+            ]
+          }
+        ],
+        "botoCallout": {
+          "enterSec": 46.6,
+          "highlights": [
+            {
+              "startSec": 46.6,
+              "endSec": 57.74,
+              "keyword": "مجموعة تطوير البرمجيات SDK ومكتبة Boto3"
+            }
+          ]
+        },
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "بيئة التطوير المتكاملة IDE برنامج يجمع أدوات كتابة الكود وتحريره واختباره وتصحيحه",
+            "subs": [
+              4.7,
+              5.56,
+              6.42,
+              7.16
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 8.86,
+            "keyword": "يذكر الكتاب خمس بيئات رئيسية",
+            "subs": [
+              11.44,
+              11.7,
+              11.96,
+              12.22,
+              12.48
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 46.6,
+            "keyword": "مفهوم SDK ومكتبة Boto3 لحزمة Amazon Web Services",
+            "subs": []
+          }
+        ]
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 10855,
+      "durationFrames": 1434,
+      "audioDurationSec": 47.8,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerGear": {
+          "enterSec": 7.86,
+          "keyword": "وإذا نسيت ذلك يمكنك إضافته يدويا"
+        },
+        "codePanel": {
+          "enterSec": 19.96,
+          "highlights": [
+            {
+              "startSec": 19.96,
+              "endSec": 41.4,
+              "keyword": "ولتأكد من نجاح التثبيت نفتح موجه الأوامر"
+            }
+          ]
+        },
+        "codeLines": [
+          {
+            "id": "l1",
+            "enterSec": 19.96,
+            "highlights": [
+              {
+                "startSec": 19.96,
+                "endSec": 23.34,
+                "keyword": "نفتح موجه الأوامر"
+              }
+            ]
+          },
+          {
+            "id": "l2",
+            "enterSec": 23.34,
+            "highlights": [
+              {
+                "startSec": 23.34,
+                "endSec": 27.0,
+                "keyword": "ونكتب Python مسافة شرطتين version"
+              }
+            ]
+          },
+          {
+            "id": "l3",
+            "enterSec": 27.0,
+            "highlights": [
+              {
+                "startSec": 27.0,
+                "endSec": 33.48,
+                "keyword": "نافذة Python شل التفاعلية"
+              }
+            ]
+          },
+          {
+            "id": "l4",
+            "enterSec": 33.48,
+            "highlights": [
+              {
+                "startSec": 33.48,
+                "endSec": 41.4,
+                "keyword": "print hello world"
+              }
+            ]
+          }
+        ],
+        "outputPanel": {
+          "enterSec": 27.0,
+          "highlights": [
+            {
+              "startSec": 27.0,
+              "endSec": 47.24,
+              "keyword": "عند فتح نافذة Python شل التفاعلية"
+            }
+          ]
+        },
+        "outRows": [
+          {
+            "id": "o1",
+            "enterSec": 27.0,
+            "highlights": [
+              {
+                "startSec": 27.0,
+                "endSec": 37.32,
+                "keyword": "نافذة Python شل التفاعلية"
+              }
+            ]
+          },
+          {
+            "id": "o2",
+            "enterSec": 37.32,
+            "highlights": [
+              {
+                "startSec": 37.32,
+                "endSec": 47.24,
+                "keyword": "تظهر عبارة الترحيب فورا"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "تثبيت Python من موقعه الرسمي وتفعيل خيار PATH",
+            "subs": [
+              0.74,
+              3.46,
+              7.86,
+              13.4
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 19.96,
+            "keyword": "نفتح موجه الأوامر ونكتب python --version",
+            "subs": [
+              19.96,
+              27.0,
+              33.48
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 41.4,
+            "keyword": "Python لا تحتاج لفاصلة منقوطة لكنها تحسب المسافات بدقة",
+            "subs": [
+              41.4,
+              44.84
+            ]
+          }
+        ]
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 12289,
+      "durationFrames": 1155,
+      "audioDurationSec": 38.5,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerWriting": {
+          "enterSec": 6.4,
+          "keyword": "في ايدل نفتح ملفا جديدا"
+        },
+        "codePanel": {
+          "enterSec": 12.24,
+          "highlights": [
+            {
+              "startSec": 12.24,
+              "endSec": 19.56,
+              "keyword": "ونكتب print hello world مباشرة"
+            }
+          ]
+        },
+        "outputPanel": {
+          "enterSec": 25.7,
+          "highlights": [
+            {
+              "startSec": 25.7,
+              "endSec": 37.76,
+              "keyword": "وننفذه بالضغط على زر F5"
+            }
+          ]
+        },
+        "outRows": [
+          {
+            "id": "o1",
+            "enterSec": 25.7,
+            "highlights": [
+              {
+                "startSec": 25.7,
+                "endSec": 27.34,
+                "keyword": "ننفذه بالضغط على زر F5"
+              }
+            ]
+          },
+          {
+            "id": "o2",
+            "enterSec": 27.34,
+            "highlights": [
+              {
+                "startSec": 27.34,
+                "endSec": 33.22,
+                "keyword": "تظهر نتيجة التشغيل"
+              }
+            ]
+          },
+          {
+            "id": "o3",
+            "enterSec": 33.22,
+            "highlights": [
+              {
+                "startSec": 33.22,
+                "endSec": 36.26,
+                "keyword": "الأمر Python متبوعا باسم الملف"
+              }
+            ]
+          },
+          {
+            "id": "o4",
+            "enterSec": 36.26,
+            "highlights": [
+              {
+                "startSec": 36.26,
+                "endSec": 38.5,
+                "keyword": "PythonPrint.pyw"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "ننتقل من كتابة سطر واحد في الشل إلى حفظ ملف برنامج كامل",
+            "subs": [
+              1.04,
+              3.74,
+              6.6,
+              7.3
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 12.24,
+            "keyword": "دون حاجة لأقواس رئيسية أو دالة main كما في C وجافا",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 20.08,
+            "keyword": "نحفظ الملف بامتداد py أو pyw وننفذه بزر F5 أو من PowerShell",
+            "subs": [
+              21.06,
+              22.82,
+              25.7,
+              31.46
+            ]
+          }
+        ]
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 13444,
+      "durationFrames": 1353,
+      "audioDurationSec": 45.1,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerGear": {
+          "enterSec": 21.6,
+          "keyword": "يحتوي المفسر بداخله على مترجم"
+        },
+        "pipelineCard": {
+          "enterSec": 10.74,
+          "highlights": [
+            {
+              "startSec": 10.74,
+              "endSec": 16.14,
+              "keyword": "أربعة مصطلحات متسلسلة تحفظ بالترتيب"
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "n1",
+            "enterSec": 10.74,
+            "highlights": [
+              {
+                "startSec": 10.74,
+                "endSec": 16.14,
+                "keyword": "أولا كود المصدر source code"
+              }
+            ]
+          },
+          {
+            "id": "n2",
+            "enterSec": 16.14,
+            "highlights": [
+              {
+                "startSec": 16.14,
+                "endSec": 24.78,
+                "keyword": "ثانيا مفسر بايثون ومترجم Compiler"
+              }
+            ]
+          },
+          {
+            "id": "n3",
+            "enterSec": 24.78,
+            "highlights": [
+              {
+                "startSec": 24.78,
+                "endSec": 32.52,
+                "keyword": "الكود الوسيط بايت كود py c"
+              }
+            ]
+          },
+          {
+            "id": "n4",
+            "enterSec": 32.52,
+            "highlights": [
+              {
+                "startSec": 32.52,
+                "endSec": 44.52,
+                "keyword": "الآلة الافتراضية virtual machine"
+              }
+            ]
+          }
+        ],
+        "stepsCard": {
+          "enterSec": 10.74,
+          "highlights": [
+            {
+              "startSec": 10.74,
+              "endSec": 16.14,
+              "keyword": "أربعة مصطلحات متسلسلة تحفظ بالترتيب"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "id": "s1",
+            "enterSec": 10.74,
+            "highlights": [
+              {
+                "startSec": 10.74,
+                "endSec": 16.14,
+                "keyword": "أولا كود المصدر source code"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "enterSec": 16.14,
+            "highlights": [
+              {
+                "startSec": 16.14,
+                "endSec": 24.78,
+                "keyword": "ثانيا مفسر بايثون ومترجم Compiler"
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "enterSec": 24.78,
+            "highlights": [
+              {
+                "startSec": 24.78,
+                "endSec": 32.52,
+                "keyword": "الكود الوسيط بايت كود py c"
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "enterSec": 32.52,
+            "highlights": [
+              {
+                "startSec": 32.52,
+                "endSec": 44.52,
+                "keyword": "الآلة الافتراضية virtual machine"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "لنفهم آلية تشغيل ملف في بايثون داخل الحاسوب",
+            "subs": [
+              0.54,
+              3.6,
+              8.02
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 10.74,
+            "keyword": "الأوامر في ملف بايثون ثم المترجم ثم البايت كود",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 32.52,
+            "keyword": "تحويل البايت كود إلى برنامج يفهمه نظام التشغيل",
+            "subs": [
+              42.76,
+              43.52,
+              44.18
+            ]
+          }
+        ]
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 14797,
+      "durationFrames": 1377,
+      "audioDurationSec": 45.9,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerPencil": {
+          "enterSec": 4.96,
+          "keyword": "بايثون حساسة لحالة الأحرف"
+        },
+        "codePanel": {
+          "enterSec": 3.74,
+          "highlights": [
+            {
+              "startSec": 3.74,
+              "endSec": 41.14,
+              "keyword": "مبادئ كتابة الكود الستة في الفصل الرابع"
+            }
+          ]
+        },
+        "activeLines": [
+          {
+            "id": "a1",
+            "enterSec": 4.96,
+            "highlights": [
+              {
+                "startSec": 4.96,
+                "endSec": 7.98,
+                "keyword": "بايثون حساسة لحالة الأحرف"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "enterSec": 7.98,
+            "highlights": [
+              {
+                "startSec": 7.98,
+                "endSec": 19.78,
+                "keyword": "المتغير note يختلف عن Note"
+              }
+            ]
+          },
+          {
+            "id": "a3",
+            "enterSec": 19.78,
+            "highlights": [
+              {
+                "startSec": 19.78,
+                "endSec": 26.8,
+                "keyword": "total_score بشرطة سفلية"
+              }
+            ]
+          },
+          {
+            "id": "a4",
+            "enterSec": 26.8,
+            "highlights": [
+              {
+                "startSec": 26.8,
+                "endSec": 34.74,
+                "keyword": "كلاس FirstPythonClass"
+              }
+            ]
+          },
+          {
+            "id": "a5",
+            "enterSec": 34.74,
+            "highlights": [
+              {
+                "startSec": 34.74,
+                "endSec": 40.66,
+                "keyword": "فاصلة منقوطة بين الأوامر"
+              }
+            ]
+          },
+          {
+            "id": "a6",
+            "enterSec": 40.66,
+            "highlights": [
+              {
+                "startSec": 40.66,
+                "endSec": 45.9,
+                "keyword": "x=1; y=2; z=3"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "نصل الآن إلى مبادئ كتابة الكود الستة",
+            "subs": [
+              0.98,
+              1.5,
+              2.36
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 3.74,
+            "keyword": "ستة مبادئ لكتابة الكود",
+            "subs": [
+              4.96,
+              12.58,
+              20.8,
+              28.86,
+              34.74
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 40.66,
+            "keyword": "نفصل بينها بفاصلة منقوطة مثل",
+            "subs": [
+              40.66
+            ]
+          }
+        ]
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 16174,
+      "durationFrames": 1079,
+      "audioDurationSec": 35.97,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerPencil": {
+          "enterSec": 4.7,
+          "keyword": "إذا كان أمر حسابيا عاديا"
+        },
+        "codePanel": {
+          "enterSec": 4.7,
+          "highlights": [
+            {
+              "startSec": 4.7,
+              "endSec": 35.4,
+              "keyword": "الشرطة المائلة المعكوسة باك سلاش"
+            }
+          ]
+        },
+        "activeLines": [
+          {
+            "id": "a1",
+            "enterSec": 4.7,
+            "highlights": [
+              {
+                "startSec": 4.7,
+                "endSec": 11.42,
+                "keyword": "إذا كان أمرا حسابيا عاديا"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "enterSec": 11.42,
+            "highlights": [
+              {
+                "startSec": 11.42,
+                "endSec": 26.68,
+                "keyword": "الشرطة المائلة المعكوسة في نهاية كل سطر"
+              }
+            ]
+          },
+          {
+            "id": "a3",
+            "enterSec": 26.68,
+            "highlights": [
+              {
+                "startSec": 26.68,
+                "endSec": 28.7,
+                "keyword": "مثل مصفوفة الفصول الأربعة"
+              }
+            ]
+          },
+          {
+            "id": "a4",
+            "enterSec": 28.7,
+            "highlights": [
+              {
+                "startSec": 28.7,
+                "endSec": 35.97,
+                "keyword": "تقسيمها على عدة أسطر مباشرة"
+              }
+            ]
+          }
+        ],
+        "outputPanel": {
+          "enterSec": 18.48,
+          "highlights": [
+            {
+              "startSec": 18.48,
+              "endSec": 35.97,
+              "keyword": "فتكون النتيجة 60"
+            }
+          ]
+        },
+        "outRows": [
+          {
+            "id": "o1",
+            "enterSec": 18.48,
+            "highlights": [
+              {
+                "startSec": 18.48,
+                "endSec": 31.72,
+                "keyword": "فتكون النتيجة 60"
+              }
+            ]
+          },
+          {
+            "id": "o2",
+            "enterSec": 31.72,
+            "highlights": [
+              {
+                "startSec": 31.72,
+                "endSec": 35.97,
+                "keyword": "دون الحاجة لوضع الباك سلاش"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "أحيانا يكون السطر البرمجي طويلا ونريد تقسيمه لسهولة القراءة",
+            "subs": [
+              1.04,
+              2.98,
+              3.56
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 4.7,
+            "keyword": "إذا كان أمرا حسابيا عاديا نضع الشرطة المائلة المعكوسة",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 20.18,
+            "keyword": "أما إذا كانت البيانات داخل أقواس مربعة أو دائرية أو متعرجة",
+            "subs": []
+          }
+        ]
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 17253,
+      "durationFrames": 1664,
+      "audioDurationSec": 55.47,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerMagnifier": {
+          "enterSec": 4.08,
+          "keyword": "Identifier"
+        },
+        "validCard": {
+          "enterSec": 16.3,
+          "highlights": [
+            {
+              "startSec": 16.3,
+              "endSec": 19.76,
+              "keyword": "فالأسماء Name وUnderscore Number صحيحة"
+            }
+          ]
+        },
+        "invalidCard": {
+          "enterSec": 19.76,
+          "highlights": [
+            {
+              "startSec": 19.76,
+              "endSec": 24.5,
+              "keyword": "بينما OneSet وNacScash وAtUser مرفوضة"
+            }
+          ]
+        },
+        "kwCard": {
+          "enterSec": 36.68,
+          "highlights": [
+            {
+              "startSec": 36.68,
+              "endSec": 41.76,
+              "keyword": "في جدول الكتاب أربعة وثلاثون كلمة محجوزة"
+            }
+          ]
+        },
+        "printExecCallout": {
+          "enterSec": 41.76,
+          "highlights": [
+            {
+              "startSec": 41.76,
+              "endSec": 54.84,
+              "keyword": "أدرج الكتاب كلمتي Print وExec في الجدول"
+            }
+          ]
+        },
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "أي اسم تعطيه لمتغير أو دالة أو كلاس يسمى معرفا Identifier",
+            "subs": [
+              1.0,
+              1.84,
+              2.32
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 4.76,
+            "keyword": "ثلاث قواعد إلزامية عند اختيار المعرف",
+            "subs": [
+              8.3,
+              24.5,
+              31.26
+            ]
+          },
+          {
+            "id": "beat3",
+            "enterSec": 41.76,
+            "keyword": "في بايثون 3 هما دالتان مدمجتان وليست كلمات محجوزة",
+            "subs": []
+          }
+        ]
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 18917,
+      "durationFrames": 1523,
+      "audioDurationSec": 50.77,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerWriting": {
+          "enterSec": 5.68,
+          "keyword": "المفهومان الأساسيان البلوك والمسافات البادئة"
+        },
+        "codePanel": {
+          "enterSec": 16.04,
+          "highlights": [
+            {
+              "startSec": 16.04,
+              "endSec": 22.42,
+              "keyword": "تمنع القواعد استخدام الزر تاب العشوائي"
+            }
+          ]
+        },
+        "activeLines": [
+          {
+            "id": "a1",
+            "enterSec": 16.04,
+            "highlights": [
+              {
+                "startSec": 16.04,
+                "endSec": 19.22,
+                "keyword": "تمنع القواعد استخدام الزر تاب"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "enterSec": 19.22,
+            "highlights": [
+              {
+                "startSec": 19.22,
+                "endSec": 30.2,
+                "keyword": "وتوجب استخدام أربع مسافات فارغة"
+              }
+            ]
+          },
+          {
+            "id": "a3",
+            "enterSec": 30.2,
+            "highlights": [
+              {
+                "startSec": 30.2,
+                "endSec": 44.46,
+                "keyword": "ونترك سطرا فارغا بين الكلاس ودوالّه"
+              }
+            ]
+          },
+          {
+            "id": "a4",
+            "enterSec": 44.46,
+            "highlights": [
+              {
+                "startSec": 44.46,
+                "endSec": 50.77,
+                "keyword": "ينزاح كود الشرط أربع مسافات إضافية داخل كلاس Test"
+              }
+            ]
+          }
+        ],
+        "rulesCard": {
+          "enterSec": 19.22,
+          "highlights": [
+            {
+              "startSec": 19.22,
+              "endSec": 22.42,
+              "keyword": "وتوجب استخدام أربع مسافات فارغة عند التداخل"
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "r1",
+            "enterSec": 19.22,
+            "highlights": [
+              {
+                "startSec": 19.22,
+                "endSec": 30.2,
+                "keyword": "أربع مسافات فارغة عند التداخل"
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "enterSec": 30.2,
+            "highlights": [
+              {
+                "startSec": 30.2,
+                "endSec": 35.54,
+                "keyword": "سطر فارغ بين الكلاس ودوالّه وبين البلوكات"
+              }
+            ]
+          },
+          {
+            "id": "r3",
+            "enterSec": 35.54,
+            "highlights": [
+              {
+                "startSec": 35.54,
+                "endSec": 41.48,
+                "keyword": "مسافة حول عوامل الشرط والتحكم والتعليقات"
+              }
+            ]
+          },
+          {
+            "id": "r4",
+            "enterSec": 41.48,
+            "highlights": [
+              {
+                "startSec": 41.48,
+                "endSec": 50.77,
+                "keyword": "ولا نتجاوز 79 حرفا في السطر الواحد"
+              }
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "يختتم الفصل الرابع ومحاضرة خمسة بثماني قواعد لتنسيق وترتيب الكود",
+            "subs": [
+              5.68,
+              11.54
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 16.04,
+            "keyword": "تمنع القواعد استخدام التاب العشوائي وتوجب أربع مسافات",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 30.2,
+            "keyword": "كما نترك سطرا فارغا ونضع مسافة حول عوامل الشرط",
+            "subs": [
+              30.2,
+              35.54,
+              38.18
+            ]
+          },
+          {
+            "id": "beat4",
+            "enterSec": 44.46,
+            "keyword": "ونرى في مثال الكتاب كيف ينزاح كود الشرط",
+            "subs": [
+              44.46,
+              45.94
+            ]
+          }
+        ]
+      }
+    },
+    "scene15": {
+      "globalStartFrame": 20440,
+      "durationFrames": 1454,
+      "audioDurationSec": 48.47,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "stickerCap": {
+          "enterSec": 0.26,
+          "keyword": "في بنك أسئلة الفصل الثالث"
+        },
+        "recapCard": {
+          "enterSec": 3.7,
+          "highlights": [
+            {
+              "startSec": 3.7,
+              "endSec": 7.3,
+              "keyword": "تتكرر أفكار أساسية أحرص على تثبيتها"
+            }
+          ]
+        },
+        "recap": [
+          {
+            "id": "rc1",
+            "enterSec": 7.3,
+            "highlights": [
+              {
+                "startSec": 7.3,
+                "endSec": 16.48,
+                "keyword": "بايثون ديناميكية الكتابة وتستخدم المسافة البادئة"
+              }
+            ]
+          },
+          {
+            "id": "rc2",
+            "enterSec": 16.48,
+            "highlights": [
+              {
+                "startSec": 16.48,
+                "endSec": 27.08,
+                "keyword": "ماتبلوتلب للرسوم وريكوستس لطلبات الويب وبانداز للجداول"
+              }
+            ]
+          },
+          {
+            "id": "rc3",
+            "enterSec": 27.08,
+            "highlights": [
+              {
+                "startSec": 27.08,
+                "endSec": 34.72,
+                "keyword": "أدوات CI-CD تؤتمت الاختبارات وبيئة IDLE مثبتة افتراضيا"
+              }
+            ]
+          },
+          {
+            "id": "rc4",
+            "enterSec": 34.72,
+            "highlights": [
+              {
+                "startSec": 34.72,
+                "endSec": 44.58,
+                "keyword": "في الفيديو الرابع القادم الفصل الخامس المتغيرات وهياكل البيانات"
+              }
+            ]
+          }
+        ],
+        "quizCallout": {
+          "enterSec": 44.58,
+          "highlights": [
+            {
+              "startSec": 44.58,
+              "endSec": 48.47,
+              "keyword": "ابدأ الآن بالإجابة عن أسئلة الاختبار التفاعلي"
+            }
+          ]
+        },
+        "beats": [
+          {
+            "id": "beat1",
+            "enterSec": 0.2,
+            "keyword": "في بنك أسئلة الفصل الثالث المكون من ثلاثين سؤالا",
+            "subs": [
+              0.26,
+              1.94,
+              2.78
+            ]
+          },
+          {
+            "id": "beat2",
+            "enterSec": 7.3,
+            "keyword": "بايثون ديناميكية الكتابة وتستخدم المسافة البادئة",
+            "subs": []
+          },
+          {
+            "id": "beat3",
+            "enterSec": 16.48,
+            "keyword": "ماتبلوتلب للرسوم وريكوستس للويب وبانداز للجداول وأدوات CI-CD",
+            "subs": [
+              16.48,
+              19.5,
+              23.48,
+              27.08
+            ]
+          },
+          {
+            "id": "beat4",
+            "enterSec": 34.72,
+            "keyword": "في الفيديو الرابع القادم ننتقل إلى الفصل الخامس",
+            "subs": [
+              36.8,
+              39.82,
+              41.4
+            ]
+          }
+        ]
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 21894,
+      "durationFrames": 775,
+      "audioDurationSec": 25.83,
+      "elements": {
+        "countBadge": {
+          "enterSec": 5.44,
+          "keyword": "أمامك أربعة عشر سؤالا متدرجا"
+        },
+        "catTrueFalse": {
+          "enterSec": 8.56,
+          "keyword": "تغطي تاريخ بايثون"
+        },
+        "catMcq": {
+          "enterSec": 11.46,
+          "keyword": "وآلية عمل المفسر وقواعد التسمية"
+        },
+        "catPractical": {
+          "enterSec": 14.88,
+          "keyword": "وتنسيق الكود"
+        },
+        "timerBanner": {
+          "enterSec": 16.2,
+          "keyword": "ومع كل سؤال عداد لأربع ثوان"
+        },
+        "readyCta": {
+          "enterSec": 22.48,
+          "keyword": "استعد ولنبدأ بالسؤال الأول"
+        }
+      }
+    }
+  }
+}
