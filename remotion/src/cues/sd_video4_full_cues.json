@@ -1,0 +1,468 @@
+{
+  "lessonId": "sd_video4",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 15 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1360,
+      "audioDurationSec": 45.33,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 0.5, "keyword": "الفيديو الرابع" },
+        "compareCard": {
+          "enterSec": 14.96,
+          "highlights": [{ "startSec": 14.96, "endSec": 18.4, "keyword": "وتنقسم أنواع البيانات إلى قسمين رئيسيين" }]
+        },
+        "immutableCard": {
+          "enterSec": 18.4,
+          "highlights": [{ "startSec": 18.4, "endSec": 35.88, "keyword": "الأول غير قابل للتغيير إميوتابل ينشئ مكاناً جديداً" }]
+        },
+        "mutableCard": {
+          "enterSec": 35.88,
+          "highlights": [{ "startSec": 35.88, "endSec": 44.7, "keyword": "الثاني قابل للتغيير ميوتابل يقبل التعديل المباشر" }]
+        },
+        "catStrip": {
+          "enterSec": 12.26,
+          "highlights": [{ "startSec": 12.26, "endSec": 16.5, "keyword": "تختلف مساحتها حسب نوع البيانات" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "أهلا بكم في الفيديو الرابع للفصل الخامس", "subs": [0.5, 4.84, 6.8] },
+          { "id": "beat2", "enterSec": 8.44, "keyword": "المتغيرات أماكن محجوزة في الذاكرة", "subs": [8.44, 12.26] },
+          { "id": "beat3", "enterSec": 18.4, "keyword": "Immutable ينشئ مكانا جديدا في الذاكرة", "subs": [18.4, 22.26, 29.5] },
+          { "id": "beat4", "enterSec": 35.88, "keyword": "Mutable يقبل التعديل المباشر في مكانه", "subs": [35.88, 38.66] }
+        ]
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1360,
+      "durationFrames": 1144,
+      "audioDurationSec": 38.13,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPencil": { "enterSec": 0.4, "keyword": "النصوص سترنج" },
+        "indexCard": {
+          "enterSec": 13.76,
+          "highlights": [{ "startSec": 13.76, "endSec": 37.56, "keyword": "كل حرف داخل النص له رقم موقع يسمى الفهرس" }]
+        },
+        "letters": [
+          { "id": "l0", "enterSec": 18.36, "highlights": [{ "startSec": 18.36, "endSec": 25.78, "keyword": "الفهرسة العادية من اليسار تبدأ من الصفر p=0" }, { "startSec": 34.38, "endSec": 37.56, "keyword": "سالب ستة لأول حرف p" }] },
+          { "id": "l1", "enterSec": 19.0, "highlights": [] },
+          { "id": "l2", "enterSec": 19.6, "highlights": [] },
+          { "id": "l3", "enterSec": 20.2, "highlights": [] },
+          { "id": "l4", "enterSec": 20.8, "highlights": [] },
+          { "id": "l5", "enterSec": 21.4, "highlights": [{ "startSec": 25.78, "endSec": 28.94, "keyword": "وآخر حرف n يأخذ الفهرس 5" }, { "startSec": 28.94, "endSec": 34.38, "keyword": "نبدأ من سالب واحد لآخر حرف n" }] }
+        ],
+        "codePanel": {
+          "enterSec": 4.7,
+          "highlights": [{ "startSec": 4.7, "endSec": 13.76, "keyword": "علامتي تنصيص مفردتين أو مزدوجتين أو ثلاث" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 4.7, "endSec": 18.36, "keyword": "x = python" }] },
+          { "highlights": [{ "startSec": 18.36, "endSec": 37.56, "keyword": "print x[0], x[-1]" }] }
+        ],
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "طرق كتابة النصوص مفرد ومزدوج وثلاثي", "subs": [0.4, 4.7, 8.62] },
+          { "id": "beat2", "enterSec": 18.36, "keyword": "الفهرسة العادية من اليسار تبدأ بالصفر", "subs": [18.36, 22.1, 25.78] },
+          { "id": "beat3", "enterSec": 28.94, "keyword": "الفهرسة العكسية من اليمين بسالب واحد", "subs": [28.94, 34.38] }
+        ]
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2504,
+      "durationFrames": 1457,
+      "audioDurationSec": 48.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerScissors": { "enterSec": 0.4, "keyword": "عملية الاقتطاع slicing" },
+        "codePanel": {
+          "enterSec": 3.5,
+          "highlights": [{ "startSec": 3.5, "endSec": 8.62, "keyword": "نقطتين متعامدتين بين البداية والنهاية" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 3.5, "endSec": 16.3, "keyword": "x = python" }] },
+          { "highlights": [{ "startSec": 16.3, "endSec": 29.0, "keyword": "x[2:5] tho" }] },
+          { "highlights": [{ "startSec": 29.0, "endSec": 35.5, "keyword": "x[:3] pyt" }] },
+          { "highlights": [{ "startSec": 35.5, "endSec": 43.4, "keyword": "x[-2:] on" }] },
+          { "highlights": [{ "startSec": 43.4, "endSec": 48.0, "keyword": "x[:-2] + x[-2:]" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 16.3,
+          "highlights": [{ "startSec": 16.3, "endSec": 48.0, "keyword": "المخرج tho ثم pyt ثم on ثم python" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "اقتطاع مدى معين من الأحرف", "subs": [0.4, 4.5] },
+          { "id": "beat2", "enterSec": 8.62, "keyword": "البداية مشمولة أما النهاية فغير مشمولة", "subs": [8.62, 12.2] },
+          { "id": "beat3", "enterSec": 16.3, "keyword": "x[2:5] الفهارس 2 و 3 و 4 ثم x[:3]", "subs": [16.3, 25.66, 29.5] },
+          { "id": "beat4", "enterSec": 34.5, "keyword": "x[-2:] ودمج الجزأين يرجع python", "subs": [34.5, 43.4] }
+        ]
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 3961,
+      "durationFrames": 1547,
+      "audioDurationSec": 51.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerAbacus": { "enterSec": 0.4, "keyword": "ثلاثة أنواع رقمية" },
+        "typesRow": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 2.0, "endSec": 19.04, "keyword": "int و float و complex" }]
+        },
+        "types": [
+          { "id": "tpInt", "enterSec": 4.16, "highlights": [{ "startSec": 4.16, "endSec": 7.64, "keyword": "int بدون كسور 2 و -5" }] },
+          { "id": "tpFloat", "enterSec": 7.64, "highlights": [{ "startSec": 7.64, "endSec": 11.88, "keyword": "float عشرية 20.65" }] },
+          { "id": "tpComplex", "enterSec": 11.88, "highlights": [{ "startSec": 11.88, "endSec": 19.04, "keyword": "complex 85 + 25j" }] }
+        ],
+        "codePanel": {
+          "enterSec": 19.04,
+          "highlights": [{ "startSec": 19.04, "endSec": 23.84, "keyword": "العمليات الحسابية" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 19.04, "endSec": 23.84, "keyword": "a = 2; b = 20.65; c = 85 + 25j" }] },
+          { "highlights": [{ "startSec": 23.84, "endSec": 32.62, "keyword": "10 / 5 = 2.0" }] },
+          { "highlights": [{ "startSec": 32.62, "endSec": 37.56, "keyword": "17 % 3 = 2" }] },
+          { "highlights": [{ "startSec": 37.56, "endSec": 43.88, "keyword": "2 ** 2 = 4" }] },
+          { "highlights": [{ "startSec": 43.88, "endSec": 50.9, "keyword": "النجمة * 10" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 24.5,
+          "highlights": [{ "startSec": 24.5, "endSec": 50.9, "keyword": "2.0 و 2 و 4 و النجوم" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الأنواع الرقمية الثلاثة في بايثون", "subs": [4.16, 7.64, 11.88] },
+          { "id": "beat2", "enterSec": 23.84, "keyword": "القسمة تعطي float دائما 10/5 = 2.0", "subs": [23.84, 28.98] },
+          { "id": "beat3", "enterSec": 32.62, "keyword": "المودولو % والأس ** والأقواس", "subs": [32.62, 37.56, 41.1] },
+          { "id": "beat4", "enterSec": 43.88, "keyword": "تكرار النص بالضرب * 10", "subs": [43.88, 49.0] }
+        ]
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 5508,
+      "durationFrames": 1669,
+      "audioDurationSec": 55.63,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 0.4, "keyword": "تحويل البيانات" },
+        "codePanel": {
+          "enterSec": 1.2,
+          "highlights": [{ "startSec": 1.2, "endSec": 6.7, "keyword": "int و float و complex و str" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 11.0, "endSec": 26.0, "keyword": "int(\"5\"), int(5.9)" }] },
+          { "highlights": [{ "startSec": 42.4, "endSec": 47.34, "keyword": "import random" }] },
+          { "highlights": [{ "startSec": 47.34, "endSec": 55.0, "keyword": "random.randrange(1, 10)" }] }
+        ],
+        "wrongCard": {
+          "enterSec": 26.04,
+          "highlights": [{ "startSec": 26.04, "endSec": 42.36, "keyword": "لا بفاصلة ولا بشرطة ولا complex" }]
+        },
+        "rightCard": {
+          "enterSec": 11.0,
+          "highlights": [{ "startSec": 11.0, "endSec": 26.0, "keyword": "int بحروف صغيرة والنقطة العشرية 5.9" }, { "startSec": 42.4, "endSec": 55.0, "keyword": "randrange(1, 10)" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "دوال التحويل الأربع", "subs": [0.5, 2.0, 4.0] },
+          { "id": "beat2", "enterSec": 11.0, "keyword": "أخطاء سكشن 2 و int(5.9) بدون تقريب", "subs": [11.0, 17.44, 26.04] },
+          { "id": "beat3", "enterSec": 34.18, "keyword": "تنبيه د. هيثم: ممنوع تحويل complex", "subs": [34.18, 37.8] },
+          { "id": "beat4", "enterSec": 42.4, "keyword": "مكتبة random ودالة randrange(1, 10)", "subs": [42.4, 47.34, 50.66] }
+        ]
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 7177,
+      "durationFrames": 891,
+      "audioDurationSec": 29.7,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerScale": { "enterSec": 0.4, "keyword": "القيم المنطقية True أو False" },
+        "trueCard": {
+          "enterSec": 8.72,
+          "highlights": [{ "startSec": 8.72, "endSec": 14.06, "keyword": "معظم القيم غير الفارغة تعطي True" }]
+        },
+        "falseCard": {
+          "enterSec": 14.06,
+          "highlights": [{ "startSec": 14.06, "endSec": 28.98, "keyword": "الحالات السبع التي تعيد False" }]
+        },
+        "falseCases": [
+          { "id": "fc1", "enterSec": 19.06, "highlights": [{ "startSec": 19.06, "endSec": 21.0, "keyword": "القوس الدائري الفارغ ()" }] },
+          { "id": "fc2", "enterSec": 21.0, "highlights": [{ "startSec": 21.0, "endSec": 23.54, "keyword": "القائمة [] والقاموس {} الفارغين" }] },
+          { "id": "fc3", "enterSec": 23.54, "highlights": [{ "startSec": 23.54, "endSec": 26.2, "keyword": "الرقم 0 والنص الفارغ" }] },
+          { "id": "fc4", "enterSec": 26.2, "highlights": [{ "startSec": 26.2, "endSec": 28.98, "keyword": "False و None" }] }
+        ],
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "True و False من المقارنات ودالة bool()", "subs": [0.4, 2.82] },
+          { "id": "beat2", "enterSec": 14.06, "keyword": "الحالات السبع الفارغة لـ False", "subs": [14.06, 19.06, 23.54] }
+        ]
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 8068,
+      "durationFrames": 1228,
+      "audioDurationSec": 40.93,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerChain": { "enterSec": 0.4, "keyword": "القائمة List والصف Tuple" },
+        "codePanel": {
+          "enterSec": 6.28,
+          "highlights": [{ "startSec": 6.28, "endSec": 17.56, "keyword": "list مربعة قابلة للتغيير و tuple دائرية ثابتة" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 6.28, "endSec": 12.24, "keyword": "mylist = [...]" }] },
+          { "highlights": [{ "startSec": 23.08, "endSec": 28.16, "keyword": "mylist[2] = SQL" }] },
+          { "highlights": [{ "startSec": 28.16, "endSec": 40.36, "keyword": "append و insert" }] },
+          { "highlights": [{ "startSec": 12.24, "endSec": 17.56, "keyword": "mytuple = (...)" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 23.08,
+          "highlights": [{ "startSec": 23.08, "endSec": 40.36, "keyword": "نتائج القائمة والصف" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "القائمة [] مرنة والصف () ثابت", "subs": [0.4, 6.28, 12.24] },
+          { "id": "beat2", "enterSec": 17.82, "keyword": "الفهرسة وتعديل العنصر الثالث إلى SQL", "subs": [17.82, 23.08] },
+          { "id": "beat3", "enterSec": 28.16, "keyword": "الدوال len و append و insert", "subs": [28.16, 33.5, 37.0] }
+        ]
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 9296,
+      "durationFrames": 1215,
+      "audioDurationSec": 40.5,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 0.4, "keyword": "خمس دوال مساعدة" },
+        "codePanel": {
+          "enterSec": 6.6,
+          "highlights": [{ "startSec": 6.6, "endSec": 13.98, "keyword": "دالة len" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 6.6, "endSec": 10.0, "keyword": "nums = [10, 50, 20]" }] },
+          { "highlights": [{ "startSec": 10.0, "endSec": 21.56, "keyword": "len, max, min" }] },
+          { "highlights": [{ "startSec": 21.56, "endSec": 32.0, "keyword": "sum, sorted" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 13.98,
+          "highlights": [{ "startSec": 13.98, "endSec": 32.0, "keyword": "4 50 10 و 10 [10,20,50]" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "ملخص السكاشن: 5 دوال سريعة", "subs": [0.4, 3.0] },
+          { "id": "beat2", "enterSec": 6.6, "keyword": "len للطول و max للأكبر و min للأصغر", "subs": [6.6, 13.98, 17.8] },
+          { "id": "beat3", "enterSec": 21.56, "keyword": "sum للجمع و sorted للترتيب", "subs": [21.56, 27.88] },
+          { "id": "beat4", "enterSec": 32.0, "keyword": "حذار من الحرف الكبير Len أو Sum", "subs": [32.0, 35.5] }
+        ]
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 10511,
+      "durationFrames": 1259,
+      "audioDurationSec": 41.97,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerStop": { "enterSec": 0.4, "keyword": "المجموعة set" },
+        "validCard": {
+          "enterSec": 8.78,
+          "highlights": [{ "startSec": 8.78, "endSec": 20.78, "keyword": "غير مرتبة وتمنع التكرار" }]
+        },
+        "invalidCard": {
+          "enterSec": 20.78,
+          "highlights": [{ "startSec": 26.86, "endSec": 37.54, "keyword": "TypeError: unhashable type list" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الخصائص الثلاث الذهبية للمجموعات", "subs": [0.4, 5.36] },
+          { "id": "beat2", "enterSec": 8.78, "keyword": "بلا فهرس وتحذف التكرار تلقائيا", "subs": [8.78, 15.22] },
+          { "id": "beat3", "enterSec": 20.78, "keyword": "ثوابت فقط ووضع list يطلق TypeError", "subs": [20.78, 26.86] },
+          { "id": "beat4", "enterSec": 37.54, "keyword": "ليست مرتبة برمجيا حتى مع الأرقام الصغيرة", "subs": [37.54] }
+        ]
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 11770,
+      "durationFrames": 1446,
+      "audioDurationSec": 48.2,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerSnow": { "enterSec": 0.4, "keyword": "أوامر المجموعات و frozenset" },
+        "codePanel": {
+          "enterSec": 1.2,
+          "highlights": [{ "startSec": 1.9, "endSec": 15.3, "keyword": "in, len, add, union, update" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 1.9, "endSec": 15.3, "keyword": "add و update" }] },
+          { "highlights": [{ "startSec": 16.0, "endSec": 19.98, "keyword": "remove(20)" }] },
+          { "highlights": [{ "startSec": 25.66, "endSec": 36.38, "keyword": "pop() عشوائي" }] },
+          { "highlights": [{ "startSec": 19.98, "endSec": 25.66, "keyword": "clear vs del" }] },
+          { "highlights": [{ "startSec": 36.38, "endSec": 47.6, "keyword": "frozenset" }] }
+        ],
+        "leftCard": {
+          "enterSec": 16.0,
+          "highlights": [{ "startSec": 25.66, "endSec": 36.38, "keyword": "pop تحذف عشوائيا" }]
+        },
+        "rightCard": {
+          "enterSec": 36.38,
+          "highlights": [{ "startSec": 36.38, "endSec": 47.6, "keyword": "frozenset تعطي AttributeError" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "فحص وإضافة ودمج: in, len, add, union, update", "subs": [1.9, 5.74, 10.92] },
+          { "id": "beat2", "enterSec": 16.0, "keyword": "الحذف بـ remove و clear و del", "subs": [16.0, 19.98, 23.38] },
+          { "id": "beat3", "enterSec": 25.66, "keyword": "تصويب pop(): تحذف عنصرا عشوائيا", "subs": [26.94, 32.18] },
+          { "id": "beat4", "enterSec": 36.38, "keyword": "المجموعة المجمدة frozenset", "subs": [38.62, 42.98, 46.26] }
+        ]
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 13216,
+      "durationFrames": 1050,
+      "audioDurationSec": 35.0,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLocked": { "enterSec": 0.4, "keyword": "القاموس dictionary" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 2.0, "endSec": 18.24, "keyword": "أزواج key: value وحساب الطول len" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 2.0, "endSec": 12.64, "keyword": "cars = {brand: BMW, year: 1964}" }] },
+          { "highlights": [{ "startSec": 12.64, "endSec": 18.24, "keyword": "len(cars) = 2" }] }
+        ],
+        "keysCard": {
+          "enterSec": 25.16,
+          "highlights": [{ "startSec": 25.16, "endSec": 34.44, "keyword": "المفاتيح فريدة وغير قابلة للتغيير" }]
+        },
+        "valuesCard": {
+          "enterSec": 18.9,
+          "highlights": [{ "startSec": 18.9, "endSec": 25.16, "keyword": "القيم من أي نوع ويمكن أن تتكرر" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "القاموس يخزن أزواج key : value", "subs": [0.4, 8.0] },
+          { "id": "beat2", "enterSec": 12.64, "keyword": "كل زوج مفتاح:قيمة يُحسب كعنصر واحد", "subs": [12.64, 15.5] },
+          { "id": "beat3", "enterSec": 18.9, "keyword": "شروط المفاتيح الصارمة مقابل مرونة القيم", "subs": [18.9, 25.16, 31.6] }
+        ]
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 14266,
+      "durationFrames": 1138,
+      "audioDurationSec": 37.93,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerKey": { "enterSec": 0.4, "keyword": "قراءة وتحديث القاموس" },
+        "codePanel": {
+          "enterSec": 1.0,
+          "highlights": [{ "startSec": 1.0, "endSec": 16.12, "keyword": "get و keys و values و update" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 1.0, "endSec": 10.02, "keyword": "nums = {1:one, 2:two, 3:three}" }] },
+          { "highlights": [{ "startSec": 10.02, "endSec": 16.12, "keyword": "nums[1] = ten" }] },
+          { "highlights": [{ "startSec": 30.76, "endSec": 37.34, "keyword": "in checks keys only" }] },
+          { "highlights": [{ "startSec": 16.12, "endSec": 30.76, "keyword": "pop, popitem, clear" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 16.12,
+          "highlights": [{ "startSec": 30.76, "endSec": 37.34, "keyword": "False True two" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "القراءة والتحديث: get / keys / values / update", "subs": [0.4, 4.88, 10.02] },
+          { "id": "beat2", "enterSec": 16.12, "keyword": "طرق الحذف الأربع: pop / popitem / clear / del", "subs": [18.78, 21.28, 24.78, 26.96] },
+          { "id": "beat3", "enterSec": 30.76, "keyword": "المعامل in يفحص المفاتيح فقط لا القيم", "subs": [30.76, 33.92] }
+        ]
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 15404,
+      "durationFrames": 1552,
+      "audioDurationSec": 51.73,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPackage": { "enterSec": 0.4, "keyword": "قواميس متداخلة" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 9.12, "endSec": 31.04, "keyword": "القواميس المتداخلة وطريقتا الكتابة" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 18.44, "endSec": 23.24, "keyword": "Way 2 separate sub-dicts" }] },
+          { "highlights": [{ "startSec": 23.24, "endSec": 28.74, "keyword": "intnum floatnum" }] },
+          { "highlights": [{ "startSec": 28.74, "endSec": 31.66, "keyword": "combine in nums" }] },
+          { "highlights": [{ "startSec": 31.66, "endSec": 42.08, "keyword": "dict() constructor rule" }] },
+          { "highlights": [{ "startSec": 42.08, "endSec": 51.08, "keyword": "dict(name=ahmed, age=25)" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 42.08,
+          "highlights": [{ "startSec": 47.9, "endSec": 51.08, "keyword": "يظهر القاموس بالشكل المعتاد" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الطريقة الأولى: قواميس متداخلة مباشرة", "subs": [0.4, 9.12, 14.46] },
+          { "id": "beat2", "enterSec": 18.44, "keyword": "الطريقة الثانية: متغيرات فرعية ثم التجميع", "subs": [18.44, 24.04, 28.74] },
+          { "id": "beat3", "enterSec": 31.66, "keyword": "الباني dict(): حذف التنصيص واستبدال : بـ =", "subs": [34.72, 39.22, 47.9] }
+        ]
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 16956,
+      "durationFrames": 1126,
+      "audioDurationSec": 37.53,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerSparkles": { "enterSec": 0.4, "keyword": "لوحة مراجعة" },
+        "boardCard": {
+          "enterSec": 1.2,
+          "highlights": [{ "startSec": 1.2, "endSec": 7.4, "keyword": "الفروق الحاسمة بين الهياكل الخمسة" }]
+        },
+        "rows": [
+          { "id": "r0", "enterSec": 7.4, "highlights": [{ "startSec": 7.4, "endSec": 12.4, "keyword": "list مربعة ومرتبة وقابلة للتغيير" }] },
+          { "id": "r1", "enterSec": 12.4, "highlights": [{ "startSec": 12.4, "endSec": 16.56, "keyword": "tuple دائرية ومرتبة وثابتة" }] },
+          { "id": "r2", "enterSec": 16.56, "highlights": [{ "startSec": 16.56, "endSec": 24.0, "keyword": "set غير مرتبة وبلا فهرس" }] },
+          { "id": "r3", "enterSec": 24.0, "highlights": [{ "startSec": 24.0, "endSec": 29.08, "keyword": "frozenset مجمدة ثابتة" }] },
+          { "id": "r4", "enterSec": 29.08, "highlights": [{ "startSec": 29.08, "endSec": 36.98, "keyword": "dict أزواج مفتاح وقيمة" }] }
+        ],
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "مقارنة شاملة تحل أي سؤال في الفاينال", "subs": [0.4, 3.8] },
+          { "id": "beat2", "enterSec": 7.4, "keyword": "الهياكل المرتبة: list [] مقابل tuple ()", "subs": [7.4, 12.4] },
+          { "id": "beat3", "enterSec": 16.56, "keyword": "المجموعات بلا فهرس: set مقابل frozenset", "subs": [16.56, 24.0] },
+          { "id": "beat4", "enterSec": 29.08, "keyword": "القاموس dict بأزواج key: value", "subs": [29.08, 33.5] }
+        ]
+      }
+    },
+    "scene15": {
+      "globalStartFrame": 18082,
+      "durationFrames": 728,
+      "audioDurationSec": 24.27,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerCap": { "enterSec": 0.4, "keyword": "استوعبنا الفصل الخامس" },
+        "roadmapCard": {
+          "enterSec": 1.0,
+          "highlights": [{ "startSec": 1.0, "endSec": 18.14, "keyword": "خريطة السلسلة حتى الفيديو الخامس" }]
+        },
+        "nodes": [
+          { "id": "n1", "enterSec": 1.0, "highlights": [] },
+          { "id": "n2", "enterSec": 1.6, "highlights": [] },
+          { "id": "n3", "enterSec": 2.2, "highlights": [] },
+          { "id": "n4", "enterSec": 2.8, "highlights": [{ "startSec": 2.8, "endSec": 6.98, "keyword": "الفصل الخامس كاملا" }] },
+          { "id": "n5", "enterSec": 6.98, "highlights": [{ "startSec": 6.98, "endSec": 18.14, "keyword": "الفيديو الخامس والأخير" }] }
+        ],
+        "quizCallout": {
+          "enterSec": 18.14,
+          "highlights": [{ "startSec": 18.14, "endSec": 23.64, "keyword": "ابدأ الآن حل الأسئلة الأربعة عشر" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "اكتمل الفصل الخامس 100%", "subs": [0.4, 3.5] },
+          { "id": "beat2", "enterSec": 6.98, "keyword": "الفيديو القادم: الشروط والحلقات والدوال و Tkinter", "subs": [6.98, 10.5, 14.26] },
+          { "id": "beat3", "enterSec": 18.14, "keyword": "ابدأ الاختبار التفاعلي الآن", "subs": [18.14, 21.0] }
+        ]
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 18810,
+      "durationFrames": 570,
+      "audioDurationSec": 19.0,
+      "elements": {
+        "countBadge": { "enterSec": 3.44, "keyword": "أمامك 14 سؤالا متدرجا" },
+        "catTrueFalse": { "enterSec": 5.2, "keyword": "تغطي النصوص والأرقام" },
+        "catMcq": { "enterSec": 6.8, "keyword": "والتحويل" },
+        "catPractical": { "enterSec": 8.32, "keyword": "وهياكل البيانات الخمسة" },
+        "timerBanner": { "enterSec": 10.52, "keyword": "ومع كل سؤال عداد 4 ثوان" },
+        "readyCta": { "enterSec": 16.04, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}

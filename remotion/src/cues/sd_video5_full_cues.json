@@ -1,0 +1,420 @@
+{
+  "lessonId": "sd_video5",
+  "fps": 30,
+  "alignmentSource": "whisper_transcript.json (word + segment timestamps) on ALL 14 scenes + quizIntro",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 1067,
+      "audioDurationSec": 35.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerRocket": { "enterSec": 0.4, "keyword": "الفيديو الخامس والأخير" },
+        "pipeCard": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 10.02, "endSec": 20.62, "keyword": "الجزء العملي: الشروط والحلقات والدوال والمشاريع" }]
+        },
+        "nodes": [
+          { "id": "n1", "enterSec": 12.0, "highlights": [{ "startSec": 14.04, "endSec": 16.0, "keyword": "الشروط if / elif / else" }] },
+          { "id": "n2", "enterSec": 14.5, "highlights": [{ "startSec": 16.0, "endSec": 17.2, "keyword": "الحلقات for / while" }] },
+          { "id": "n3", "enterSec": 16.8, "highlights": [{ "startSec": 17.2, "endSec": 18.22, "keyword": "الدوال def / return" }] },
+          { "id": "n4", "enterSec": 18.22, "highlights": [{ "startSec": 18.22, "endSec": 20.62, "keyword": "التطبيقات الرسومية Tkinter" }] }
+        ],
+        "warningBanner": {
+          "enterSec": 20.62,
+          "highlights": [{ "startSec": 20.62, "endSec": 34.96, "keyword": "تنبيه د. هيثم: أصغر خطأ يغير النتيجة" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الفيديو الخامس والأخير: الانتقال للتطبيق العملي", "subs": [0.4, 5.4, 10.02] },
+          { "id": "beat2", "enterSec": 14.04, "keyword": "أربعة محاور عملية في الامتحان", "subs": [14.04, 16.2, 18.22] },
+          { "id": "beat3", "enterSec": 20.62, "keyword": "تنبيه د. هيثم: (:) و == والمسافة البادئة", "subs": [20.62, 23.64, 28.74] }
+        ]
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 1067,
+      "durationFrames": 1363,
+      "audioDurationSec": 45.43,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWarning": { "enterSec": 0.4, "keyword": "الجملة الشرطية if" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 30.42, "endSec": 44.76, "keyword": "مثال التقديرات score = 75" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 30.42, "endSec": 34.5, "keyword": "score = 75" }] },
+          { "highlights": [{ "startSec": 34.5, "endSec": 36.9, "keyword": "if score >= 90 fails" }] },
+          { "highlights": [{ "startSec": 36.9, "endSec": 38.72, "keyword": "elif score >= 80 fails" }] },
+          { "highlights": [{ "startSec": 38.72, "endSec": 44.76, "keyword": "elif score >= 70 Grade C Match" }] }
+        ],
+        "wrongCard": {
+          "enterSec": 17.82,
+          "highlights": [{ "startSec": 17.82, "endSec": 25.66, "keyword": "أخطاء الورقة اليدوية" }]
+        },
+        "rightCard": {
+          "enterSec": 11.84,
+          "highlights": [{ "startSec": 11.84, "endSec": 30.42, "keyword": "النقطتان و == و 4 مسافات" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الجملة الشرطية تختبر تعبيرا منطقيا", "subs": [0.4, 3.2] },
+          { "id": "beat2", "enterSec": 6.9, "keyword": "ثلاث قواعد صارمة للكتابة", "subs": [6.9, 17.82, 25.66] },
+          { "id": "beat3", "enterSec": 30.42, "keyword": "تتبع الدرجة 75 والخروج عند Grade C", "subs": [30.42, 36.9, 41.14] }
+        ]
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 2430,
+      "durationFrames": 1211,
+      "audioDurationSec": 40.37,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTarget": { "enterSec": 0.4, "keyword": "سؤال الشروط المتداخلة" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 7.24, "endSec": 39.64, "keyword": "x=5, y=10 داخل nested if" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 7.24, "endSec": 11.68, "keyword": "x = 5; y = 10" }] },
+          { "highlights": [{ "startSec": 11.68, "endSec": 24.0, "keyword": "if x < 10 True" }] },
+          { "highlights": [{ "startSec": 24.0, "endSec": 34.26, "keyword": "if y > 5 True" }] },
+          { "highlights": [{ "startSec": 34.26, "endSec": 39.64, "keyword": "print Yes" }] }
+        ],
+        "pipeCard": {
+          "enterSec": 7.24,
+          "highlights": [{ "startSec": 7.24, "endSec": 39.64, "keyword": "خطوات التتبع" }]
+        },
+        "nodes": [
+          { "id": "n1", "enterSec": 7.24, "highlights": [{ "startSec": 7.24, "endSec": 11.68, "keyword": "x=5, y=10" }] },
+          { "id": "n2", "enterSec": 11.68, "highlights": [{ "startSec": 11.68, "endSec": 24.0, "keyword": "5 < 10 True" }] },
+          { "id": "n3", "enterSec": 24.0, "highlights": [{ "startSec": 24.0, "endSec": 34.26, "keyword": "10 > 5 True" }] },
+          { "id": "n4", "enterSec": 34.26, "highlights": [{ "startSec": 34.26, "endSec": 39.64, "keyword": "Yes Choice A" }] }
+        ],
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "سؤال د. محمد أبو الحمد: المتغيرات", "subs": [0.4, 7.24] },
+          { "id": "beat2", "enterSec": 11.68, "keyword": "الشرط الخارجي 5 < 10 صحيح", "subs": [11.68, 15.34, 19.86] },
+          { "id": "beat3", "enterSec": 24.0, "keyword": "الشرط الداخلي 10 > 5 صحيح -> Yes", "subs": [24.0, 29.66, 34.26] }
+        ]
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 3641,
+      "durationFrames": 856,
+      "audioDurationSec": 28.53,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerLaptop": { "enterSec": 0.4, "keyword": "شيت سكشن 4 على VS Code" },
+        "codePanel": {
+          "enterSec": 1.5,
+          "highlights": [{ "startSec": 5.86, "endSec": 27.92, "keyword": "شيت الطلاب وتحويل النوع" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 5.86, "endSec": 10.86, "keyword": "students & grades" }] },
+          { "highlights": [{ "startSec": 10.86, "endSec": 14.48, "keyword": "len(students) = 6" }] },
+          { "highlights": [{ "startSec": 14.48, "endSec": 20.1, "keyword": "s = '100' str" }] },
+          { "highlights": [{ "startSec": 20.1, "endSec": 27.92, "keyword": "int(s) + 20 = 120" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 10.86,
+          "highlights": [{ "startSec": 10.86, "endSec": 27.92, "keyword": "Count: 6 و 120" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الجزء 1: القوائم المتوازية و len = 6", "subs": [0.4, 5.86, 10.86] },
+          { "id": "beat2", "enterSec": 14.48, "keyword": "الجزء 2: تحويل النص 100 لـ int وجمع 20", "subs": [14.48, 20.1, 24.5] }
+        ]
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 4497,
+      "durationFrames": 1097,
+      "audioDurationSec": 36.57,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerTrophy": { "enterSec": 0.4, "keyword": "سلم التقديرات وسؤال البونص" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 14.46, "endSec": 35.24, "keyword": "كود البونص top_grade" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 19.8, "endSec": 22.74, "keyword": "top_grade = grades[0]" }] },
+          { "highlights": [{ "startSec": 22.74, "endSec": 29.22, "keyword": "if grades[i] > top_grade" }] },
+          { "highlights": [{ "startSec": 29.22, "endSec": 31.32, "keyword": "update top_grade & top_name" }] },
+          { "highlights": [{ "startSec": 31.32, "endSec": 35.24, "keyword": "Omar with grade 95" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 14.46,
+          "highlights": [{ "startSec": 31.32, "endSec": 35.24, "keyword": "Top student: Omar 95" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الجزء 3: سلم التقديرات الخماسي", "subs": [0.4, 4.5, 9.36] },
+          { "id": "beat2", "enterSec": 14.46, "keyword": "بداية سؤال البونص: افتراض أول طالب", "subs": [14.46, 19.8] },
+          { "id": "beat3", "enterSec": 24.14, "keyword": "تحديث المتغيرين وإخراج عمر 95", "subs": [24.14, 29.22, 31.32] }
+        ]
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 5594,
+      "durationFrames": 1098,
+      "audioDurationSec": 36.6,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerGear": { "enterSec": 0.4, "keyword": "الحلقات التكرارية for" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 9.8, "endSec": 36.02, "keyword": "range و lists و strings" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 9.8, "endSec": 16.54, "keyword": "range(5) -> 0..4" }] },
+          { "highlights": [{ "startSec": 16.54, "endSec": 26.96, "keyword": "range(1, 9) -> 1..8" }] },
+          { "highlights": [{ "startSec": 26.96, "endSec": 31.56, "keyword": "list loop" }] },
+          { "highlights": [{ "startSec": 31.56, "endSec": 36.02, "keyword": "Computer string loop" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 12.0,
+          "highlights": [{ "startSec": 16.54, "endSec": 36.02, "keyword": "المخرج" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "استخدام حلقة for و range(5)", "subs": [0.4, 9.8] },
+          { "id": "beat2", "enterSec": 16.54, "keyword": "range(1, 9): البداية 1 والنهاية 9 مستبعدة", "subs": [16.54, 24.28] },
+          { "id": "beat3", "enterSec": 26.96, "keyword": "التكرار على القوائم وحروف النصوص", "subs": [26.96, 31.56] }
+        ]
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 6692,
+      "durationFrames": 1331,
+      "audioDurationSec": 44.37,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerAlarm": { "enterSec": 0.4, "keyword": "حلقة while وفخ التكرار اللانهائي" },
+        "rightCard": {
+          "enterSec": 5.38,
+          "highlights": [{ "startSec": 5.38, "endSec": 16.74, "keyword": "الكود الصحيح 1..5" }, { "startSec": 38.38, "endSec": 43.76, "keyword": "i += 1 بـ 4 مسافات داخل while" }]
+        },
+        "leftCard": {
+          "enterSec": 16.74,
+          "highlights": [{ "startSec": 16.74, "endSec": 38.38, "keyword": "i += 1 خارج while يطلق Infinite Loop" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "منطق حلقة while 1..5 السليم", "subs": [0.4, 5.38, 10.24] },
+          { "id": "beat2", "enterSec": 16.74, "keyword": "فخ ورقة سكشن 4: إخراج i += 1 للمستوى الخارجي", "subs": [16.74, 22.18, 28.44] },
+          { "id": "beat3", "enterSec": 38.38, "keyword": "التصحيح الإلزامي: 4 مسافات بادئة", "subs": [38.38, 41.0] }
+        ]
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 8023,
+      "durationFrames": 1150,
+      "audioDurationSec": 38.33,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerCheck": { "enterSec": 0.4, "keyword": "حلول أسايمنت سكشن 5" },
+        "codePanel": {
+          "enterSec": 1.5,
+          "highlights": [{ "startSec": 3.6, "endSec": 37.74, "keyword": "4 أسئلة أسايمنت" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 3.6, "endSec": 12.7, "keyword": "Q1 range(1, 6)" }] },
+          { "highlights": [{ "startSec": 12.7, "endSec": 20.1, "keyword": "Q2 subjects list" }] },
+          { "highlights": [{ "startSec": 20.1, "endSec": 25.8, "keyword": "Q3 Python chars" }] },
+          { "highlights": [{ "startSec": 25.8, "endSec": 37.74, "keyword": "Q4 while i <= 8" }] }
+        ],
+        "outputPanel": {
+          "enterSec": 12.7,
+          "highlights": [{ "startSec": 12.7, "endSec": 37.74, "keyword": "4/4 PASS" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "السؤال 1: طباعة 1..5 بـ range(1, 6)", "subs": [0.4, 4.84, 8.02] },
+          { "id": "beat2", "enterSec": 12.7, "keyword": "السؤال 2 و 3: قائمة المواد وحروف Python", "subs": [12.7, 20.1] },
+          { "id": "beat3", "enterSec": 25.8, "keyword": "السؤال 4: while i <= 8 حتى ثمانية", "subs": [25.8, 30.7, 35.7] }
+        ]
+      }
+    },
+    "scene9": {
+      "globalStartFrame": 9173,
+      "durationFrames": 1351,
+      "audioDurationSec": 45.03,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerWand": { "enterSec": 0.4, "keyword": "الدوال في سكشن 5" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 8.26, "endSec": 28.32, "keyword": "def والنداء بالخارج" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 8.26, "endSec": 15.3, "keyword": "def say_hello():" }] },
+          { "highlights": [{ "startSec": 15.3, "endSec": 19.36, "keyword": "print hello" }] },
+          { "highlights": [{ "startSec": 19.36, "endSec": 24.52, "keyword": "say_hello() outside" }] },
+          { "highlights": [{ "startSec": 24.52, "endSec": 44.48, "keyword": "greet(name)" }] }
+        ],
+        "wrongCard": {
+          "enterSec": 28.32,
+          "highlights": [{ "startSec": 28.32, "endSec": 41.98, "keyword": "خطأا ورقة السكشن" }]
+        },
+        "rightCard": {
+          "enterSec": 19.36,
+          "highlights": [{ "startSec": 19.36, "endSec": 28.32, "keyword": "الاستدعاء خارج def والفاصلة" }, { "startSec": 41.98, "endSec": 44.48, "keyword": "الأفضل استخدام الفاصلة" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "تركيب الدالة: def + اسم + () + :", "subs": [0.4, 8.26, 12.26] },
+          { "id": "beat2", "enterSec": 13.92, "keyword": "استدعاء الدالة من الخارج وتمرير الاسم", "subs": [13.92, 19.36, 24.52] },
+          { "id": "beat3", "enterSec": 28.32, "keyword": "تصويب خطأين: الاستدعاء الذاتي والتصاق النصوص", "subs": [28.32, 37.7, 41.98] }
+        ]
+      }
+    },
+    "scene10": {
+      "globalStartFrame": 10524,
+      "durationFrames": 1221,
+      "audioDurationSec": 40.7,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerPolice": { "enterSec": 0.4, "keyword": "return وتصويب سكشن 5" },
+        "codePanel": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 5.42, "endSec": 17.22, "keyword": "return و add(5,3)" }]
+        },
+        "activeLines": [
+          { "highlights": [{ "startSec": 5.42, "endSec": 11.18, "keyword": "def add: return a+b" }] },
+          { "highlights": [{ "startSec": 11.18, "endSec": 17.22, "keyword": "x = add(5, 3); x*2=16" }] },
+          { "highlights": [{ "startSec": 17.22, "endSec": 32.6, "keyword": "calculate_price params" }] },
+          { "highlights": [{ "startSec": 32.6, "endSec": 40.08, "keyword": "return price + tax -> 114" }] }
+        ],
+        "errataCard": {
+          "enterSec": 17.22,
+          "highlights": [{ "startSec": 20.08, "endSec": 34.94, "keyword": "خطأا NameError القاتلان" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "كلمة return بحروف صغيرة وتخزين القيمة", "subs": [0.4, 7.88, 11.18] },
+          { "id": "beat2", "enterSec": 17.22, "keyword": "فخاخ Calculate_Price و Tax/Tex بالورقة", "subs": [20.08, 22.96, 27.18] },
+          { "id": "beat3", "enterSec": 32.6, "keyword": "التصحيح المتطابق يعيد 114 بدقة", "subs": [32.6, 36.5] }
+        ]
+      }
+    },
+    "scene11": {
+      "globalStartFrame": 11745,
+      "durationFrames": 1313,
+      "audioDurationSec": 43.77,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerClock": { "enterSec": 0.4, "keyword": "المشروع الأول: الساعة الرقمية" },
+        "pipeCard": {
+          "enterSec": 2.0,
+          "highlights": [{ "startSec": 10.96, "endSec": 30.6, "keyword": "مكونات الساعة الرقمية" }]
+        },
+        "nodes": [
+          { "id": "n1", "enterSec": 14.86, "highlights": [{ "startSec": 14.86, "endSec": 20.02, "keyword": "DAYS dict" }] },
+          { "id": "n2", "enterSec": 20.02, "highlights": [{ "startSec": 27.8, "endSec": 30.6, "keyword": "COLORS list" }] },
+          { "id": "n3", "enterSec": 20.02, "highlights": [{ "startSec": 20.02, "endSec": 27.8, "keyword": "strftime 12h/24h" }] },
+          { "id": "n4", "enterSec": 30.6, "highlights": [{ "startSec": 33.52, "endSec": 43.2, "keyword": "after(1000)" }] }
+        ],
+        "codePanel": {
+          "enterSec": 20.02,
+          "highlights": [{ "startSec": 33.52, "endSec": 43.2, "keyword": "root.after(1000, ...)" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "مشاريع م. هند شحوت بـ Tkinter", "subs": [0.4, 6.32, 10.96] },
+          { "id": "beat2", "enterSec": 14.86, "keyword": "DAYS و نظام 12/24 ساعة والألوان", "subs": [14.86, 21.68, 27.8] },
+          { "id": "beat3", "enterSec": 30.6, "keyword": "السر: after(1000) دون تجميد الواجهة", "subs": [30.6, 37.42] }
+        ]
+      }
+    },
+    "scene12": {
+      "globalStartFrame": 13058,
+      "durationFrames": 1241,
+      "audioDurationSec": 41.37,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerBrush": { "enterSec": 0.4, "keyword": "لوحة الرسم PaintApp" },
+        "pipeCard": {
+          "enterSec": 1.5,
+          "highlights": [{ "startSec": 4.78, "endSec": 25.88, "keyword": "أحداث الماوس والـ Undo" }]
+        },
+        "nodes": [
+          { "id": "n1", "enterSec": 4.78, "highlights": [{ "startSec": 4.78, "endSec": 10.56, "keyword": "ButtonPress-1" }] },
+          { "id": "n2", "enterSec": 10.56, "highlights": [{ "startSec": 10.56, "endSec": 14.0, "keyword": "B1-Motion" }] },
+          { "id": "n3", "enterSec": 14.0, "highlights": [{ "startSec": 14.0, "endSec": 17.0, "keyword": "ButtonRelease-1" }] },
+          { "id": "n4", "enterSec": 17.0, "highlights": [{ "startSec": 17.0, "endSec": 25.88, "keyword": "Undo via pop()" }] }
+        ],
+        "leftCard": {
+          "enterSec": 17.0,
+          "highlights": [{ "startSec": 17.0, "endSec": 29.1, "keyword": "مكونات PaintApp" }]
+        },
+        "rightCard": {
+          "enterSec": 29.1,
+          "highlights": [{ "startSec": 29.1, "endSec": 40.78, "keyword": "50 فكرة مشروع" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "Canvas + 3 أحداث للماوس", "subs": [0.4, 4.78, 10.56] },
+          { "id": "beat2", "enterSec": 17.0, "keyword": "زر التراجع Undo عبر pop() والممحاة والحفظ", "subs": [17.0, 25.88] },
+          { "id": "beat3", "enterSec": 29.1, "keyword": "50 مشروعاً: الحاسبة والعملات و BMI و XO", "subs": [29.1, 35.04] }
+        ]
+      }
+    },
+    "scene13": {
+      "globalStartFrame": 14299,
+      "durationFrames": 1399,
+      "audioDurationSec": 46.63,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerMedal": { "enterSec": 0.4, "keyword": "خمس نصائح ذهبية" },
+        "listCard": {
+          "enterSec": 1.2,
+          "highlights": [{ "startSec": 1.2, "endSec": 5.8, "keyword": "ملخص المنهج كله" }]
+        },
+        "tips": [
+          { "id": "t1", "enterSec": 5.8, "highlights": [{ "startSec": 5.8, "endSec": 12.76, "keyword": "الحالة الصغيرة للأحرف" }] },
+          { "id": "t2", "enterSec": 12.76, "highlights": [{ "startSec": 12.76, "endSec": 21.12, "keyword": "النقطتان و 4 مسافات" }] },
+          { "id": "t3", "enterSec": 21.12, "highlights": [{ "startSec": 21.12, "endSec": 29.06, "keyword": "البداية مشمولة والنهاية مستبعدة" }] },
+          { "id": "t4", "enterSec": 29.06, "highlights": [{ "startSec": 29.06, "endSec": 36.1, "keyword": "منع تحويل complex ووضع list في set" }] },
+          { "id": "t5", "enterSec": 36.1, "highlights": [{ "startSec": 36.1, "endSec": 46.06, "keyword": "النظري 1-2 ومسار المفسر" }] }
+        ],
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "الوصيتان 1 و 2: حروف صغيرة و (:) و 4 مسافات", "subs": [0.4, 5.8, 12.76] },
+          { "id": "beat2", "enterSec": 21.12, "keyword": "الوصيتان 3 و 4: حدود المدى وفخاخ الأنواع", "subs": [21.12, 29.06] },
+          { "id": "beat3", "enterSec": 36.1, "keyword": "الوصية 5: مراجعة النظري ومسار .pyc -> VM", "subs": [36.1, 42.28] }
+        ]
+      }
+    },
+    "scene14": {
+      "globalStartFrame": 15698,
+      "durationFrames": 664,
+      "audioDurationSec": 22.13,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "stickerParty": { "enterSec": 0.4, "keyword": "تغطية مئة في المئة" },
+        "seriesCard": {
+          "enterSec": 1.0,
+          "highlights": [{ "startSec": 1.0, "endSec": 14.06, "keyword": "خمسة فيديوهات 58/58" }]
+        },
+        "nodes": [
+          { "id": "s1", "enterSec": 1.0, "highlights": [] },
+          { "id": "s2", "enterSec": 1.6, "highlights": [] },
+          { "id": "s3", "enterSec": 2.2, "highlights": [] },
+          { "id": "s4", "enterSec": 2.8, "highlights": [] },
+          { "id": "s5", "enterSec": 3.4, "highlights": [{ "startSec": 3.4, "endSec": 14.06, "keyword": "اكتمال السلسلة 100%" }] }
+        ],
+        "quizCallout": {
+          "enterSec": 14.06,
+          "highlights": [{ "startSec": 14.06, "endSec": 21.62, "keyword": "الاختبار التفاعلي الخامس" }]
+        },
+        "beats": [
+          { "id": "beat1", "enterSec": 0.2, "keyword": "إتمام 58/58 ملفاً من المنهج كاملاً", "subs": [0.4, 6.78] },
+          { "id": "beat2", "enterSec": 10.4, "keyword": "ابدأ الآن الاختبار الخامس النهائي", "subs": [10.4, 14.06] }
+        ]
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 16362,
+      "durationFrames": 585,
+      "audioDurationSec": 19.5,
+      "elements": {
+        "countBadge": { "enterSec": 3.98, "keyword": "أمامك 14 سؤالا" },
+        "catTrueFalse": { "enterSec": 5.2, "keyword": "تتبع الشروط والحلقات" },
+        "catMcq": { "enterSec": 6.8, "keyword": "والدوال" },
+        "catPractical": { "enterSec": 8.4, "keyword": "ومشاريع Tkinter" },
+        "timerBanner": { "enterSec": 10.66, "keyword": "ومع كل سؤال عداد 4 ثوان" },
+        "readyCta": { "enterSec": 16.08, "keyword": "استعد ولنبدأ بالسؤال الأول" }
+      }
+    }
+  }
+}
