@@ -46,18 +46,30 @@ DEFAULT_BASE_URL = os.environ.get(
     "NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"
 ).rstrip("/")
 
-# Verified active cross-family defaults from live GET /v1/models on this account
+# Verified active cross-family defaults from live benchmark on this account
 DEFAULT_EXECUTOR_MODELS: tuple[str, ...] = (
-    "mistralai/mistral-large-4-1t-a52b",
-    "stepfun-ai/step-5-preview",
-    "minimaxai/minimax-m3.1-flash",
-    "poolside/laguna-xs-2.1",
-)
-DEFAULT_REVIEWER_MODELS: tuple[str, ...] = (
     "nvidia/nemotron-3.5-super-vl-120b-a12b",
     "nvidia/nemotron-3-ultra-550b-a55b",
+    "poolside/laguna-xs-2.1",
     "nvidia/nemotron-3.5-bolt-e4b",
 )
+DEFAULT_REVIEWER_MODELS: tuple[str, ...] = (
+    "minimaxai/minimax-m3.1-flash",
+    "poolside/laguna-xs-2.1",
+    "mistralai/mistral-large-4-1t-a52b",
+    "stepfun-ai/step-5-preview",
+)
+
+
+def _model_thinking_params(model: str, enable_thinking: bool = False) -> dict[str, Any]:
+    """Return model-specific thinking-control kwargs to prevent reasoning token exhaustion."""
+    if enable_thinking:
+        return {}
+    if model.startswith("nvidia/nemotron-"):
+        return {"chat_template_kwargs": {"enable_thinking": False}}
+    if model.startswith("mistralai/"):
+        return {"reasoning_effort": "low"}
+    return {}
 
 # Fallback copy kept synced with scripts/audit_v3_video.py
 _FALLBACK_FORBIDDEN_PATTERNS: list[tuple[str, str]] = [
@@ -481,18 +493,22 @@ class NvidiaNIMClient:
             )
         return self._api_key
 
-    def _headers(self) -> dict[str, str]:
+    def _headers(self, accept: str = "application/json") -> dict[str, str]:
         return {
             "Authorization": f"Bearer {self._require_key()}",
             "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "video-factory-nvidia-worker/2.0",
+            "Accept": accept,
+            "User-Agent": "video-factory-nvidia-worker/2.1",
         }
 
     def _http_call(
-        self, url: str, payload: Optional[bytes], timeout: float
+        self,
+        url: str,
+        payload: Optional[bytes],
+        timeout: float,
+        accept: str = "application/json",
     ) -> tuple[int, bytes]:
-        headers = self._headers()
+        headers = self._headers(accept=accept)
         if self._transport is not None:
             return self._transport(url, payload, headers, timeout)
 
@@ -512,6 +528,121 @@ class NvidiaNIMClient:
             except Exception:
                 pass
             return int(exc.code), body
+        except (urllib.error.URLError, socket.timeout, TimeoutError) as exc:
+            raise TimeoutError(f"NIM request failed: {exc}") from exc
+
+    @staticmethod
+    def _parse_sse_lines(
+        lines: Sequence[bytes] | Any, deadline: Optional[float] = None
+    ) -> tuple[str, str, str, dict[str, Any]]:
+        content_parts: list[str] = []
+        reasoning_parts: list[str] = []
+        finish_reason = ""
+        usage: dict[str, Any] = {}
+        fallback_lines: list[str] = []
+        saw_sse = False
+
+        for raw_line in lines:
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError("Overall NIM stream deadline exceeded")
+            line = (
+                raw_line.decode("utf-8", errors="replace")
+                if isinstance(raw_line, (bytes, bytearray))
+                else str(raw_line)
+            ).strip()
+            if not line:
+                continue
+            if not line.startswith("data:"):
+                if not saw_sse:
+                    fallback_lines.append(line)
+                continue
+
+            saw_sse = True
+            data_s = line[5:].strip()
+            if data_s == "[DONE]":
+                break
+            obj = json.loads(data_s)
+            if isinstance(obj.get("usage"), dict) and obj["usage"]:
+                usage = obj["usage"]
+            choices = obj.get("choices") or []
+            if choices:
+                ch = choices[0] or {}
+                if ch.get("finish_reason"):
+                    finish_reason = str(ch["finish_reason"])
+                delta = ch.get("delta")
+                if isinstance(delta, dict):
+                    if delta.get("content"):
+                        content_parts.append(str(delta["content"]))
+                    if delta.get("reasoning_content"):
+                        reasoning_parts.append(str(delta["reasoning_content"]))
+                elif isinstance(ch.get("message"), dict):
+                    msg = ch["message"]
+                    if msg.get("content"):
+                        content_parts.append(str(msg["content"]))
+                    if msg.get("reasoning_content"):
+                        reasoning_parts.append(str(msg["reasoning_content"]))
+
+        if not saw_sse and fallback_lines:
+            data = json.loads("\n".join(fallback_lines))
+            choice = (data.get("choices") or [{}])[0]
+            msg = choice.get("message") or {}
+            return (
+                str(msg.get("content") or "").strip(),
+                str(msg.get("reasoning_content") or "").strip(),
+                str(choice.get("finish_reason") or ""),
+                data.get("usage") or {},
+            )
+
+        return (
+            "".join(content_parts).strip(),
+            "".join(reasoning_parts).strip(),
+            finish_reason,
+            usage,
+        )
+
+    def _chat_http(
+        self, url: str, payload_bytes: bytes, timeout: float, stream: bool
+    ) -> tuple[int, str, str, str, dict[str, Any], bytes]:
+        accept = "text/event-stream" if stream else "application/json"
+        if self._transport is not None:
+            status, raw = self._transport(
+                url, payload_bytes, self._headers(accept=accept), timeout
+            )
+            if status >= 400:
+                return status, "", "", "", {}, raw
+            content, reasoning, finish_reason, usage = self._parse_sse_lines(
+                raw.splitlines()
+            )
+            return status, content, reasoning, finish_reason, usage, raw
+
+        per_read_timeout = min(45.0, float(timeout))
+        deadline = time.monotonic() + float(timeout)
+        req = urllib.request.Request(
+            url,
+            data=payload_bytes,
+            headers=self._headers(accept=accept),
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=per_read_timeout) as resp:
+                status = int(getattr(resp, "status", 200))
+                if stream:
+                    content, reasoning, finish_reason, usage = self._parse_sse_lines(
+                        resp, deadline=deadline
+                    )
+                    return status, content, reasoning, finish_reason, usage, b""
+                raw = resp.read()
+                content, reasoning, finish_reason, usage = self._parse_sse_lines(
+                    raw.splitlines()
+                )
+                return status, content, reasoning, finish_reason, usage, raw
+        except urllib.error.HTTPError as exc:
+            body = b""
+            try:
+                body = exc.read()
+            except Exception:
+                pass
+            return int(exc.code), "", "", "", {}, body
         except (urllib.error.URLError, socket.timeout, TimeoutError) as exc:
             raise TimeoutError(f"NIM request failed: {exc}") from exc
 
@@ -569,9 +700,11 @@ class NvidiaNIMClient:
         messages: list[dict[str, str]],
         model_chain: Sequence[str],
         temperature: float = 0.2,
-        max_tokens: int = 4096,
+        max_tokens: int = 8192,
         response_format: Optional[dict[str, Any]] = None,
-        timeout: float = 90.0,
+        timeout: float = 180.0,
+        enable_thinking: bool = False,
+        stream: bool = True,
     ) -> NIMResponse:
         chain = [m for m in model_chain if m]
         if not chain:
@@ -588,24 +721,43 @@ class NvidiaNIMClient:
         url = f"{self.base_url}/chat/completions"
 
         for idx, model in enumerate(attempts_plan):
-            use_rf = response_format
-            for rf_try in range(2):
+            use_extras = True
+            for extra_try in range(2):
                 payload_dict: dict[str, Any] = {
                     "model": model,
                     "messages": messages,
                     "temperature": temperature,
                     "max_tokens": max_tokens,
+                    "stream": stream,
                 }
-                if use_rf is not None:
-                    payload_dict["response_format"] = use_rf
+                if use_extras:
+                    if response_format is not None:
+                        payload_dict["response_format"] = response_format
+                    if stream:
+                        payload_dict["stream_options"] = {"include_usage": True}
+                    payload_dict.update(_model_thinking_params(model, enable_thinking))
 
+                has_optional_params = any(
+                    k in payload_dict
+                    for k in (
+                        "response_format",
+                        "chat_template_kwargs",
+                        "reasoning_effort",
+                        "stream_options",
+                    )
+                )
                 payload_bytes = json.dumps(payload_dict).encode("utf-8")
                 t0 = time.monotonic()
                 try:
-                    status, raw = self._http_call(url, payload_bytes, timeout)
+                    status, content, reasoning, finish_reason, usage, raw = self._chat_http(
+                        url, payload_bytes, timeout, stream=stream
+                    )
                 except TimeoutError as exc:
                     self._mark_cooldown(model)
                     errors.append(f"{model}: timeout ({exc})")
+                    break
+                except Exception as exc:
+                    errors.append(f"{model}: malformed stream/JSON ({exc})")
                     break
 
                 latency_s = time.monotonic() - t0
@@ -615,8 +767,8 @@ class NvidiaNIMClient:
                         f"NVIDIA NIM authorization failed (HTTP {status}) on model {model}."
                     )
 
-                if status == 400 and use_rf is not None and rf_try == 0:
-                    use_rf = None
+                if status == 400 and use_extras and has_optional_params and extra_try == 0:
+                    use_extras = False
                     continue
 
                 if status == 404:
@@ -633,18 +785,6 @@ class NvidiaNIMClient:
                 if status >= 400:
                     snippet = raw.decode("utf-8", errors="replace")[:160]
                     errors.append(f"{model}: HTTP {status} ({snippet})")
-                    break
-
-                try:
-                    data = json.loads(raw.decode("utf-8"))
-                    choice = (data.get("choices") or [{}])[0]
-                    msg = choice.get("message") or {}
-                    content = (msg.get("content") or "").strip()
-                    reasoning = (msg.get("reasoning_content") or "").strip()
-                    finish_reason = str(choice.get("finish_reason") or "")
-                    usage = data.get("usage") or {}
-                except Exception as exc:
-                    errors.append(f"{model}: malformed JSON response ({exc})")
                     break
 
                 if not content:
@@ -1136,8 +1276,9 @@ class IsolatedWorkerRunner:
         max_review_rounds: int = 2,
         skip_review: bool = False,
         temperature: float = 0.2,
-        max_tokens: int = 4096,
-        timeout: float = 90.0,
+        max_tokens: int = 8192,
+        timeout: float = 180.0,
+        enable_thinking: bool = False,
         sticker_categories: Optional[dict[str, list[str]]] = None,
     ) -> None:
         self.client = client
@@ -1150,11 +1291,16 @@ class IsolatedWorkerRunner:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.timeout = timeout
+        self.enable_thinking = enable_thinking
         if sticker_categories is None:
             _, cats = load_verified_stickers()
             self.sticker_categories = cats
         else:
             self.sticker_categories = sticker_categories
+
+    @staticmethod
+    def _log(msg: str) -> None:
+        print(f"[nvidia_worker] {msg}", file=sys.stderr, flush=True)
 
     def _build_executor_system_prompt(
         self, target: Path, rules_text: str, gate_name: str
@@ -1205,12 +1351,16 @@ class IsolatedWorkerRunner:
 
         for attempt_idx in range(1 + self.max_gate_retries):
             attempts = attempt_idx + 1
+            self._log(
+                f"Executor attempt {attempts}/{1 + self.max_gate_retries} -> {target.name}"
+            )
             resp = self.client.chat(
                 messages=exec_messages,
                 model_chain=self.executor_models,
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
                 timeout=self.timeout,
+                enable_thinking=self.enable_thinking,
             )
             last_model = resp.model
             cleaned = self._clean_output(resp.content, gate_name)
@@ -1218,8 +1368,14 @@ class IsolatedWorkerRunner:
 
             last_gate = self.gate.evaluate_target(target)
             if last_gate.passed:
+                self._log(
+                    f"Automated Gate PASS ({last_gate.gate_name}) via {last_model} in {resp.latency_s}s"
+                )
                 return True, last_gate, last_model, attempts
 
+            self._log(
+                f"Automated Gate FAIL ({last_gate.gate_name}) attempt {attempts}: {len(last_gate.errors)} error(s)"
+            )
             if attempt_idx < self.max_gate_retries:
                 err_text = "\n".join(f"- {e}" for e in last_gate.errors)
                 exec_messages.append({"role": "assistant", "content": resp.content})
@@ -1276,6 +1432,7 @@ class IsolatedWorkerRunner:
             {"role": "user", "content": user_msg},
         ]
 
+        self._log(f"Cross-Model Reviewer checking {target.name}...")
         for fmt_try in range(2):
             resp = self.client.chat(
                 messages=messages,
@@ -1284,6 +1441,7 @@ class IsolatedWorkerRunner:
                 max_tokens=min(2048, self.max_tokens),
                 response_format={"type": "json_object"} if fmt_try == 0 else None,
                 timeout=self.timeout,
+                enable_thinking=self.enable_thinking,
             )
             try:
                 parsed = extract_json_payload(resp.content)
@@ -1361,6 +1519,7 @@ class IsolatedWorkerRunner:
         rules_path: Optional[Path] = None,
         context_files: Sequence[Path] = (),
         fresh: bool = False,
+        review_only: bool = False,
     ) -> dict[str, Any]:
         t0 = time.monotonic()
         plan_text = plan_path.read_text(encoding="utf-8", errors="replace").strip()
@@ -1411,10 +1570,38 @@ class IsolatedWorkerRunner:
 
         # Phase 1: Isolated Execution + Automated Gate (max 3 retries)
         total_gate_attempts = 0
-        gate_ok, gate_res, exec_model, attempts = self._execute_until_gate_passes(
-            target, gate_name, exec_messages
-        )
-        total_gate_attempts += attempts
+        if review_only and target.is_file():
+            gate_res = self.gate.evaluate_target(target)
+            total_gate_attempts = 1
+            exec_model = self.executor_models[0]
+            if gate_res.passed:
+                self._log(
+                    f"Automated Gate PASS ({gate_res.gate_name}) on existing {target.name} (--review-only)"
+                )
+                gate_ok = True
+            else:
+                self._log(
+                    f"Existing {target.name} failed initial gate ({len(gate_res.errors)} error(s)); invoking Executor"
+                )
+                err_text = "\n".join(f"- {e}" for e in gate_res.errors)
+                exec_messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            f"EXISTING `{target.name}` FAILED AUTOMATED GATE ({gate_res.gate_name}):\n"
+                            f"{err_text}\nFix EVERY error and output ONLY the complete corrected file."
+                        ),
+                    }
+                )
+                gate_ok, gate_res, exec_model, attempts = self._execute_until_gate_passes(
+                    target, gate_name, exec_messages
+                )
+                total_gate_attempts += attempts
+        else:
+            gate_ok, gate_res, exec_model, attempts = self._execute_until_gate_passes(
+                target, gate_name, exec_messages
+            )
+            total_gate_attempts += attempts
 
         if not gate_ok:
             return {
@@ -1778,7 +1965,15 @@ export const GoodBeat = () => (
         )
         assert gate.evaluate_target(good_jsx).passed
 
-        # 5. NIM client fallback (404, 503, empty content, 400 response_format, 401 fast-fail)
+        # 5. NIM client fallback + SSE stream parser + thinking params
+        assert _model_thinking_params("nvidia/nemotron-3.5-super-vl-120b-a12b", False) == {
+            "chat_template_kwargs": {"enable_thinking": False}
+        }
+        assert _model_thinking_params("mistralai/mistral-large-4-1t-a52b", False) == {
+            "reasoning_effort": "low"
+        }
+        assert _model_thinking_params("nvidia/nemotron-3.5-super-vl-120b-a12b", True) == {}
+
         seen_calls: list[tuple[str, bool]] = []
 
         def mock_nim(url, payload, headers, timeout):
@@ -1795,7 +1990,15 @@ export const GoodBeat = () => (
                     {"choices": [{"message": {"content": "", "reasoning_content": "think"}, "finish_reason": "length"}]}
                 ).encode("utf-8")
             if m == "m-rf400" and has_rf:
-                return 400, b"unsupported response_format"
+                return 400, b"unsupported extra params"
+            if m == "m-sse":
+                sse_body = (
+                    'data: {"choices":[{"delta":{"content":"OK_"}}]}\n\n'
+                    'data: {"choices":[{"delta":{"content":"SSE"},"finish_reason":"stop"}]}\n\n'
+                    'data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":2,"total_tokens":7}}\n\n'
+                    "data: [DONE]\n\n"
+                ).encode("utf-8")
+                return 200, sse_body
             return 200, json.dumps(
                 {"choices": [{"message": {"content": "OK"}, "finish_reason": "stop"}], "usage": {"total_tokens": 12}}
             ).encode("utf-8")
@@ -1807,6 +2010,8 @@ export const GoodBeat = () => (
             response_format={"type": "json_object"},
         )
         assert r.model == "m-rf400" and ("m-rf400", False) in seen_calls
+        r_sse = c.chat([{"role": "user", "content": "hi"}], model_chain=("m-sse",))
+        assert r_sse.content == "OK_SSE" and r_sse.total_tokens == 7
         try:
             NvidiaNIMClient(api_key="bad", transport=lambda u, p, h, t: (401, b"unauth")).chat(
                 [{"role": "user", "content": "hi"}], model_chain=("m1",)
@@ -1824,7 +2029,7 @@ export const GoodBeat = () => (
         def mock_gate_retry(url, payload, headers, timeout):
             b = json.loads(payload.decode("utf-8"))
             m = b["model"]
-            if m.startswith("mistralai/"):
+            if m.startswith("nvidia/"):
                 state_retry["exec_n"] += 1
                 if state_retry["exec_n"] <= 2:
                     code = "def add(a, b):\n    return a +\n"
@@ -1839,30 +2044,30 @@ export const GoodBeat = () => (
         runner_retry = IsolatedWorkerRunner(
             client=NvidiaNIMClient(api_key="dummy", transport=mock_gate_retry),
             gate=AutomatedGate(),
-            executor_models=("mistralai/mistral-large-4-1t-a52b",),
-            reviewer_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
             max_gate_retries=3,
             max_review_rounds=2,
         )
         rep_retry = runner_retry.run(plan_file, target_file, rules_path=vault_rules, fresh=True)
         assert rep_retry["exit_code"] == 0 and rep_retry["status"] == "APPROVED"
         assert rep_retry["gate_attempts"] == 3 and state_retry["rev_n"] == 1
-        assert rep_retry["executor_family"] == "mistralai" and rep_retry["reviewer_family"] == "nvidia"
+        assert rep_retry["executor_family"] == "nvidia" and rep_retry["reviewer_family"] == "mistralai"
 
         # 7. Automated Gate failure after 3 retries (1 + 3 = 4 attempts) skips Reviewer
         state_fail = {"rev_n": 0}
 
         def mock_gate_fail(url, payload, headers, timeout):
             b = json.loads(payload.decode("utf-8"))
-            if b["model"].startswith("nvidia/"):
+            if b["model"].startswith("mistralai/"):
                 state_fail["rev_n"] += 1
             return 200, json.dumps({"choices": [{"message": {"content": "def broken(:\n"}}]}).encode("utf-8")
 
         runner_fail = IsolatedWorkerRunner(
             client=NvidiaNIMClient(api_key="dummy", transport=mock_gate_fail),
             gate=AutomatedGate(),
-            executor_models=("mistralai/mistral-large-4-1t-a52b",),
-            reviewer_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
             max_gate_retries=3,
         )
         rep_fail = runner_fail.run(plan_file, target_file, fresh=True)
@@ -1874,7 +2079,7 @@ export const GoodBeat = () => (
 
         def mock_fix_round1(url, payload, headers, timeout):
             b = json.loads(payload.decode("utf-8"))
-            if b["model"].startswith("mistralai/"):
+            if b["model"].startswith("nvidia/"):
                 state_fix["exec_n"] += 1
                 if state_fix["exec_n"] == 1:
                     code = "def add(a, b):\n    return a - b\n"
@@ -1895,8 +2100,8 @@ export const GoodBeat = () => (
         runner_fix = IsolatedWorkerRunner(
             client=NvidiaNIMClient(api_key="dummy", transport=mock_fix_round1),
             gate=AutomatedGate(),
-            executor_models=("mistralai/mistral-large-4-1t-a52b",),
-            reviewer_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
             max_gate_retries=3,
             max_review_rounds=2,
         )
@@ -1909,7 +2114,7 @@ export const GoodBeat = () => (
 
         def mock_escalate(url, payload, headers, timeout):
             b = json.loads(payload.decode("utf-8"))
-            if b["model"].startswith("mistralai/"):
+            if b["model"].startswith("nvidia/"):
                 return 200, json.dumps({"choices": [{"message": {"content": "def add(a, b):\n    return a + b\n"}}]}).encode("utf-8")
             state_esc["rev_n"] += 1
             rev = {
@@ -1922,8 +2127,8 @@ export const GoodBeat = () => (
         runner_esc = IsolatedWorkerRunner(
             client=NvidiaNIMClient(api_key="dummy", transport=mock_escalate),
             gate=AutomatedGate(),
-            executor_models=("mistralai/mistral-large-4-1t-a52b",),
-            reviewer_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
+            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
             max_gate_retries=3,
             max_review_rounds=2,
         )
@@ -1989,9 +2194,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Strict max fix rounds between Reviewer and Executor (default: 2)",
     )
     p.add_argument("--skip-review", action="store_true", help="Skip cross-model review phase")
+    p.add_argument(
+        "--review-only",
+        action="store_true",
+        help="Validate existing --target via Automated Gate first, then run Cross-Model Review (invoking Executor only on gate failure or requested changes)",
+    )
+    p.add_argument(
+        "--enable-thinking",
+        action="store_true",
+        help="Allow full reasoning tokens on thinking models (disabled by default to avoid latency/truncation)",
+    )
     p.add_argument("--temperature", type=float, default=0.2)
-    p.add_argument("--max-tokens", type=int, default=4096)
-    p.add_argument("--timeout", type=float, default=90.0, help="HTTP request timeout seconds")
+    p.add_argument("--max-tokens", type=int, default=8192)
+    p.add_argument("--timeout", type=float, default=180.0, help="HTTP stream/request deadline seconds")
     p.add_argument("--json-summary", action="store_true", help="Print JSON summary instead of text")
     p.add_argument("--list-models", action="store_true", help="Query active NVIDIA NIM /v1/models")
     p.add_argument("--self-test", action="store_true", help="Run offline deterministic self-tests")
@@ -2058,6 +2273,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         temperature=args.temperature,
         max_tokens=args.max_tokens,
         timeout=args.timeout,
+        enable_thinking=args.enable_thinking,
         sticker_categories=sticker_categories,
     )
 
@@ -2068,6 +2284,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             rules_path=rules_path,
             context_files=context_paths,
             fresh=args.fresh,
+            review_only=args.review_only,
         )
     except NIMError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

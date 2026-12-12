@@ -1,0 +1,104 @@
+{
+  "lessonId": "sql_keys_1min",
+  "fps": 30,
+  "alignmentSource": "Estimated semantic cue schedule (30fps, 15s scenes + 5.5s quizIntro)",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 450,
+      "audioDurationSec": 14.5,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "tableCard": {
+          "enterSec": 1.4,
+          "highlights": [{ "startSec": 1.4, "endSec": 5.4 }]
+        },
+        "ruleCards": [
+          {
+            "id": "unique",
+            "enterSec": 5.5,
+            "highlights": [{ "startSec": 5.5, "endSec": 9.5 }]
+          },
+          {
+            "id": "notnull",
+            "enterSec": 9.6,
+            "highlights": [{ "startSec": 9.6, "endSec": 13.4 }]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 13.5,
+          "highlights": [{ "startSec": 13.5, "endSec": 14.9 }]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 450,
+      "durationFrames": 450,
+      "audioDurationSec": 14.5,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "compareCard": {
+          "enterSec": 1.4,
+          "highlights": [{ "startSec": 1.4, "endSec": 5.4 }]
+        },
+        "ruleCards": [
+          {
+            "id": "link",
+            "enterSec": 5.5,
+            "highlights": [{ "startSec": 5.5, "endSec": 9.5 }]
+          },
+          {
+            "id": "orphan",
+            "enterSec": 9.6,
+            "highlights": [{ "startSec": 9.6, "endSec": 13.4 }]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 13.5,
+          "highlights": [{ "startSec": 13.5, "endSec": 14.9 }]
+        }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 900,
+      "durationFrames": 450,
+      "audioDurationSec": 14.5,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "codeCard": {
+          "enterSec": 1.2,
+          "highlights": [{ "startSec": 1.2, "endSec": 9.5 }]
+        },
+        "ruleCards": [
+          {
+            "id": "pk_sql",
+            "enterSec": 5.0,
+            "highlights": [{ "startSec": 5.0, "endSec": 8.8 }]
+          },
+          {
+            "id": "fk_sql",
+            "enterSec": 8.9,
+            "highlights": [{ "startSec": 8.9, "endSec": 12.6 }]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 12.7,
+          "highlights": [{ "startSec": 12.7, "endSec": 14.9 }]
+        }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 1350,
+      "durationFrames": 165,
+      "audioDurationSec": 5.2,
+      "elements": {
+        "countBadge": { "enterSec": 0.4 },
+        "catPk": { "enterSec": 1.0 },
+        "catFk": { "enterSec": 1.6 },
+        "catSql": { "enterSec": 2.2 },
+        "timerBanner": { "enterSec": 2.8 },
+        "readyCta": { "enterSec": 3.8 }
+      }
+    }
+  }
+}
