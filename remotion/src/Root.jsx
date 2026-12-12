@@ -17,6 +17,7 @@ import { AutomationAdEg } from "./scenes/AutomationAdEg";
 import { StickerKitShowcase } from "./scenes/StickerKitShowcase";
 import { DemoV31MinLight } from "./scenes/DemoV31MinLight";
 import { PyDictVsList1MinLight } from "./scenes/PyDictVsList1MinLight";
+import { PyListVsTuple1MinLight } from "./scenes/PyListVsTuple1MinLight";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -204,6 +205,14 @@ export const RemotionRoot = () => {
         id="PyDictVsList1MinLight4x5"
         component={PyDictVsList1MinLight}
         durationInFrames={timings.totalFrames || 1860}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="PyListVsTuple1MinLight4x5"
+        component={PyListVsTuple1MinLight}
+        durationInFrames={timings.totalFrames || 1865}
         fps={timings.fps || 30}
         width={timings.width || 720}
         height={timings.height || 900}

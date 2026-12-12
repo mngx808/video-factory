@@ -1,0 +1,62 @@
+{
+  "lessonId": "py_list_vs_tuple_1min",
+  "fps": 30,
+  "alignmentSource": "Exact Gemini TTS durations from CI audio_manifest.json + timings.json (30fps, total 62.17s / 1865f)",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 382,
+      "audioDurationSec": 12.171,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "listCard": { "enterSec": 1.22, "highlights": [{ "startSec": 1.22, "endSec": 5.48 }] },
+        "featureCards": [
+          { "id": "brackets", "enterSec": 4.14, "highlights": [{ "startSec": 4.14, "endSec": 7.55 }] },
+          { "id": "mutable", "enterSec": 7.67, "highlights": [{ "startSec": 7.67, "endSec": 10.59 }] }
+        ],
+        "summaryCallout": { "enterSec": 10.71, "highlights": [{ "startSec": 10.71, "endSec": 12.17 }] }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 382,
+      "durationFrames": 383,
+      "audioDurationSec": 12.199,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "tupleCard": { "enterSec": 1.22, "highlights": [{ "startSec": 1.22, "endSec": 5.49 }] },
+        "featureCards": [
+          { "id": "immutable", "enterSec": 4.15, "highlights": [{ "startSec": 4.15, "endSec": 7.56 }] },
+          { "id": "fast_mem", "enterSec": 7.69, "highlights": [{ "startSec": 7.69, "endSec": 10.61 }] }
+        ],
+        "summaryCallout": { "enterSec": 10.74, "highlights": [{ "startSec": 10.74, "endSec": 12.2 }] }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 765,
+      "durationFrames": 348,
+      "audioDurationSec": 11.047,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "codeCard": { "enterSec": 1.1, "highlights": [{ "startSec": 1.1, "endSec": 4.97 }] },
+        "choiceCards": [
+          { "id": "useList", "enterSec": 3.76, "highlights": [{ "startSec": 3.76, "endSec": 6.85 }] },
+          { "id": "useTuple", "enterSec": 6.96, "highlights": [{ "startSec": 6.96, "endSec": 9.61 }] }
+        ],
+        "summaryCallout": { "enterSec": 9.72, "highlights": [{ "startSec": 9.72, "endSec": 11.05 }] }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 1113,
+      "durationFrames": 189,
+      "audioDurationSec": 5.829,
+      "elements": {
+        "countBadge": { "enterSec": 0.47 },
+        "catList": { "enterSec": 1.28 },
+        "catTuple": { "enterSec": 2.1 },
+        "catChoice": { "enterSec": 2.91 },
+        "timerBanner": { "enterSec": 3.73 },
+        "readyCta": { "enterSec": 4.66 }
+      }
+    }
+  }
+}
