@@ -109,7 +109,7 @@ DEFAULT_EXECUTOR_MODELS: tuple[str, ...] = MODEL_PROFILES[DEFAULT_PROFILE]["exec
 DEFAULT_REVIEWER_MODELS: tuple[str, ...] = MODEL_PROFILES[DEFAULT_PROFILE]["reviewers"]
 
 REMOTION_V3_COMPACT_PROP_SCHEMA = """Imports from "../lib":
-- Tokens/helpers: LIGHT_THEME ({baseBg, cardSurface, cardBorder, textPrimary, textSecondary, textMuted, codeBg, codeHeaderBg, codeText, codeBorder, syntax: {keyword, func, string, param, plain, comment, danger}}), MOOD_PALETTES, getMoodPalette(mood), FONT_AR, FONT_MONO, Ltr, getScene, secToFrame, getCueElementState, getGroupCueStates, getHighlightStrength, getExplainerTransition.
+- Tokens/helpers: LIGHT_THEME ({baseBg, cardSurface, cardBorder, textPrimary, textSecondary, textMuted, codeBg, codeHeaderBg, codeText, codeBorder, syntax: {keyword, func, string, param, plain, comment, danger}}), MOOD_PALETTES, getMoodPalette(mood), FONT_AR, FONT_MONO, Ltr, getScene, secToFrame, getCueElementState(frame, fps, duration, cue, opts), getGroupCueStates(frame, fps, duration, cues, opts) (exact 4+1 args), getHighlightStrength, getExplainerTransition.
 - NEVER use LIGHT_THEME.palettes (does not exist); use MOOD_PALETTES[mood] or getMoodPalette(mood) for mood in: hook_excited | concept_thinking | aha_surprised | warning_pitfall | quiz_challenge.
 - Layout & Shell:
   * V3SceneShell({mood, lessonLabel, sectionTitle, footerLabel, sceneNum, totalScenes, from, duration, totalFrames, fps, audioFile, enterSfx, children}) — inside <TransitionSeries>, use ONLY <TransitionSeries.Sequence durationInFrames={...}> and <TransitionSeries.Transition .../> (NEVER raw <Sequence>).
@@ -123,13 +123,13 @@ REMOTION_V3_COMPACT_PROP_SCHEMA = """Imports from "../lib":
   * HighlighterSwipe, ExplainerMusicLoop, ProceduralSfxCue
 - Rich Story Beats (v3SceneKit):
   * RichStoryGridBeat({frame, fps, startSec, endSec, headerSticker, headerTitle, headerSub, accent, bg, tiles, footerIcon, footerText, inline, center})
-  * RichMiniTableBeat({frame, fps, startSec, endSec, title, badge, accent, sticker, headers, rows, activeColIdx, activeRowIdx, note, dir, inline})
+  * RichMiniTableBeat({frame, fps, startSec, endSec, title, badge, accent, sticker, headers, rows, activeColIdx, activeRowIdx, note, dir, inline}) — rows MUST be [{cells: [...], enterSec?}] (NEVER bare nested arrays).
   * RichStepFlowBeat({frame, fps, startSec, endSec, title, accent, bg, steps, activeStepIdx, bottomNote, bottomSticker, inline})
   * RichCompareDemoBeat({frame, fps, startSec, endSec, left, right, bottomNote, bottomAccent, bottomSticker, inline})
   * RichSidePanelBeat({frame, fps, startSec, endSec, sticker, secondSticker, title, accent, bg, pills})
   * RichCodeVisualBeat({frame, fps, startSec, endSec, title, codeText, outputTitle, outputText, sticker, accent, inline})
 - Code, Diagrams & Quiz:
-  * LiveCodePanel({filename, languageBadge, lines, charsPerFrame, startFrame, accent, activeLine, fontSize})
+  * LiveCodePanel({filename, languageBadge, lines, charsPerFrame, startFrame, accent, activeLine, fontSize}) — lines MUST be [[{t, c?, b?}, ...]] token arrays (NEVER bare strings).
   * LiveOutputPanel({title, badge, accent, rows, startFrame, revealIntervalFrames, fontSize})
   * JsonKeyValueExplorer({header, statusBadge, rows, activeIndex, extractedExpr, accent})
   * AnimatedFlowDiagram({leftNode, rightNode, ...})
@@ -281,6 +281,86 @@ def resolve_profile_config(
         promoted.extend(m for m in executors if m != CREATIVE_PRIMARY_MODEL)
         executors = tuple(promoted)
     return executors, reviewers, read_timeout
+
+
+def validate_video_audio_sync_context(
+    plan_text: str,
+    context_files: Sequence[Path],
+    context_texts: Sequence[str],
+) -> tuple[bool, list[str]]:
+    """Enforce Single Source of Truth: video tasks must include TTS narration script and per-scene durations."""
+    has_tts_script = False
+    has_audio_durations = False
+    timing_keys = {"duration_sec", "audioDurationSec", "durationFrames", "totalFrames", "enterSec"}
+
+    def _has_timing_keys(obj: Any) -> bool:
+        if isinstance(obj, dict):
+            if any(k in obj for k in timing_keys):
+                return True
+            return any(_has_timing_keys(v) for v in obj.values())
+        if isinstance(obj, list):
+            return any(_has_timing_keys(item) for item in obj)
+        return False
+
+    for cf, raw_txt in zip(context_files, context_texts):
+        if not raw_txt.strip():
+            continue
+        name_l = cf.name.lower()
+        if "lessons" in cf.parts:
+            has_tts_script = True
+        if name_l in ("audio_manifest.json", "timings.json") or any(
+            tok in name_l for tok in ("cues", "timing", "manifest")
+        ):
+            has_audio_durations = True
+
+        if cf.suffix.lower() == ".json":
+            try:
+                parsed = json.loads(raw_txt)
+                if isinstance(parsed, list) and any(
+                    isinstance(x, dict) and "id" in x and "text" in x for x in parsed
+                ):
+                    has_tts_script = True
+                elif isinstance(parsed, dict) and isinstance(parsed.get("scenes"), list) and any(
+                    isinstance(x, dict) and "id" in x and "text" in x for x in parsed["scenes"]
+                ):
+                    has_tts_script = True
+                if _has_timing_keys(parsed):
+                    has_audio_durations = True
+            except Exception:
+                pass
+
+    combined = "\n".join([plan_text, *context_texts])
+    if not has_tts_script:
+        if (
+            re.search(r'"id"\s*:\s*"[^"]+"[\s\S]{0,400}"text"\s*:\s*"[^"]{10,}"', combined)
+            or re.search(r"(?im)^(?:#+\s*)?(?:tts\s+)?(?:narration|spoken)\s*(?:script)?\b", combined)
+            or re.search(r"(?i)(?:tts_script|narration_script)\s*:", combined)
+        ):
+            has_tts_script = True
+
+    if not has_audio_durations:
+        if (
+            re.search(
+                r'"(?:duration_sec|audioDurationSec|durationFrames|totalDurationSec|totalFrames|enterSec)"|audio_manifest\.json',
+                combined,
+            )
+            or re.search(
+                r"(?i)\bscene\s*\d+\b[^\n]{0,60}\b\d+(?:\.\d+)?\s*(?:s|sec|seconds|frames)\b",
+                combined,
+            )
+        ):
+            has_audio_durations = True
+
+    missing: list[str] = []
+    if not has_tts_script:
+        missing.append(
+            "Missing TTS narration script: pass lessons/<lesson_id>.json via --context-file or include the exact spoken narration script in --plan."
+        )
+    if not has_audio_durations:
+        missing.append(
+            "Missing per-scene audio durations/timings: pass audio_manifest.json or scene timing JSON (*_full_cues.json / timings.json) via --context-file or include explicit per-scene durations in --plan."
+        )
+    return len(missing) == 0, missing
 
 
 def discover_static_rules(
@@ -1392,6 +1472,7 @@ class IsolatedWorkerRunner:
         profile: str = DEFAULT_PROFILE,
         creative: bool = False,
         read_timeout: float = DEFAULT_READ_TIMEOUT,
+        require_audio_sync: bool = True,
     ) -> None:
         self.client = client
         self.gate = gate
@@ -1407,6 +1488,7 @@ class IsolatedWorkerRunner:
         self.profile = profile
         self.creative = creative
         self.read_timeout = read_timeout
+        self.require_audio_sync = require_audio_sync
         if sticker_categories is None:
             _, cats = load_verified_stickers()
             self.sticker_categories = cats
@@ -1425,13 +1507,25 @@ class IsolatedWorkerRunner:
             "Output ONLY the raw file code/content (no prose, no explanations before or after).",
             "NEVER invent, hardcode, print, or echo API keys or secrets.",
         ]
-        if gate_name in ("v3_jsx", "ts") and target.suffix.lower() in (".jsx", ".tsx"):
+        is_jsx_target = target.suffix.lower() in (".jsx", ".tsx")
+        if gate_name in ("v3_jsx", "ts") and is_jsx_target:
             sticker_txt = format_sticker_catalog_prompt(
                 self.sticker_categories, self.gate.verified_stickers
             )
             parts.append(
                 "REMOTION V3 STICKER ALLOWLIST (use ONLY these exact verified names):\n"
                 + sticker_txt
+            )
+        if is_jsx_target and (self.profile == "video" or gate_name in ("v3_jsx", "ts")):
+            parts.append(
+                "AUDIO-TO-SLIDE SYNC (SINGLE SOURCE OF TRUTH):\n"
+                "- Strictly match every on-screen title, bullet, code snippet, callout, and quiz answer to the provided TTS narration script.\n"
+                "- Align scene durations and element enterSec/startSec/endSec timestamps strictly to the provided audio_manifest.json / scene timing JSON."
+            )
+            parts.append(
+                "ANIMATION POLISH (MANDATORY):\n"
+                "- Use smooth spring/easing transitions (damping: 14-20, stiffness: 155-240, getExitMotion 8-12f ease-out exits, <TransitionSeries> T=10 spring transitions via getExplainerTransition, clamped interpolate with extrapolateLeft/Right: 'clamp').\n"
+                "- ZERO abrupt hard cuts or sudden un-eased pop-outs."
             )
         if rules_text.strip():
             parts.append("=== STATIC PROJECT RULES ===\n" + rules_text.strip())
@@ -1516,6 +1610,7 @@ class IsolatedWorkerRunner:
         rules_text: str,
         code_text: str,
         executor_model: str,
+        context_text: str = "",
     ) -> tuple[str, str, list[dict[str, str]], str]:
         """Run Cross-Model Reviewer (different family) and return (verdict, summary, issues, reviewer_model)."""
         exec_fam = model_family(executor_model)
@@ -1528,6 +1623,16 @@ class IsolatedWorkerRunner:
             "Verify the target code against the Task Plan and Static Project Rules.\n"
             "Check correctness, edge cases, adherence to rules, and secret safety.\n"
             "Do NOT nitpick formatting if the code satisfies the Task Plan and Static Rules.\n"
+        )
+        if self.profile == "video" and target.suffix.lower() in (".jsx", ".tsx"):
+            sys_prompt += (
+                "AUDIO-VISUAL SYNC REJECTION GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
+                "any .jsx/.tsx where on-screen titles, bullets, code snippets, callouts, or quiz answers "
+                "do NOT match the spoken TTS narration script, OR where scene durations / element timestamps "
+                "(enterSec/startSec/endSec) do NOT match the provided per-scene audio durations (audio_manifest.json / timings JSON).\n"
+                "ANIMATION POLISH CHECK: Verify smooth spring/easing transitions (getExitMotion, TransitionSeries + getExplainerTransition, clamped interpolate) with NO abrupt hard cuts; reject abrupt cuts.\n"
+            )
+        sys_prompt += (
             "Return ONLY valid JSON with exact structure:\n"
             '{"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1-2 concise sentences", '
             '"issues": [{"severity": "high|medium|low", "location": "line/symbol", '
@@ -1538,10 +1643,16 @@ class IsolatedWorkerRunner:
             if rules_text.strip()
             else "(No external static rules file provided)"
         )
+        context_section = (
+            f"AUDIO & TIMING CONTEXT (SINGLE SOURCE OF TRUTH):\n{context_text.strip()}\n\n"
+            if context_text.strip()
+            else ""
+        )
         user_msg = (
             f"TARGET FILE: {target.name}\n\n"
             f"TASK PLAN:\n{plan_text.strip()}\n\n"
             f"STATIC RULES:\n{rules_block}\n\n"
+            f"{context_section}"
             f"CURRENT CODE IN `{target.name}`:\n```\n{code_text}\n```"
         )
         messages = [
@@ -1653,25 +1764,46 @@ class IsolatedWorkerRunner:
         gate_name = self.gate.resolve_gate_name(target)
 
         auto_injected_jsx_schema = False
+        audio_sync_verified = False
+        raw_context_texts: list[str] = []
+        review_context_chunks: list[str] = []
         context_chunks: list[str] = []
         for cf in context_files:
-            txt = cf.read_text(encoding="utf-8", errors="replace")
+            raw_txt = cf.read_text(encoding="utf-8", errors="replace")
+            raw_context_texts.append(raw_txt)
+            txt = raw_txt
             if len(txt) > 12000:
                 txt = txt[:12000] + "\n...[truncated]..."
-            context_chunks.append(f"=== CONTEXT FILE: {cf.name} ===\n{txt}")
+            chunk = f"=== CONTEXT FILE: {cf.name} ===\n{txt}"
+            context_chunks.append(chunk)
+            review_context_chunks.append(chunk)
 
-        if (
-            not context_files
-            and self.profile == "video"
-            and target.suffix.lower() in (".jsx", ".tsx")
-        ):
+        is_video_jsx = (
+            self.profile == "video" and target.suffix.lower() in (".jsx", ".tsx")
+        )
+        if is_video_jsx:
+            if self.require_audio_sync:
+                sync_ok, missing = validate_video_audio_sync_context(
+                    plan_text, context_files, raw_context_texts
+                )
+                if not sync_ok:
+                    raise ValueError(
+                        "VIDEO AUDIO-SYNC GUARD FAILED (Single Source of Truth): "
+                        + " ".join(missing)
+                    )
+            audio_sync_verified = True
+
+        has_jsx_context = any(
+            cf.suffix.lower() in (".jsx", ".tsx") for cf in context_files
+        )
+        if is_video_jsx and not has_jsx_context:
             context_chunks.append(
                 "=== AUTO-INJECTED REMOTION V3 COMPACT PROP SCHEMA (use ONLY exact props) ===\n"
                 + REMOTION_V3_COMPACT_PROP_SCHEMA
             )
             auto_injected_jsx_schema = True
             self._log(
-                "Auto-injected compact Remotion V3 JSX prop schema (no --context-file provided)"
+                "Auto-injected compact Remotion V3 JSX prop schema (no .jsx/.tsx --context-file provided)"
             )
 
         if not fresh and target.is_file():
@@ -1745,6 +1877,7 @@ class IsolatedWorkerRunner:
                 "creative": self.creative,
                 "read_timeout": self.read_timeout,
                 "auto_injected_jsx_schema": auto_injected_jsx_schema,
+                "audio_sync_verified": audio_sync_verified,
                 "target": str(target),
                 "rules_path": str(rules_path) if rules_path else "none",
                 "executor_model": exec_model,
@@ -1775,6 +1908,7 @@ class IsolatedWorkerRunner:
                 "creative": self.creative,
                 "read_timeout": self.read_timeout,
                 "auto_injected_jsx_schema": auto_injected_jsx_schema,
+                "audio_sync_verified": audio_sync_verified,
                 "target": str(target),
                 "rules_path": str(rules_path) if rules_path else "none",
                 "executor_model": exec_model,
@@ -1812,6 +1946,7 @@ class IsolatedWorkerRunner:
                 rules_text=rules_text,
                 code_text=current_code,
                 executor_model=exec_model,
+                context_text="\n\n".join(review_context_chunks),
             )
             if verdict == "APPROVE":
                 return {
@@ -1821,6 +1956,7 @@ class IsolatedWorkerRunner:
                     "creative": self.creative,
                     "read_timeout": self.read_timeout,
                     "auto_injected_jsx_schema": auto_injected_jsx_schema,
+                    "audio_sync_verified": audio_sync_verified,
                     "target": str(target),
                     "rules_path": str(rules_path) if rules_path else "none",
                     "executor_model": exec_model,
@@ -1879,6 +2015,7 @@ class IsolatedWorkerRunner:
                     "creative": self.creative,
                     "read_timeout": self.read_timeout,
                     "auto_injected_jsx_schema": auto_injected_jsx_schema,
+                    "audio_sync_verified": audio_sync_verified,
                     "target": str(target),
                     "rules_path": str(rules_path) if rules_path else "none",
                     "executor_model": exec_model,
@@ -1914,6 +2051,7 @@ class IsolatedWorkerRunner:
             "creative": self.creative,
             "read_timeout": self.read_timeout,
             "auto_injected_jsx_schema": auto_injected_jsx_schema,
+            "audio_sync_verified": audio_sync_verified,
             "target": str(target),
             "rules_path": str(rules_path) if rules_path else "none",
             "executor_model": exec_model,
@@ -2003,6 +2141,8 @@ def format_concise_report(report: dict[str, Any]) -> str:
         profile_extras.append(f"read_timeout={read_timeout}s")
     if report.get("auto_injected_jsx_schema"):
         profile_extras.append("auto_jsx_schema=True")
+    if report.get("audio_sync_verified"):
+        profile_extras.append("audio_sync=LOCKED")
     lines = [
         f"STATUS: {report['status']}",
         f"PROFILE: {profile_name} ({', '.join(profile_extras)})",
@@ -2420,19 +2560,38 @@ export const GoodBeat = () => (
         assert rep_cf["reviewer_family"] != "z-ai"
         assert ("reviewer", "z-ai/glm-5.3-flash") not in cf_calls
 
-        # 12. Compact JSX prop schema auto-injection in video profile when --context-file omitted
+        # 12. Compact JSX prop schema + Audio-Sync prompt injection in video profile
         jsx_plan = root / "jsx_plan.md"
         jsx_plan.write_text("Create SampleBeat component.", encoding="utf-8")
         jsx_target = root / "SampleBeat.jsx"
+        lessons_dir = root / "lessons"
+        lessons_dir.mkdir(exist_ok=True)
+        sample_lesson = lessons_dir / "sample_lesson.json"
+        sample_lesson.write_text(
+            json.dumps(
+                [{"id": "scene1", "text": "شرح عملي سريع للقائمة والقاموس في بايثون مع مثال واضح."}],
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        sample_manifest = root / "audio_manifest.json"
+        sample_manifest.write_text(
+            json.dumps({"clips": {"scene1": {"duration_sec": 14.2}}}),
+            encoding="utf-8",
+        )
+        captured_exec_sys: list[str] = []
         captured_user_prompts: list[str] = []
+        captured_rev_prompts: list[tuple[str, str]] = []
 
         def mock_jsx_schema(url, payload, headers, timeout):
             b = json.loads(payload.decode("utf-8"))
             sys_msg = (b["messages"][0]["content"] if b.get("messages") else "")
             if "Cross-Model Code Reviewer" in sys_msg:
+                captured_rev_prompts.append((sys_msg, b["messages"][1]["content"]))
                 return 200, json.dumps(
                     {"choices": [{"message": {"content": json.dumps({"verdict": "APPROVE", "summary": "OK.", "issues": []})}}]}
                 ).encode("utf-8")
+            captured_exec_sys.append(sys_msg)
             captured_user_prompts.append(b["messages"][1]["content"])
             code = (
                 'import React from "react";\n'
@@ -2450,20 +2609,55 @@ export const GoodBeat = () => (
             profile="video",
             read_timeout=v_rt,
         )
-        rep_jsx_auto = runner_jsx.run(jsx_plan, jsx_target, fresh=True)
+        rep_jsx_auto = runner_jsx.run(
+            jsx_plan,
+            jsx_target,
+            context_files=[sample_lesson, sample_manifest],
+            fresh=True,
+        )
         assert rep_jsx_auto["exit_code"] == 0
         assert rep_jsx_auto["auto_injected_jsx_schema"] is True
+        assert rep_jsx_auto["audio_sync_verified"] is True
+        assert "AUDIO-TO-SLIDE SYNC" in captured_exec_sys[-1]
+        assert "ANIMATION POLISH" in captured_exec_sys[-1]
         assert "AUTO-INJECTED REMOTION V3 COMPACT PROP SCHEMA" in captured_user_prompts[-1]
         assert "V3SceneShell" in captured_user_prompts[-1]
         assert "LIGHT_THEME" in captured_user_prompts[-1]
+        assert "REJECT" in captured_rev_prompts[-1][0]
+        assert "audio_manifest.json" in captured_rev_prompts[-1][1]
+        assert "sample_lesson.json" in captured_rev_prompts[-1][1]
 
-        rep_jsx_ctx = runner_jsx.run(jsx_plan, jsx_target, context_files=[good_jsx], fresh=True)
+        rep_jsx_ctx = runner_jsx.run(
+            jsx_plan,
+            jsx_target,
+            context_files=[sample_lesson, sample_manifest, good_jsx],
+            fresh=True,
+        )
         assert rep_jsx_ctx["exit_code"] == 0
         assert rep_jsx_ctx["auto_injected_jsx_schema"] is False
+        assert rep_jsx_ctx["audio_sync_verified"] is True
         assert "AUTO-INJECTED REMOTION V3 COMPACT PROP SCHEMA" not in captured_user_prompts[-1]
         assert good_jsx.name in captured_user_prompts[-1]
 
-    print("SELF-TEST OK: All 12 deterministic test suites passed.")
+        # 13. Audio-Sync Single Source of Truth Guard in video profile
+        try:
+            runner_jsx.run(jsx_plan, jsx_target, fresh=True)
+            raise AssertionError("Expected ValueError when video task lacks narration & timing context")
+        except ValueError as exc:
+            assert "VIDEO AUDIO-SYNC GUARD FAILED" in str(exc)
+
+        synced_plan = root / "synced_plan.md"
+        synced_plan.write_text(
+            'TTS Narration Script:\n[{"id": "scene1", "text": "شرح عملي سريع للقائمة والقاموس في بايثون."}]\n'
+            'Scene 1: 14.2s ("duration_sec": 14.2)\n',
+            encoding="utf-8",
+        )
+        rep_synced_plan = runner_jsx.run(synced_plan, jsx_target, fresh=True)
+        assert rep_synced_plan["exit_code"] == 0
+        assert rep_synced_plan["audio_sync_verified"] is True
+        assert rep_synced_plan["auto_injected_jsx_schema"] is True
+
+    print("SELF-TEST OK: All 13 deterministic test suites passed.")
     return 0
 
 
