@@ -112,7 +112,7 @@ REMOTION_V3_COMPACT_PROP_SCHEMA = """Imports from "../lib":
 - Tokens/helpers: LIGHT_THEME ({baseBg, cardSurface, cardBorder, textPrimary, textSecondary, textMuted, codeBg, codeHeaderBg, codeText, codeBorder, syntax: {keyword, func, string, param, plain, comment, danger}}), MOOD_PALETTES, getMoodPalette(mood), FONT_AR, FONT_MONO, Ltr, getScene, secToFrame, getCueElementState(frame, fps, duration, cue, opts), getGroupCueStates(frame, fps, duration, cues, opts) (exact 4+1 args), getHighlightStrength, getExplainerTransition.
 - NEVER use LIGHT_THEME.palettes (does not exist); use MOOD_PALETTES[mood] or getMoodPalette(mood) for mood in: hook_excited | concept_thinking | aha_surprised | warning_pitfall | quiz_challenge.
 - Layout & Shell:
-  * V3SceneShell({mood, lessonLabel, sectionTitle, footerLabel, sceneNum, totalScenes, from, duration, totalFrames, fps, audioFile, enterSfx, children}) — inside <TransitionSeries>, use ONLY <TransitionSeries.Sequence durationInFrames={...}> and <TransitionSeries.Transition .../> (NEVER raw <Sequence>).
+  * V3SceneShell({mood, lessonLabel, sectionTitle, footerLabel, sceneNum, totalScenes, from, duration, totalFrames, fps, audioFile, enterSfx, children}) — sectionTitle and lessonLabel MUST be plain strings (NEVER JSX elements); inside <TransitionSeries>, use ONLY <TransitionSeries.Sequence durationInFrames={...}> and <TransitionSeries.Transition .../> (NEVER raw <Sequence>).
   * HeroHeader({badge, title, subtitle, mood, accent, badgeBg})
   * SurfaceCard({children, borderAccent, bg, padding, style})
   * CalmBadge({label, accent, bg, style}) — prop is `label` (NOT `text`).
@@ -143,6 +143,8 @@ def _model_thinking_params(model: str, enable_thinking: bool = False) -> dict[st
         return {"reasoning_effort": "low"}
     if enable_thinking:
         return {}
+    if model.startswith("moonshotai/"):
+        return {"chat_template_kwargs": {"thinking": False}}
     if model.startswith("nvidia/nemotron-"):
         return {"chat_template_kwargs": {"enable_thinking": False}}
     if model.startswith("mistralai/"):
@@ -1339,6 +1341,12 @@ class AutomatedGate:
             line_no = cleaned[: m.start()].count("\n") + 1
             errors.append(f"[line {line_no}] Forbidden CSS blur()/backdropFilter.")
 
+        for m in re.finditer(r"\b(?:sectionTitle|lessonLabel)\s*=\s*\{\s*<", cleaned):
+            line_no = cleaned[: m.start()].count("\n") + 1
+            errors.append(
+                f"[line {line_no}] Non-string JSX passed to sectionTitle/lessonLabel causes [object Object] header bug; pass a plain string."
+            )
+
         if not re.search(r"\bexport\s+(?:default|const|function|class|\{)", cleaned):
             errors.append("JSX module must contain at least one 'export' declaration.")
 
@@ -1520,7 +1528,13 @@ class IsolatedWorkerRunner:
             parts.append(
                 "AUDIO-TO-SLIDE SYNC (SINGLE SOURCE OF TRUTH):\n"
                 "- Strictly match every on-screen title, bullet, code snippet, callout, and quiz answer to the provided TTS narration script.\n"
-                "- Align scene durations and element enterSec/startSec/endSec timestamps strictly to the provided audio_manifest.json / scene timing JSON."
+                "- Align scene durations, element enterSec/startSec/endSec timestamps, and any on-screen total duration labels strictly to the real audio lengths in the provided audio_manifest.json / timings.json.\n"
+                "- Pass PLAIN STRINGS ONLY to `sectionTitle` and `lessonLabel` (NEVER JSX like `<Ltr>` or `<>` — avoids `[object Object]` header bugs)."
+            )
+            parts.append(
+                "RICH ANIMATED VISUALS (MANDATORY):\n"
+                "- Include custom animated inline `<svg>` diagrams and visual metaphors inside every content scene directly tied to the spoken narration beats (driven by clamped `interpolate`).\n"
+                "- Avoid rigid repetitive text-only cards and keep blank whitespace strictly under 35% of the frame."
             )
             parts.append(
                 "ANIMATION POLISH (MANDATORY):\n"
@@ -1627,9 +1641,12 @@ class IsolatedWorkerRunner:
         if self.profile == "video" and target.suffix.lower() in (".jsx", ".tsx"):
             sys_prompt += (
                 "AUDIO-VISUAL SYNC REJECTION GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
-                "any .jsx/.tsx where on-screen titles, bullets, code snippets, callouts, or quiz answers "
+                "any .jsx/.tsx where on-screen titles, bullets, code snippets, callouts, quiz answers, or on-screen total duration labels "
                 "do NOT match the spoken TTS narration script, OR where scene durations / element timestamps "
                 "(enterSec/startSec/endSec) do NOT match the provided per-scene audio durations (audio_manifest.json / timings JSON).\n"
+                "VISUAL RICHNESS & HEADER SAFETY GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
+                "any .jsx/.tsx that passes non-string JSX (e.g. `<Ltr>` or `<>`) to `sectionTitle` or `lessonLabel` (causes `[object Object]`), "
+                "uses rigid repetitive text-only cards, leaves > 35% blank whitespace, or lacks custom animated inline SVG (`<svg>`) diagrams tied directly to spoken beats.\n"
                 "ANIMATION POLISH CHECK: Verify smooth spring/easing transitions (getExitMotion, TransitionSeries + getExplainerTransition, clamped interpolate) with NO abrupt hard cuts; reject abrupt cuts.\n"
             )
         sys_prompt += (
@@ -1666,7 +1683,7 @@ class IsolatedWorkerRunner:
                 messages=messages,
                 model_chain=reviewer_chain,
                 temperature=0.1,
-                max_tokens=min(2048, self.max_tokens),
+                max_tokens=min(4096, self.max_tokens),
                 response_format={"type": "json_object"} if fmt_try == 0 else None,
                 timeout=self.timeout,
                 enable_thinking=self.enable_thinking,
@@ -2624,8 +2641,22 @@ export const GoodBeat = () => (
         assert "V3SceneShell" in captured_user_prompts[-1]
         assert "LIGHT_THEME" in captured_user_prompts[-1]
         assert "REJECT" in captured_rev_prompts[-1][0]
+        assert "35%" in captured_rev_prompts[-1][0]
+        assert "SVG" in captured_rev_prompts[-1][0]
+        assert "sectionTitle" in captured_rev_prompts[-1][0]
         assert "audio_manifest.json" in captured_rev_prompts[-1][1]
         assert "sample_lesson.json" in captured_rev_prompts[-1][1]
+        assert _model_thinking_params("moonshotai/kimi-k3.1-pro", False) == {
+            "chat_template_kwargs": {"thinking": False}
+        }
+        bad_header_jsx = root / "BadHeaderScene.jsx"
+        bad_header_jsx.write_text(
+            "export const Bad = () => <V3SceneShell sectionTitle={<>JSX</>} />;\n",
+            encoding="utf-8",
+        )
+        bad_header_res = AutomatedGate(verified_stickers={"rocket"}).evaluate_target(bad_header_jsx)
+        assert not bad_header_res.passed
+        assert any("[object Object]" in e for e in bad_header_res.errors)
 
         rep_jsx_ctx = runner_jsx.run(
             jsx_plan,

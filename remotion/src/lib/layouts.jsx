@@ -154,7 +154,7 @@ export const UniversalChrome = ({
               textOverflow: "ellipsis",
             }}
           >
-            {sectionTitle ? `${lessonLabel} · ${sectionTitle}` : lessonLabel}
+            {sectionTitle ? (<>{lessonLabel} · {sectionTitle}</>) : lessonLabel}
           </span>
         </div>
 
