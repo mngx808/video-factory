@@ -204,7 +204,7 @@ export const RemotionRoot = () => {
       <Composition
         id="PyDictVsList1MinLight4x5"
         component={PyDictVsList1MinLight}
-        durationInFrames={timings.totalFrames || 1860}
+        durationInFrames={timings.totalFrames || 2602}
         fps={timings.fps || 30}
         width={timings.width || 720}
         height={timings.height || 900}
