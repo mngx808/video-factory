@@ -16,7 +16,7 @@ import { DEFAULT_B2B_AD_VARIANT } from "./scenes/b2bAdTheme";
 import { AutomationAdEg } from "./scenes/AutomationAdEg";
 import { StickerKitShowcase } from "./scenes/StickerKitShowcase";
 import { DemoV31MinLight } from "./scenes/DemoV31MinLight";
-import { SqlKeys1MinLight } from "./scenes/SqlKeys1MinLight";
+import { PyDictVsList1MinLight } from "./scenes/PyDictVsList1MinLight";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -201,9 +201,9 @@ export const RemotionRoot = () => {
         height={timings.height || 900}
       />
       <Composition
-        id="SqlKeys1MinLight4x5"
-        component={SqlKeys1MinLight}
-        durationInFrames={timings.totalFrames || 1890}
+        id="PyDictVsList1MinLight4x5"
+        component={PyDictVsList1MinLight}
+        durationInFrames={timings.totalFrames || 1860}
         fps={timings.fps || 30}
         width={timings.width || 720}
         height={timings.height || 900}

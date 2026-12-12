@@ -1,0 +1,62 @@
+{
+  "lessonId": "py_dict_vs_list_1min",
+  "fps": 30,
+  "alignmentSource": "Estimated semantic cue schedule (30fps, 14s scenes + 5.4s quizIntro)",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 440,
+      "audioDurationSec": 14.0,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "listCard": { "enterSec": 1.5, "highlights": [{ "startSec": 1.5, "endSec": 6.0 }] },
+        "featureCards": [
+          { "id": "indexed", "enterSec": 4.5, "highlights": [{ "startSec": 4.5, "endSec": 8.8 }] },
+          { "id": "linear", "enterSec": 9.0, "highlights": [{ "startSec": 9.0, "endSec": 12.6 }] }
+        ],
+        "summaryCallout": { "enterSec": 12.7, "highlights": [{ "startSec": 12.7, "endSec": 14.0 }] }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 440,
+      "durationFrames": 440,
+      "audioDurationSec": 14.0,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "dictCard": { "enterSec": 1.5, "highlights": [{ "startSec": 1.5, "endSec": 6.2 }] },
+        "featureCards": [
+          { "id": "keyval", "enterSec": 4.8, "highlights": [{ "startSec": 4.8, "endSec": 9.0 }] },
+          { "id": "o1", "enterSec": 9.2, "highlights": [{ "startSec": 9.2, "endSec": 12.6 }] }
+        ],
+        "summaryCallout": { "enterSec": 12.7, "highlights": [{ "startSec": 12.7, "endSec": 14.0 }] }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 880,
+      "durationFrames": 440,
+      "audioDurationSec": 14.0,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "codeCard": { "enterSec": 1.4, "highlights": [{ "startSec": 1.4, "endSec": 8.6 }] },
+        "choiceCards": [
+          { "id": "useList", "enterSec": 4.8, "highlights": [{ "startSec": 4.8, "endSec": 8.8 }] },
+          { "id": "useDict", "enterSec": 9.0, "highlights": [{ "startSec": 9.0, "endSec": 12.6 }] }
+        ],
+        "summaryCallout": { "enterSec": 12.7, "highlights": [{ "startSec": 12.7, "endSec": 14.0 }] }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 1320,
+      "durationFrames": 175,
+      "audioDurationSec": 5.4,
+      "elements": {
+        "countBadge": { "enterSec": 0.4 },
+        "catList": { "enterSec": 1.0 },
+        "catDict": { "enterSec": 1.6 },
+        "catSpeed": { "enterSec": 2.2 },
+        "timerBanner": { "enterSec": 2.8 },
+        "readyCta": { "enterSec": 3.8 }
+      }
+    }
+  }
+}
