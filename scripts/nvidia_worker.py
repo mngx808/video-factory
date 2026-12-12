@@ -46,23 +46,101 @@ DEFAULT_BASE_URL = os.environ.get(
     "NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"
 ).rstrip("/")
 
-# Verified active cross-family defaults from live benchmark on this account
-DEFAULT_EXECUTOR_MODELS: tuple[str, ...] = (
-    "nvidia/nemotron-3.5-super-vl-120b-a12b",
-    "nvidia/nemotron-3-ultra-550b-a55b",
-    "poolside/laguna-xs-2.1",
-    "nvidia/nemotron-3.5-bolt-e4b",
-)
-DEFAULT_REVIEWER_MODELS: tuple[str, ...] = (
-    "minimaxai/minimax-m3.1-flash",
-    "poolside/laguna-xs-2.1",
-    "mistralai/mistral-large-4-1t-a52b",
-    "stepfun-ai/step-5-preview",
-)
+DEFAULT_PROFILE = "video"
+DEFAULT_READ_TIMEOUT = 45.0
+CREATIVE_READ_TIMEOUT = 90.0
+CREATIVE_PRIMARY_MODEL = "moonshotai/kimi-k3.1-pro"
+
+# Verified active multi-profile routing chains
+MODEL_PROFILES: dict[str, dict[str, tuple[str, ...]]] = {
+    "code": {
+        "executors": (
+            "minimaxai/minimax-m3.1-flash",
+            "z-ai/glm-5.3-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "nvidia/nemotron-3-ultra-550b-a55b",
+        ),
+        "reviewers": (
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "thinkingmachines/inkling-2-small",
+        ),
+    },
+    "video": {
+        "executors": (
+            "minimaxai/minimax-m3.1-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "z-ai/glm-5.3-flash",
+        ),
+        "reviewers": (
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        ),
+    },
+    "vision": {
+        "executors": (
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        ),
+        "reviewers": (
+            "minimaxai/minimax-m3.1-flash",
+            "z-ai/glm-5.3-flash",
+        ),
+    },
+    "analysis": {
+        "executors": (
+            "thinkingmachines/inkling-2-small",
+            "moonshotai/kimi-k3.1-pro",
+            "stepfun-ai/step-5-preview",
+        ),
+        "reviewers": (
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "thinkingmachines/inkling-2-small",
+        ),
+    },
+}
+
+DEFAULT_EXECUTOR_MODELS: tuple[str, ...] = MODEL_PROFILES[DEFAULT_PROFILE]["executors"]
+DEFAULT_REVIEWER_MODELS: tuple[str, ...] = MODEL_PROFILES[DEFAULT_PROFILE]["reviewers"]
+
+REMOTION_V3_COMPACT_PROP_SCHEMA = """Imports from "../lib":
+- Tokens/helpers: LIGHT_THEME ({baseBg, cardSurface, cardBorder, textPrimary, textSecondary, textMuted, codeBg, codeHeaderBg, codeText, codeBorder, syntax: {keyword, func, string, param, plain, comment, danger}}), MOOD_PALETTES, getMoodPalette(mood), FONT_AR, FONT_MONO, Ltr, getScene, secToFrame, getCueElementState, getGroupCueStates, getHighlightStrength, getExplainerTransition.
+- NEVER use LIGHT_THEME.palettes (does not exist); use MOOD_PALETTES[mood] or getMoodPalette(mood) for mood in: hook_excited | concept_thinking | aha_surprised | warning_pitfall | quiz_challenge.
+- Layout & Shell:
+  * V3SceneShell({mood, lessonLabel, sectionTitle, footerLabel, sceneNum, totalScenes, from, duration, totalFrames, fps, audioFile, enterSfx, children}) — inside <TransitionSeries>, use ONLY <TransitionSeries.Sequence durationInFrames={...}> and <TransitionSeries.Transition .../> (NEVER raw <Sequence>).
+  * HeroHeader({badge, title, subtitle, mood, accent, badgeBg})
+  * SurfaceCard({children, borderAccent, bg, padding, style})
+  * CalmBadge({label, accent, bg, style}) — prop is `label` (NOT `text`).
+  * CueMotionBox({state, style, children}), BeatLayer({state, style, children})
+  * CueCalloutBanner({state, icon, title, pill, accent, bg, style}) — prop is `title` (NOT `text`).
+- Stickers & Motion:
+  * AnimatedSticker({name, size, delay, exitFrame, exitDuration, scale, rotateDeg, loop, playbackRate, entrance, style}) — prop is `size` (NOT `width`/`height`).
+  * HighlighterSwipe, ExplainerMusicLoop, ProceduralSfxCue
+- Rich Story Beats (v3SceneKit):
+  * RichStoryGridBeat({frame, fps, startSec, endSec, headerSticker, headerTitle, headerSub, accent, bg, tiles, footerIcon, footerText, inline, center})
+  * RichMiniTableBeat({frame, fps, startSec, endSec, title, badge, accent, sticker, headers, rows, activeColIdx, activeRowIdx, note, dir, inline})
+  * RichStepFlowBeat({frame, fps, startSec, endSec, title, accent, bg, steps, activeStepIdx, bottomNote, bottomSticker, inline})
+  * RichCompareDemoBeat({frame, fps, startSec, endSec, left, right, bottomNote, bottomAccent, bottomSticker, inline})
+  * RichSidePanelBeat({frame, fps, startSec, endSec, sticker, secondSticker, title, accent, bg, pills})
+  * RichCodeVisualBeat({frame, fps, startSec, endSec, title, codeText, outputTitle, outputText, sticker, accent, inline})
+- Code, Diagrams & Quiz:
+  * LiveCodePanel({filename, languageBadge, lines, charsPerFrame, startFrame, accent, activeLine, fontSize})
+  * LiveOutputPanel({title, badge, accent, rows, startFrame, revealIntervalFrames, fontSize})
+  * JsonKeyValueExplorer({header, statusBadge, rows, activeIndex, extractedExpr, accent})
+  * AnimatedFlowDiagram({leftNode, rightNode, ...})
+  * V3QuizIntroWrapper({introFrames, quizFrom, totalFrames, fps, lessonLabel, footerLabel, totalScenes, sceneNum, sectionTitle, badge, title, subtitle, cues, categories}) — each category uses CSS hex string `col: "#059669"` (NOT numeric `col`).
+  * V3QuizQuestionWrapper({item, qFrames, cdFrames, dur, globalStart, totalFrames, fps, totalQuestions, lessonLabel, footerLabel, totalScenes, sceneNum, countdownSec})"""
 
 
 def _model_thinking_params(model: str, enable_thinking: bool = False) -> dict[str, Any]:
     """Return model-specific thinking-control kwargs to prevent reasoning token exhaustion."""
+    if model.startswith("stepfun-ai/"):
+        return {"reasoning_effort": "low"}
     if enable_thinking:
         return {}
     if model.startswith("nvidia/nemotron-"):
@@ -182,6 +260,27 @@ def parse_model_chain(raw: Optional[str], default: Sequence[str]) -> tuple[str, 
             seen.add(m)
             out.append(m)
     return tuple(out) if out else tuple(default)
+
+
+def resolve_profile_config(
+    profile: str = DEFAULT_PROFILE,
+    creative: bool = False,
+    executor_override: Optional[str] = None,
+    reviewer_override: Optional[str] = None,
+) -> tuple[tuple[str, ...], tuple[str, ...], float]:
+    if profile not in MODEL_PROFILES:
+        raise ValueError(
+            f"Unknown profile {profile!r}; expected one of {tuple(MODEL_PROFILES.keys())}"
+        )
+    cfg = MODEL_PROFILES[profile]
+    executors = parse_model_chain(executor_override, cfg["executors"])
+    reviewers = parse_model_chain(reviewer_override, cfg["reviewers"])
+    read_timeout = CREATIVE_READ_TIMEOUT if creative else DEFAULT_READ_TIMEOUT
+    if creative and not (executor_override or "").strip() and profile == "video":
+        promoted = [CREATIVE_PRIMARY_MODEL]
+        promoted.extend(m for m in executors if m != CREATIVE_PRIMARY_MODEL)
+        executors = tuple(promoted)
+    return executors, reviewers, read_timeout
 
 
 def discover_static_rules(
@@ -601,7 +700,12 @@ class NvidiaNIMClient:
         )
 
     def _chat_http(
-        self, url: str, payload_bytes: bytes, timeout: float, stream: bool
+        self,
+        url: str,
+        payload_bytes: bytes,
+        timeout: float,
+        stream: bool,
+        read_timeout: float = DEFAULT_READ_TIMEOUT,
     ) -> tuple[int, str, str, str, dict[str, Any], bytes]:
         accept = "text/event-stream" if stream else "application/json"
         if self._transport is not None:
@@ -615,7 +719,7 @@ class NvidiaNIMClient:
             )
             return status, content, reasoning, finish_reason, usage, raw
 
-        per_read_timeout = min(45.0, float(timeout))
+        per_read_timeout = min(float(read_timeout), float(timeout))
         deadline = time.monotonic() + float(timeout)
         req = urllib.request.Request(
             url,
@@ -705,6 +809,7 @@ class NvidiaNIMClient:
         timeout: float = 180.0,
         enable_thinking: bool = False,
         stream: bool = True,
+        read_timeout: float = DEFAULT_READ_TIMEOUT,
     ) -> NIMResponse:
         chain = [m for m in model_chain if m]
         if not chain:
@@ -750,7 +855,11 @@ class NvidiaNIMClient:
                 t0 = time.monotonic()
                 try:
                     status, content, reasoning, finish_reason, usage, raw = self._chat_http(
-                        url, payload_bytes, timeout, stream=stream
+                        url,
+                        payload_bytes,
+                        timeout,
+                        stream=stream,
+                        read_timeout=read_timeout,
                     )
                 except TimeoutError as exc:
                     self._mark_cooldown(model)
@@ -1280,6 +1389,9 @@ class IsolatedWorkerRunner:
         timeout: float = 180.0,
         enable_thinking: bool = False,
         sticker_categories: Optional[dict[str, list[str]]] = None,
+        profile: str = DEFAULT_PROFILE,
+        creative: bool = False,
+        read_timeout: float = DEFAULT_READ_TIMEOUT,
     ) -> None:
         self.client = client
         self.gate = gate
@@ -1292,6 +1404,9 @@ class IsolatedWorkerRunner:
         self.max_tokens = max_tokens
         self.timeout = timeout
         self.enable_thinking = enable_thinking
+        self.profile = profile
+        self.creative = creative
+        self.read_timeout = read_timeout
         if sticker_categories is None:
             _, cats = load_verified_stickers()
             self.sticker_categories = cats
@@ -1361,6 +1476,8 @@ class IsolatedWorkerRunner:
                 max_tokens=self.max_tokens,
                 timeout=self.timeout,
                 enable_thinking=self.enable_thinking,
+                stream=True,
+                read_timeout=self.read_timeout,
             )
             last_model = resp.model
             cleaned = self._clean_output(resp.content, gate_name)
@@ -1442,6 +1559,8 @@ class IsolatedWorkerRunner:
                 response_format={"type": "json_object"} if fmt_try == 0 else None,
                 timeout=self.timeout,
                 enable_thinking=self.enable_thinking,
+                stream=True,
+                read_timeout=self.read_timeout,
             )
             try:
                 parsed = extract_json_payload(resp.content)
@@ -1533,12 +1652,27 @@ class IsolatedWorkerRunner:
         target = target_path.resolve()
         gate_name = self.gate.resolve_gate_name(target)
 
+        auto_injected_jsx_schema = False
         context_chunks: list[str] = []
         for cf in context_files:
             txt = cf.read_text(encoding="utf-8", errors="replace")
             if len(txt) > 12000:
                 txt = txt[:12000] + "\n...[truncated]..."
             context_chunks.append(f"=== CONTEXT FILE: {cf.name} ===\n{txt}")
+
+        if (
+            not context_files
+            and self.profile == "video"
+            and target.suffix.lower() in (".jsx", ".tsx")
+        ):
+            context_chunks.append(
+                "=== AUTO-INJECTED REMOTION V3 COMPACT PROP SCHEMA (use ONLY exact props) ===\n"
+                + REMOTION_V3_COMPACT_PROP_SCHEMA
+            )
+            auto_injected_jsx_schema = True
+            self._log(
+                "Auto-injected compact Remotion V3 JSX prop schema (no --context-file provided)"
+            )
 
         if not fresh and target.is_file():
             existing = target.read_text(encoding="utf-8", errors="replace")
@@ -1607,6 +1741,10 @@ class IsolatedWorkerRunner:
             return {
                 "exit_code": 1,
                 "status": "GATE_FAILED",
+                "profile": self.profile,
+                "creative": self.creative,
+                "read_timeout": self.read_timeout,
+                "auto_injected_jsx_schema": auto_injected_jsx_schema,
                 "target": str(target),
                 "rules_path": str(rules_path) if rules_path else "none",
                 "executor_model": exec_model,
@@ -1633,6 +1771,10 @@ class IsolatedWorkerRunner:
             return {
                 "exit_code": 0,
                 "status": "APPROVED",
+                "profile": self.profile,
+                "creative": self.creative,
+                "read_timeout": self.read_timeout,
+                "auto_injected_jsx_schema": auto_injected_jsx_schema,
                 "target": str(target),
                 "rules_path": str(rules_path) if rules_path else "none",
                 "executor_model": exec_model,
@@ -1675,6 +1817,10 @@ class IsolatedWorkerRunner:
                 return {
                     "exit_code": 0,
                     "status": "APPROVED",
+                    "profile": self.profile,
+                    "creative": self.creative,
+                    "read_timeout": self.read_timeout,
+                    "auto_injected_jsx_schema": auto_injected_jsx_schema,
                     "target": str(target),
                     "rules_path": str(rules_path) if rules_path else "none",
                     "executor_model": exec_model,
@@ -1729,6 +1875,10 @@ class IsolatedWorkerRunner:
                 return {
                     "exit_code": 1,
                     "status": "GATE_FAILED",
+                    "profile": self.profile,
+                    "creative": self.creative,
+                    "read_timeout": self.read_timeout,
+                    "auto_injected_jsx_schema": auto_injected_jsx_schema,
                     "target": str(target),
                     "rules_path": str(rules_path) if rules_path else "none",
                     "executor_model": exec_model,
@@ -1760,6 +1910,10 @@ class IsolatedWorkerRunner:
         return {
             "exit_code": 2,
             "status": "ESCALATED_TO_NEON",
+            "profile": self.profile,
+            "creative": self.creative,
+            "read_timeout": self.read_timeout,
+            "auto_injected_jsx_schema": auto_injected_jsx_schema,
             "target": str(target),
             "rules_path": str(rules_path) if rules_path else "none",
             "executor_model": exec_model,
@@ -1840,8 +1994,18 @@ def format_concise_report(report: dict[str, Any]) -> str:
     """Render concise status + git diff --stat summary for Neon."""
     tel = report.get("telemetry", {})
     gate_flag = "PASS" if report.get("gate_passed") else "FAIL"
+    profile_name = report.get("profile", DEFAULT_PROFILE)
+    read_timeout = int(report.get("read_timeout", DEFAULT_READ_TIMEOUT))
+    profile_extras: list[str] = []
+    if report.get("creative"):
+        profile_extras.append(f"creative, read_timeout={read_timeout}s")
+    else:
+        profile_extras.append(f"read_timeout={read_timeout}s")
+    if report.get("auto_injected_jsx_schema"):
+        profile_extras.append("auto_jsx_schema=True")
     lines = [
         f"STATUS: {report['status']}",
+        f"PROFILE: {profile_name} ({', '.join(profile_extras)})",
         f"TARGET: {report['target']}",
         f"RULES: {report['rules_path']}",
         f"EXECUTOR: {report['executor_model']} (family={report['executor_family']})",
@@ -1969,7 +2133,10 @@ export const GoodBeat = () => (
         assert _model_thinking_params("nvidia/nemotron-3.5-super-vl-120b-a12b", False) == {
             "chat_template_kwargs": {"enable_thinking": False}
         }
-        assert _model_thinking_params("mistralai/mistral-large-4-1t-a52b", False) == {
+        assert _model_thinking_params("stepfun-ai/step-5-preview", False) == {
+            "reasoning_effort": "low"
+        }
+        assert _model_thinking_params("stepfun-ai/step-5-preview", True) == {
             "reasoning_effort": "low"
         }
         assert _model_thinking_params("nvidia/nemotron-3.5-super-vl-120b-a12b", True) == {}
@@ -2045,21 +2212,21 @@ export const GoodBeat = () => (
             client=NvidiaNIMClient(api_key="dummy", transport=mock_gate_retry),
             gate=AutomatedGate(),
             executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
-            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
+            reviewer_models=("z-ai/glm-5.3-flash",),
             max_gate_retries=3,
             max_review_rounds=2,
         )
         rep_retry = runner_retry.run(plan_file, target_file, rules_path=vault_rules, fresh=True)
         assert rep_retry["exit_code"] == 0 and rep_retry["status"] == "APPROVED"
         assert rep_retry["gate_attempts"] == 3 and state_retry["rev_n"] == 1
-        assert rep_retry["executor_family"] == "nvidia" and rep_retry["reviewer_family"] == "mistralai"
+        assert rep_retry["executor_family"] == "nvidia" and rep_retry["reviewer_family"] == "z-ai"
 
         # 7. Automated Gate failure after 3 retries (1 + 3 = 4 attempts) skips Reviewer
         state_fail = {"rev_n": 0}
 
         def mock_gate_fail(url, payload, headers, timeout):
             b = json.loads(payload.decode("utf-8"))
-            if b["model"].startswith("mistralai/"):
+            if b["model"].startswith("z-ai/"):
                 state_fail["rev_n"] += 1
             return 200, json.dumps({"choices": [{"message": {"content": "def broken(:\n"}}]}).encode("utf-8")
 
@@ -2067,7 +2234,7 @@ export const GoodBeat = () => (
             client=NvidiaNIMClient(api_key="dummy", transport=mock_gate_fail),
             gate=AutomatedGate(),
             executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
-            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
+            reviewer_models=("z-ai/glm-5.3-flash",),
             max_gate_retries=3,
         )
         rep_fail = runner_fail.run(plan_file, target_file, fresh=True)
@@ -2101,7 +2268,7 @@ export const GoodBeat = () => (
             client=NvidiaNIMClient(api_key="dummy", transport=mock_fix_round1),
             gate=AutomatedGate(),
             executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
-            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
+            reviewer_models=("z-ai/glm-5.3-flash",),
             max_gate_retries=3,
             max_review_rounds=2,
         )
@@ -2128,7 +2295,7 @@ export const GoodBeat = () => (
             client=NvidiaNIMClient(api_key="dummy", transport=mock_escalate),
             gate=AutomatedGate(),
             executor_models=("nvidia/nemotron-3.5-super-vl-120b-a12b",),
-            reviewer_models=("mistralai/mistral-large-4-1t-a52b",),
+            reviewer_models=("z-ai/glm-5.3-flash",),
             max_gate_retries=3,
             max_review_rounds=2,
         )
@@ -2136,7 +2303,167 @@ export const GoodBeat = () => (
         assert rep_esc["exit_code"] == 2 and rep_esc["status"] == "ESCALATED_TO_NEON"
         assert rep_esc["review_fix_rounds"] == 2 and state_esc["rev_n"] == 3
 
-    print("SELF-TEST OK: All 9 deterministic test suites passed.")
+        # 10. Multi-profile routing chains, excluded models removal, creative mode, CLI flags
+        c_exec, c_rev, c_rt = resolve_profile_config("code")
+        assert c_exec == (
+            "minimaxai/minimax-m3.1-flash",
+            "z-ai/glm-5.3-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "nvidia/nemotron-3-ultra-550b-a55b",
+        )
+        assert c_rev == (
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "thinkingmachines/inkling-2-small",
+        )
+        assert c_rt == 45.0
+
+        v_exec, v_rev, v_rt = resolve_profile_config("video")
+        assert v_exec == (
+            "minimaxai/minimax-m3.1-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "z-ai/glm-5.3-flash",
+        )
+        assert v_rev == (
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        )
+        assert v_rt == 45.0
+
+        vc_exec, vc_rev, vc_rt = resolve_profile_config("video", creative=True)
+        assert vc_exec[0] == "moonshotai/kimi-k3.1-pro"
+        assert vc_exec == (
+            "moonshotai/kimi-k3.1-pro",
+            "minimaxai/minimax-m3.1-flash",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "z-ai/glm-5.3-flash",
+        )
+        assert vc_rev == v_rev and vc_rt == 90.0
+
+        vis_exec, vis_rev, _ = resolve_profile_config("vision")
+        assert vis_exec == (
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        )
+        assert vis_rev == ("minimaxai/minimax-m3.1-flash", "z-ai/glm-5.3-flash")
+
+        an_exec, an_rev, _ = resolve_profile_config("analysis")
+        assert an_exec == (
+            "thinkingmachines/inkling-2-small",
+            "moonshotai/kimi-k3.1-pro",
+            "stepfun-ai/step-5-preview",
+        )
+        assert an_rev == (
+            "z-ai/glm-5.3-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "thinkingmachines/inkling-2-small",
+        )
+
+        excluded_models = {
+            "poolside/laguna-xs-2.1",
+            "mistralai/mistral-large-4-1t-a52b",
+            "nvidia/nemotron-3.5-bolt-e4b",
+            "nvidia/nemotron-3.5-lightning-30b-a3b",
+        }
+        all_configured = set(DEFAULT_EXECUTOR_MODELS) | set(DEFAULT_REVIEWER_MODELS)
+        for p_cfg in MODEL_PROFILES.values():
+            all_configured.update(p_cfg["executors"])
+            all_configured.update(p_cfg["reviewers"])
+        assert not (excluded_models & all_configured), (
+            f"Excluded model(s) found in chains: {excluded_models & all_configured}"
+        )
+
+        cli_parser = build_parser()
+        ns_default = cli_parser.parse_args([])
+        assert ns_default.profile == "video" and ns_default.creative is False
+        for prof_name in ("code", "video", "vision", "analysis"):
+            ns_p = cli_parser.parse_args(["--profile", prof_name])
+            assert ns_p.profile == prof_name
+        ns_vc = cli_parser.parse_args(["--profile", "video", "--creative"])
+        assert ns_vc.profile == "video" and ns_vc.creative is True
+
+        # 11. Dynamic strict cross-family Reviewer after Executor fallback in code profile
+        cf_calls: list[tuple[str, str]] = []
+
+        def mock_cross_family_fallback(url, payload, headers, timeout):
+            b = json.loads(payload.decode("utf-8"))
+            m = b["model"]
+            sys_msg = (b["messages"][0]["content"] if b.get("messages") else "")
+            role_kind = "reviewer" if "Cross-Model Code Reviewer" in sys_msg else "executor"
+            cf_calls.append((role_kind, m))
+            if m == "minimaxai/minimax-m3.1-flash":
+                return 503, b"busy"
+            if role_kind == "executor":
+                return 200, json.dumps(
+                    {"choices": [{"message": {"content": "def add(a: int, b: int) -> int:\n    return a + b\n"}}]}
+                ).encode("utf-8")
+            return 200, json.dumps(
+                {"choices": [{"message": {"content": json.dumps({"verdict": "APPROVE", "summary": "Cross-family OK.", "issues": []})}}]}
+            ).encode("utf-8")
+
+        runner_cf = IsolatedWorkerRunner(
+            client=NvidiaNIMClient(api_key="dummy", transport=mock_cross_family_fallback),
+            gate=AutomatedGate(),
+            executor_models=c_exec,
+            reviewer_models=c_rev,
+            profile="code",
+            read_timeout=c_rt,
+        )
+        rep_cf = runner_cf.run(plan_file, target_file, fresh=True)
+        assert rep_cf["exit_code"] == 0 and rep_cf["status"] == "APPROVED"
+        assert rep_cf["executor_model"] == "z-ai/glm-5.3-flash"
+        assert rep_cf["executor_family"] == "z-ai"
+        assert rep_cf["reviewer_family"] != "z-ai"
+        assert ("reviewer", "z-ai/glm-5.3-flash") not in cf_calls
+
+        # 12. Compact JSX prop schema auto-injection in video profile when --context-file omitted
+        jsx_plan = root / "jsx_plan.md"
+        jsx_plan.write_text("Create SampleBeat component.", encoding="utf-8")
+        jsx_target = root / "SampleBeat.jsx"
+        captured_user_prompts: list[str] = []
+
+        def mock_jsx_schema(url, payload, headers, timeout):
+            b = json.loads(payload.decode("utf-8"))
+            sys_msg = (b["messages"][0]["content"] if b.get("messages") else "")
+            if "Cross-Model Code Reviewer" in sys_msg:
+                return 200, json.dumps(
+                    {"choices": [{"message": {"content": json.dumps({"verdict": "APPROVE", "summary": "OK.", "issues": []})}}]}
+                ).encode("utf-8")
+            captured_user_prompts.append(b["messages"][1]["content"])
+            code = (
+                'import React from "react";\n'
+                'export const SampleBeat = () => (\n'
+                '  <div dir="rtl"><AnimatedSticker name="rocket" /></div>\n'
+                ");\n"
+            )
+            return 200, json.dumps({"choices": [{"message": {"content": code}}]}).encode("utf-8")
+
+        runner_jsx = IsolatedWorkerRunner(
+            client=NvidiaNIMClient(api_key="dummy", transport=mock_jsx_schema),
+            gate=AutomatedGate(verified_stickers={"rocket"}),
+            executor_models=v_exec,
+            reviewer_models=v_rev,
+            profile="video",
+            read_timeout=v_rt,
+        )
+        rep_jsx_auto = runner_jsx.run(jsx_plan, jsx_target, fresh=True)
+        assert rep_jsx_auto["exit_code"] == 0
+        assert rep_jsx_auto["auto_injected_jsx_schema"] is True
+        assert "AUTO-INJECTED REMOTION V3 COMPACT PROP SCHEMA" in captured_user_prompts[-1]
+        assert "V3SceneShell" in captured_user_prompts[-1]
+        assert "LIGHT_THEME" in captured_user_prompts[-1]
+
+        rep_jsx_ctx = runner_jsx.run(jsx_plan, jsx_target, context_files=[good_jsx], fresh=True)
+        assert rep_jsx_ctx["exit_code"] == 0
+        assert rep_jsx_ctx["auto_injected_jsx_schema"] is False
+        assert "AUTO-INJECTED REMOTION V3 COMPACT PROP SCHEMA" not in captured_user_prompts[-1]
+        assert good_jsx.name in captured_user_prompts[-1]
+
+    print("SELF-TEST OK: All 12 deterministic test suites passed.")
     return 0
 
 
@@ -2158,6 +2485,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--fresh",
         action="store_true",
         help="Ignore existing --target file contents and generate from scratch",
+    )
+    p.add_argument(
+        "--profile",
+        choices=tuple(MODEL_PROFILES.keys()),
+        default=(os.environ.get("NVIDIA_WORKER_PROFILE") or DEFAULT_PROFILE),
+        help="Routing profile: code, video, vision, analysis (default: video)",
+    )
+    p.add_argument(
+        "--creative",
+        action="store_true",
+        help="Promote moonshotai/kimi-k3.1-pro to #1 Executor for video profile with 90s per-chunk read timeout (stream=True)",
     )
     p.add_argument(
         "--executor-model",
@@ -2262,11 +2600,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         gate_timeout=args.gate_timeout,
         lesson_json=args.lesson_json,
     )
+    executors, reviewers, read_timeout = resolve_profile_config(
+        profile=args.profile,
+        creative=args.creative,
+        executor_override=args.executor_model,
+        reviewer_override=args.reviewer_model,
+    )
     runner = IsolatedWorkerRunner(
         client=client,
         gate=gate,
-        executor_models=parse_model_chain(args.executor_model, DEFAULT_EXECUTOR_MODELS),
-        reviewer_models=parse_model_chain(args.reviewer_model, DEFAULT_REVIEWER_MODELS),
+        executor_models=executors,
+        reviewer_models=reviewers,
         max_gate_retries=args.max_gate_retries,
         max_review_rounds=args.max_review_rounds,
         skip_review=args.skip_review,
@@ -2275,6 +2619,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         timeout=args.timeout,
         enable_thinking=args.enable_thinking,
         sticker_categories=sticker_categories,
+        profile=args.profile,
+        creative=args.creative,
+        read_timeout=read_timeout,
     )
 
     try:
