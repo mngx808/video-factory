@@ -2262,13 +2262,29 @@ def _extract_script_and_manifest(
     return scripts, durations
 
 
+def _clip_sort_key(stem: str) -> tuple[int, int, str]:
+    s = stem.lower()
+    m_sc = re.match(r"^scene(\d+)$", s)
+    if m_sc:
+        return (0, int(m_sc.group(1)), stem)
+    if s == "quiz_intro":
+        return (1, 0, stem)
+    m_q = re.match(r"^quiz_q(\d+)$", s)
+    if m_q:
+        return (2, int(m_q.group(1)) * 2, stem)
+    m_a = re.match(r"^quiz_a(\d+)$", s)
+    if m_a:
+        return (2, int(m_a.group(1)) * 2 + 1, stem)
+    return (9, _CLIP_ORDER.get(s, 99), stem)
+
+
 def _map_still_stem_to_clip_id(stem: str) -> str:
     s = stem.lower()
     if s in _CLIP_ORDER:
         return s
-    for k in ("scene1", "scene2", "scene3", "quiz_intro", "quiz_q1", "quiz_a1"):
-        if s.startswith(k):
-            return k
+    m = re.match(r"^(scene\d+|quiz_intro|quiz_q\d+|quiz_a\d+)(?:_|$)", s)
+    if m:
+        return m.group(1)
     return stem
 
 
@@ -2289,7 +2305,7 @@ def listen_audio_with_omni(
         if audio_path.is_file()
         else sorted(
             [p for p in audio_path.iterdir() if p.is_file() and p.suffix.lower() == ".wav"],
-            key=lambda p: (_CLIP_ORDER.get(p.stem, 99), p.stem),
+            key=lambda p: _clip_sort_key(p.stem),
         )
     )
     if not wav_files:
