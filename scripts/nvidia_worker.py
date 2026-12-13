@@ -2490,10 +2490,10 @@ def review_stills_with_vision(
             ],
             model_chain=chain,
             temperature=0.1,
-            max_tokens=8192 if strict else 2048,
+            max_tokens=4096,
             response_format={"type": "json_object"},
             timeout=timeout,
-            enable_thinking=strict,
+            enable_thinking=False,
             stream=False,
             read_timeout=timeout,
         )
@@ -2552,7 +2552,7 @@ def review_stills_with_vision(
                 ],
                 model_chain=[secondary_model],
                 temperature=0.1,
-                max_tokens=2048,
+                max_tokens=4096,
                 response_format={"type": "json_object"},
                 timeout=timeout,
                 enable_thinking=False,
@@ -3212,7 +3212,7 @@ export const GoodBeat = () => (
         assert vis_ok["strict"] is True and vis_ok["dual_check"] is True
         assert len(vision_calls) == 2
         assert vision_calls[0]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
-        assert "chat_template_kwargs" not in vision_calls[0]
+        assert vision_calls[0].get("chat_template_kwargs") == {"enable_thinking": False}
         assert vision_calls[1]["model"] == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
         assert vis_ok["frames"]["scene1_mid.png"]["models_checked"] == [
             "nvidia/nemotron-3.5-super-vl-120b-a12b",
