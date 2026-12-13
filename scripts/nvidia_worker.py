@@ -1551,14 +1551,15 @@ class IsolatedWorkerRunner:
                 "- Pass PLAIN STRINGS ONLY to `sectionTitle` and `lessonLabel` (NEVER JSX like `<Ltr>` or `<>` — avoids `[object Object]` header bugs)."
             )
             parts.append(
-                "FIXED VISUAL TEMPLATE & ZERO OVERLAP (MANDATORY):\n"
-                "- Preserve the proven V3 layout (`V3SceneShell`, `HeroHeader` + corner sticker <= 44px, `SurfaceCard` animated inline `<svg>`, 2-column feature cards, `CueCalloutBanner`, and `Scene04QuizBank` with all 4 quiz `<Audio>` tracks).\n"
+                "FIXED THEME + HIGH VISUAL CREATIVITY & KINETIC MOTION (MANDATORY):\n"
+                "- Keep the exact proven Modern Light V3 layout (`V3SceneShell`, `HeroHeader` + non-overlapping corner sticker <= 44px, `SurfaceCard` animated inline `<svg>`, 2-column feature cards, `CueCalloutBanner`, and `Scene04QuizBank` with all 4 quiz `<Audio>` tracks).\n"
+                "- Rich multi-element `<svg>` diagrams (`>= 6` distinct/animated primitives per content scene): draw-on connector paths (`strokeDashoffset`), moving data tokens/dots travelling along paths, layered badges/gauges/checkmarks, stepped state transitions, and visual metaphors directly tied to spoken beats (NEVER minimal 2-3 static boxes or plain flat bars!).\n"
                 "- Place mixed Arabic+English titles in an HTML `<div dir=\"rtl\">` ABOVE `<svg>`, and keep EVERY `<svg><text>` strictly SINGLE-SCRIPT (NO mixed Arabic+Latin inside one `<text>` and NO `<tspan direction=...>`).\n"
                 "- NEVER draw scanner circles/shapes over text, keep SVG bars/labels cleanly inside `viewBox`, keep vertical content compact (`<= 680px`) above the footer, and keep blank whitespace under 35%."
             )
             parts.append(
-                "ANIMATION POLISH (MANDATORY):\n"
-                "- Use smooth spring/easing transitions (damping: 14-20, stiffness: 155-240, getExitMotion 8-12f ease-out exits, <TransitionSeries> T=10 spring transitions via getExplainerTransition, clamped interpolate with extrapolateLeft/Right: 'clamp').\n"
+                "ANIMATION POLISH & KINETIC CHOREOGRAPHY (MANDATORY):\n"
+                "- Use lively beat-synced choreography: staggered spring entrances (`getCueElementState`), focus/dim scaling + highlight borders (`getGroupCueStates`), `HighlighterSwipe` emphasis where helpful, verified `AnimatedSticker` accents (`<= 44px`), smooth 8-12f `getExitMotion` exits, <TransitionSeries> T=10 spring transitions via `getExplainerTransition`, and clamped `interpolate` (`extrapolateLeft/Right: 'clamp'`).\n"
                 "- ZERO abrupt hard cuts or sudden un-eased pop-outs."
             )
         if rules_text.strip():
@@ -1653,10 +1654,9 @@ class IsolatedWorkerRunner:
         reviewer_chain = tuple(diff_fam_chain) if diff_fam_chain else self.reviewer_models
 
         sys_prompt = (
-            "You are an independent Cross-Model Code Reviewer.\n"
-            "Verify the target code against the Task Plan and Static Project Rules.\n"
-            "Check correctness, edge cases, adherence to rules, and secret safety.\n"
-            "Do NOT nitpick formatting if the code satisfies the Task Plan and Static Rules.\n"
+            "You are a STRICT, ADVERSARIAL Independent Cross-Model Code Reviewer.\n"
+            "Assume subtle defects exist; verify the target code ruthlessly against the Task Plan and Static Project Rules.\n"
+            "Do NOT rubber-stamp passing code — report every concrete typo, alignment, or visual-depth flaw.\n"
         )
         if self.profile == "video" and target.suffix.lower() in (".jsx", ".tsx"):
             sys_prompt += (
@@ -1664,11 +1664,13 @@ class IsolatedWorkerRunner:
                 "any .jsx/.tsx where on-screen titles, bullets, SVG labels/examples, code snippets, callouts, quiz answers, or on-screen total duration labels "
                 "do NOT match the spoken TTS narration script verbatim (including invented names/examples not in the audio), OR where scene durations / element timestamps "
                 "(enterSec/startSec/endSec) do NOT match the provided per-scene audio durations (audio_manifest.json / timings JSON).\n"
-                "VISUAL RICHNESS & ZERO OVERLAP GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
-                "any .jsx/.tsx that passes non-string JSX (e.g. `<Ltr>` or `<>`) to `sectionTitle` or `lessonLabel` (causes `[object Object]`), "
-                "mixes Arabic+Latin inside a single SVG `<text>` or uses `<tspan direction=...>` (causes word overlap), draws shapes/circles on top of text, overflows `720x900` vertical space, "
-                "uses rigid repetitive text-only cards, leaves > 35% blank whitespace, or lacks custom animated inline SVG (`<svg>`) diagrams tied directly to spoken beats.\n"
-                "ANIMATION POLISH CHECK: Verify smooth spring/easing transitions (getExitMotion, TransitionSeries + getExplainerTransition, clamped interpolate) with NO abrupt hard cuts; reject abrupt cuts.\n"
+                "STRICT ADVERSARIAL VISUAL & TYPO GATE (MANDATORY): Hunt for and REJECT (return verdict \"REQUEST_CHANGES\") "
+                "any .jsx/.tsx with ANY subtle Arabic typo/grammatical error, unisolated English/number/bracket inside Arabic text (missing `<Ltr>`), "
+                "double-wrapped `<CueMotionBox>`, non-string JSX (e.g. `<Ltr>` or `<>`) passed to `sectionTitle` or `lessonLabel` (`[object Object]`), "
+                "mixed Arabic+Latin inside a single SVG `<text>` or `<tspan direction=...>` (word overlap), shapes/circles drawn over text, "
+                "vertical crowding near the bottom progress bar (`> 680px` stack), rigid repetitive text-only cards, `> 35%` blank whitespace, "
+                "OR visually flat/minimal SVGs (`< 6` distinct/animated primitives, missing animated draw-on `strokeDashoffset` paths, moving tokens, or spoken-beat visual metaphors).\n"
+                "ANIMATION POLISH CHECK: Verify lively beat-synced choreography and smooth spring/easing transitions (`getExitMotion`, `TransitionSeries` + `getExplainerTransition`, clamped `interpolate`) with NO abrupt hard cuts.\n"
             )
         sys_prompt += (
             "Return ONLY valid JSON with exact structure:\n"
@@ -1753,6 +1755,13 @@ class IsolatedWorkerRunner:
                             "fix": "Address the reviewer summary above.",
                         }
                     )
+                if verdict == "APPROVE" and (
+                    any(i["severity"].lower() in ("high", "medium") for i in issues)
+                    or len(issues) >= 2
+                ):
+                    verdict = "REQUEST_CHANGES"
+                    if not summary.startswith("[STRICT_OVERRIDE]"):
+                        summary = f"[STRICT_OVERRIDE] {summary}"
                 return verdict, summary, issues, resp.model
             except ValueError as exc:
                 if fmt_try == 0:
@@ -2378,8 +2387,11 @@ def review_stills_with_vision(
     context_files: Sequence[Path] = (),
     model_chain: Optional[Sequence[str]] = None,
     timeout: float = 90.0,
+    strict: bool = True,
+    dual_check: bool = True,
+    min_richness: int = 7,
 ) -> dict[str, Any]:
-    """Visually inspect rendered Remotion PNG stills via Vision NIM for overlap, BiDi, clipping, and script alignment."""
+    """Visually inspect rendered Remotion PNG stills via dual Vision NIMs for overlap, BiDi, typos, clipping, richness, and script alignment."""
     if not stills_path.exists():
         raise FileNotFoundError(f"--vision-review path not found: {stills_path}")
 
@@ -2401,19 +2413,44 @@ def review_stills_with_vision(
     all_approved = True
     failed_frames: list[str] = []
 
-    sys_prompt = (
-        "You are an expert Visual QA Inspector for Arabic/Python educational frames (720x900).\n"
-        "Inspect the rendered PNG screenshot strictly for:\n"
-        "1. text_overlap: ANY overlapping, colliding, or piled Arabic/English words, icons, or shapes.\n"
-        "2. bidi_broken: detached/reversed Arabic letters or garbled RTL+LTR punctuation.\n"
-        "3. clipping_overflow: cut-off labels, SVG bars exceeding borders, or content colliding with top/bottom chrome.\n"
-        "4. literal_bug: `[object Object]`, raw code tokens, or missing text.\n"
-        "5. script_mismatch: visible text/examples diverging from the scene's expected Arabic narration script.\n"
-        "Return ONLY valid JSON:\n"
-        '{"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1 concise sentence", '
-        '"issues": [{"type": "text_overlap|bidi_broken|clipping_overflow|literal_bug|script_mismatch", '
+    strict_sys_prompt = (
+        "You are a STRICT, ADVERSARIAL Visual QA Inspector for Arabic/Python educational frames (720x900).\n"
+        "First transcribe EVERY visible Arabic and English text block (`ocr_visible_text`), rate SVG/layout visual creativity (`visual_richness_score` 1-10), "
+        "and hunt ruthlessly for even small defects:\n"
+        "1. text_overlap: ANY colliding, touching, or stacked Arabic/English words, icons, or SVG shapes.\n"
+        "2. bidi_broken: detached/reversed Arabic letters, inverted numbers/brackets, or mangled footer/header BiDi.\n"
+        "3. clipping_overflow: cut-off labels, bars exceeding box limits, or content colliding with top/bottom chrome.\n"
+        "4. literal_bug: `[object Object]`, literal `<Ltr>` tags, raw syntax colors, or missing text.\n"
+        "5. typo: ANY small Arabic spelling error, missing hamza/taa marbuta confusion when clearly wrong, or garbled word.\n"
+        "6. script_mismatch: visible text/examples/numbers diverging from the scene's expected Arabic narration script.\n"
+        "7. low_visual_richness: minimal/flat 2-3 static boxes without animated draw-on paths, moving tokens, or rich visual metaphors (score < 7).\n"
+        "8. spacing_alignment: uneven padding, cramped cards, or misaligned SVG labels.\n"
+        "NEVER rubber-stamp. Return ONLY valid JSON:\n"
+        '{"ocr_visible_text": ["..."], "visual_richness_score": 8, '
+        '"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1 concise sentence", '
+        '"issues": [{"type": "text_overlap|bidi_broken|clipping_overflow|literal_bug|typo|script_mismatch|low_visual_richness|spacing_alignment", '
         '"severity": "high|medium|low", "detail": "concrete issue", "fix": "minimal fix"}]}'
     )
+    critic_sys_prompt = (
+        "You are an ADVERSARIAL SECOND-OPINION Visual Critic inspecting a 720x900 Arabic/Python slide.\n"
+        "Assume there IS at least one subtle defect missed by the first reviewer: zoom in mentally on every Arabic word, "
+        "every English/number badge, every SVG bar/label edge, and overall visual richness (`visual_richness_score` 1-10).\n"
+        "Report ANY tiny Arabic typo, slight overlap, tight margin, missing richness, or script mismatch.\n"
+        "Return ONLY valid JSON with exact keys:\n"
+        '{"ocr_visible_text": ["..."], "visual_richness_score": 8, '
+        '"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1 concise sentence", '
+        '"issues": [{"type": "text_overlap|bidi_broken|clipping_overflow|literal_bug|typo|script_mismatch|low_visual_richness|spacing_alignment", '
+        '"severity": "high|medium|low", "detail": "concrete issue", "fix": "minimal fix"}]}'
+    )
+
+    hard_fail_types = {
+        "text_overlap",
+        "bidi_broken",
+        "clipping_overflow",
+        "literal_bug",
+        "typo",
+        "script_mismatch",
+    }
 
     for png_p in png_files:
         cid = _map_still_stem_to_clip_id(png_p.stem)
@@ -2422,41 +2459,128 @@ def review_stills_with_vision(
         user_text = (
             f"Inspect frame `{png_p.name}` (scene `{cid}`).\n"
             f"Expected spoken Arabic narration script: {expected_text}\n"
-            "Check strictly for overlapping text, broken Arabic BiDi, clipping/overflow, `[object Object]`, "
-            "and whether visible text/examples match the spoken script."
+            "Transcribe visible text into `ocr_visible_text`, score `visual_richness_score` (1-10), "
+            "and check strictly for typos, word overlap, broken Arabic BiDi, clipping/overflow, `[object Object]`, and spoken=written alignment."
         )
-        messages: list[dict[str, Any]] = [
-            {"role": "system", "content": sys_prompt},
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": user_text},
-                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{png_b64}"}},
-                ],
-            },
+        user_content: list[dict[str, Any]] = [
+            {"type": "text", "text": user_text},
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{png_b64}"}},
         ]
-        resp = client.chat(
-            messages=messages,
+
+        resp1 = client.chat(
+            messages=[
+                {"role": "system", "content": strict_sys_prompt},
+                {"role": "user", "content": user_content},
+            ],
             model_chain=chain,
             temperature=0.1,
-            max_tokens=1024,
+            max_tokens=2048 if strict else 1024,
             response_format={"type": "json_object"},
             timeout=timeout,
-            enable_thinking=False,
+            enable_thinking=strict,
             stream=False,
             read_timeout=timeout,
         )
-        verdict = "REQUEST_CHANGES"
-        summary = resp.content.strip()[:200]
-        issues: list[dict[str, Any]] = []
-        try:
-            obj = extract_json_payload(resp.content)
-            if isinstance(obj, dict):
-                verdict = str(obj.get("verdict") or "REQUEST_CHANGES").upper()
-                summary = str(obj.get("summary") or summary)
-                issues = [x for x in (obj.get("issues") or []) if isinstance(x, dict)]
-        except ValueError:
-            issues = [{"type": "parse_error", "severity": "high", "detail": "Non-JSON vision response", "fix": "Retry"}]
+
+        def _parse_vision_resp(resp_obj: NIMResponse) -> tuple[str, str, list[dict[str, Any]], list[str], Optional[int]]:
+            v = "REQUEST_CHANGES"
+            s = resp_obj.content.strip()[:220]
+            iss: list[dict[str, Any]] = []
+            ocr: list[str] = []
+            score: Optional[int] = None
+            try:
+                obj = extract_json_payload(resp_obj.content)
+                if isinstance(obj, dict):
+                    raw_v = str(obj.get("verdict") or "REQUEST_CHANGES").strip().upper()
+                    v = "APPROVE" if raw_v in ("APPROVE", "APPROVED", "PASS") else "REQUEST_CHANGES"
+                    s = str(obj.get("summary") or s)
+                    raw_ocr = obj.get("ocr_visible_text") or []
+                    if isinstance(raw_ocr, list):
+                        ocr = [str(x) for x in raw_ocr if str(x).strip()]
+                    if obj.get("visual_richness_score") is not None:
+                        try:
+                            score = int(round(float(obj["visual_richness_score"])))
+                        except (TypeError, ValueError):
+                            score = None
+                    for raw_i in (obj.get("issues") or []):
+                        if isinstance(raw_i, dict):
+                            item = dict(raw_i)
+                            item["model"] = resp_obj.model
+                            iss.append(item)
+            except ValueError:
+                iss = [
+                    {
+                        "type": "parse_error",
+                        "severity": "high",
+                        "detail": "Non-JSON vision response",
+                        "fix": "Retry",
+                        "model": resp_obj.model,
+                    }
+                ]
+            return v, s, iss, ocr, score
+
+        v1, s1, iss1, ocr1, sc1 = _parse_vision_resp(resp1)
+        models_checked = [resp1.model]
+        combined_issues = list(iss1)
+        scores = [sc for sc in (sc1,) if sc is not None]
+        ocr_texts = list(ocr1)
+        verdict = v1
+        summary = s1
+
+        if strict and dual_check and len(chain) >= 2:
+            secondary_model = chain[1] if chain[1] != resp1.model else (chain[0] if len(chain) == 1 else chain[1])
+            resp2 = client.chat(
+                messages=[
+                    {"role": "system", "content": critic_sys_prompt},
+                    {"role": "user", "content": user_content},
+                ],
+                model_chain=[secondary_model],
+                temperature=0.1,
+                max_tokens=1024,
+                response_format={"type": "json_object"},
+                timeout=timeout,
+                enable_thinking=False,
+                stream=False,
+                read_timeout=timeout,
+            )
+            v2, s2, iss2, ocr2, sc2 = _parse_vision_resp(resp2)
+            models_checked.append(resp2.model)
+            combined_issues.extend(iss2)
+            if sc2 is not None:
+                scores.append(sc2)
+            for t_item in ocr2:
+                if t_item not in ocr_texts:
+                    ocr_texts.append(t_item)
+            if v2 != "APPROVE":
+                verdict = "REQUEST_CHANGES"
+                summary = f"{summary} | Critic({resp2.model}): {s2}"
+
+        visual_richness_score: Optional[int] = min(scores) if scores else None
+
+        if strict:
+            if (
+                cid.startswith("scene")
+                and visual_richness_score is not None
+                and visual_richness_score < min_richness
+            ):
+                combined_issues.append(
+                    {
+                        "type": "low_visual_richness",
+                        "severity": "medium",
+                        "detail": f"Visual richness score {visual_richness_score} < required minimum {min_richness}",
+                        "fix": "Add richer animated SVG primitives, draw-on paths, and moving tokens.",
+                        "model": "strict_gate",
+                    }
+                )
+            has_hard_issue = any(
+                str(i.get("severity") or "").lower() in ("high", "medium")
+                or str(i.get("type") or "").lower() in hard_fail_types
+                for i in combined_issues
+            )
+            if verdict == "APPROVE" and (has_hard_issue or len(combined_issues) >= 2):
+                verdict = "REQUEST_CHANGES"
+                if not summary.startswith("[STRICT_OVERRIDE]"):
+                    summary = f"[STRICT_OVERRIDE] {summary}"
 
         if verdict != "APPROVE":
             all_approved = False
@@ -2464,15 +2588,21 @@ def review_stills_with_vision(
 
         frames_report[png_p.name] = {
             "scene_id": cid,
-            "model": resp.model,
+            "model": resp1.model,
+            "models_checked": models_checked,
+            "ocr_visible_text": ocr_texts,
+            "visual_richness_score": visual_richness_score,
             "verdict": verdict,
             "summary": summary,
-            "issues": issues,
+            "issues": combined_issues,
         }
 
     return {
         "exit_code": 0 if all_approved else 2,
         "status": "VISION_APPROVED" if all_approved else "VISION_CHANGES_REQUESTED",
+        "strict": strict,
+        "dual_check": dual_check and strict,
+        "min_richness": min_richness,
         "frame_count": len(png_files),
         "approved": all_approved,
         "failed_frames": failed_frames,
@@ -3036,7 +3166,7 @@ export const GoodBeat = () => (
         assert any(isinstance(b, dict) and b.get("type") == "input_audio" for b in user_blocks)
         assert omni_brief.is_file() and json.loads(omni_brief.read_text(encoding="utf-8"))["clip_count"] == 1
 
-        # 16. Super-VL vision frame inspection mock test (APPROVE + REQUEST_CHANGES)
+        # 16. Dual-model Super-VL + Omni vision frame inspection mock test (APPROVE + REQUEST_CHANGES)
         stills_dir = root / "stills"
         stills_dir.mkdir()
         (stills_dir / "scene1_mid.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
@@ -3048,7 +3178,13 @@ export const GoodBeat = () => (
             vision_calls.append(req_obj)
             verdict_now = vision_verdict_holder[0]
             issues_now = [] if verdict_now == "APPROVE" else [{"type": "text_overlap", "severity": "high", "detail": "Overlap", "fix": "Move label"}]
-            reply_json = json.dumps({"verdict": verdict_now, "summary": "Checked frame", "issues": issues_now})
+            reply_json = json.dumps({
+                "ocr_visible_text": ["القائمة"],
+                "visual_richness_score": 8,
+                "verdict": verdict_now,
+                "summary": "Checked frame",
+                "issues": issues_now,
+            }, ensure_ascii=False)
             return 200, json.dumps({"choices": [{"message": {"content": reply_json}}]}).encode("utf-8")
 
         vis_ok = review_stills_with_vision(
@@ -3057,8 +3193,17 @@ export const GoodBeat = () => (
             context_files=[sample_lesson],
         )
         assert vis_ok["exit_code"] == 0 and vis_ok["approved"] is True
-        assert vision_calls[-1]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
-        assert any(isinstance(b, dict) and b.get("type") == "image_url" for b in vision_calls[-1]["messages"][1]["content"])
+        assert vis_ok["strict"] is True and vis_ok["dual_check"] is True
+        assert len(vision_calls) == 2
+        assert vision_calls[0]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        assert "chat_template_kwargs" not in vision_calls[0]
+        assert vision_calls[1]["model"] == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+        assert vis_ok["frames"]["scene1_mid.png"]["models_checked"] == [
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        ]
+        assert vis_ok["frames"]["scene1_mid.png"]["visual_richness_score"] == 8
+        assert any(isinstance(b, dict) and b.get("type") == "image_url" for b in vision_calls[0]["messages"][1]["content"])
 
         vision_verdict_holder[0] = "REQUEST_CHANGES"
         vis_fail = review_stills_with_vision(
@@ -3068,7 +3213,70 @@ export const GoodBeat = () => (
         )
         assert vis_fail["exit_code"] == 2 and vis_fail["approved"] is False
 
-    print("SELF-TEST OK: All 16 deterministic test suites passed.")
+        # 17. Strict Vision Anti-Rubber-Stamp overrides (low richness, low typo, secondary overlap)
+        strict_dir = root / "strict_stills"
+        strict_dir.mkdir()
+        (strict_dir / "scene1_peak.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        override_mode = ["low_richness"]
+
+        def mock_vision_override_transport(url, body_bytes, headers, timeout):
+            req_obj = json.loads(body_bytes.decode("utf-8"))
+            model_now = req_obj["model"]
+            mode_now = override_mode[0]
+            if mode_now == "low_richness":
+                payload = {"ocr_visible_text": ["abc"], "visual_richness_score": 5, "verdict": "APPROVE", "summary": "Looks fine", "issues": []}
+            elif mode_now == "low_typo":
+                iss = [{"type": "typo", "severity": "low", "detail": "Small typo", "fix": "Fix spelling"}] if "super-vl" in model_now else []
+                payload = {"ocr_visible_text": ["abc"], "visual_richness_score": 8, "verdict": "APPROVE", "summary": "Minor typo", "issues": iss}
+            else:
+                iss = [{"type": "text_overlap", "severity": "low", "detail": "Edge overlap", "fix": "Pad box"}] if "omni" in model_now else []
+                payload = {"ocr_visible_text": ["abc"], "visual_richness_score": 9, "verdict": "APPROVE", "summary": "Secondary flagged", "issues": iss}
+            return 200, json.dumps({"choices": [{"message": {"content": json.dumps(payload)}}]}).encode("utf-8")
+
+        for mode_name in ("low_richness", "low_typo", "secondary_overlap"):
+            override_mode[0] = mode_name
+            v_res = review_stills_with_vision(
+                stills_path=strict_dir,
+                client=NvidiaNIMClient(api_key="dummy", transport=mock_vision_override_transport),
+                context_files=[sample_lesson],
+            )
+            assert v_res["exit_code"] == 2 and v_res["approved"] is False, f"Expected override reject for {mode_name}: {v_res}"
+            assert "[STRICT_OVERRIDE]" in v_res["frames"]["scene1_peak.png"]["summary"]
+
+        # 18. Strict Code Reviewer Anti-Rubber-Stamp override (APPROVE + medium / >=2 low issues -> REQUEST_CHANGES)
+        code_override_mode = ["medium"]
+
+        def mock_strict_code_rev(url, body_bytes, headers, timeout):
+            req_obj = json.loads(body_bytes.decode("utf-8"))
+            sys_m = req_obj["messages"][0]["content"]
+            if "Strict, Adversarial" in sys_m or "Cross-Model Code Reviewer" in sys_m:
+                if code_override_mode[0] == "medium":
+                    rev_j = {"verdict": "APPROVE", "summary": "Mostly ok", "issues": [{"severity": "medium", "location": "Scene1", "detail": "Flat SVG", "fix": "Add path"}]}
+                else:
+                    rev_j = {"verdict": "APPROVE", "summary": "Two nits", "issues": [{"severity": "low", "location": "L1", "detail": "Nit 1", "fix": "f1"}, {"severity": "low", "location": "L2", "detail": "Nit 2", "fix": "f2"}]}
+                return 200, json.dumps({"choices": [{"message": {"content": json.dumps(rev_j)}}]}).encode("utf-8")
+            return 200, json.dumps({"choices": [{"message": {"content": good_jsx.read_text(encoding="utf-8")}}]}).encode("utf-8")
+
+        for c_mode in ("medium", "two_low"):
+            code_override_mode[0] = c_mode
+            runner_strict = IsolatedWorkerRunner(
+                client=NvidiaNIMClient(api_key="dummy", transport=mock_strict_code_rev),
+                gate=AutomatedGate(verified_stickers={"rocket"}),
+                executor_models=v_exec,
+                reviewer_models=v_rev,
+                profile="video",
+                max_review_rounds=0,
+            )
+            rep_strict = runner_strict.run(
+                jsx_plan,
+                root / f"StrictCheck_{c_mode}.jsx",
+                context_files=[sample_lesson, sample_manifest, good_jsx],
+                fresh=True,
+            )
+            assert rep_strict["exit_code"] == 2 and rep_strict["review_verdict"] == "REQUEST_CHANGES"
+            assert "[STRICT_OVERRIDE]" in rep_strict["review_summary"]
+
+    print("SELF-TEST OK: All 18 deterministic test suites passed.")
     return 0
 
 
@@ -3168,6 +3376,17 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Path to PNG still file or directory to inspect via Super-VL Vision NIM",
     )
+    p.add_argument(
+        "--lenient-vision",
+        action="store_true",
+        help="Disable strict dual-model adversarial Vision overrides and rich-visual threshold",
+    )
+    p.add_argument(
+        "--min-richness",
+        type=int,
+        default=7,
+        help="Minimum visual_richness_score (1-10) required for content scenes in strict vision review (default: 7)",
+    )
     return p
 
 
@@ -3230,6 +3449,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 context_files=context_paths,
                 model_chain=vis_execs,
                 timeout=min(120.0, args.timeout),
+                strict=not args.lenient_vision,
+                dual_check=not args.lenient_vision,
+                min_richness=max(1, min(10, int(args.min_richness))),
             )
         except Exception as exc:
             print(f"ERROR: --vision-review failed: {exc}", file=sys.stderr)
