@@ -13,10 +13,10 @@
         "header": { "enterSec": 0.0, "highlights": [] },
         "roadmapCard": { "enterSec": 0.5, "highlights": [{ "startSec": 5.5, "endSec": 20.0 }] },
         "summaryCards": [
-          { "id": "c1", "enterSec": 5.5, "highlights": [{ "startSec": 5.5, "endSec": 12.0 }] },
-          { "id": "c2", "enterSec": 12.0, "highlights": [{ "startSec": 12.0, "endSec": 20.0 }] }
+          { "id": "c1", "enterSec": 4.0, "highlights": [{ "startSec": 5.5, "endSec": 12.0 }] },
+          { "id": "c2", "enterSec": 9.0, "highlights": [{ "startSec": 12.0, "endSec": 20.0 }] }
         ],
-        "summaryCallout": { "enterSec": 20.0, "highlights": [{ "startSec": 20.0, "endSec": 23.9 }] }
+        "summaryCallout": { "enterSec": 19.0, "highlights": [{ "startSec": 20.0, "endSec": 23.9 }] }
       }
     },
     "scene2": {
@@ -28,10 +28,10 @@
         "sankeyCard": { "enterSec": 0.5, "highlights": [{ "startSec": 2.5, "endSec": 28.5 }] },
         "incomeRuleCard": { "enterSec": 2.5, "highlights": [{ "startSec": 10.5, "endSec": 28.5 }] },
         "compareCards": [
-          { "id": "saving", "enterSec": 28.5, "highlights": [{ "startSec": 32.5, "endSec": 41.5 }] },
-          { "id": "investing", "enterSec": 30.0, "highlights": [{ "startSec": 41.5, "endSec": 44.95 }] }
+          { "id": "saving", "enterSec": 18.0, "highlights": [{ "startSec": 32.5, "endSec": 41.5 }] },
+          { "id": "investing", "enterSec": 21.0, "highlights": [{ "startSec": 41.5, "endSec": 44.95 }] }
         ],
-        "summaryCallout": { "enterSec": 41.5, "highlights": [{ "startSec": 42.0, "endSec": 44.95 }] }
+        "summaryCallout": { "enterSec": 36.5, "highlights": [{ "startSec": 42.0, "endSec": 44.95 }] }
       }
     },
     "scene3": {
@@ -42,12 +42,12 @@
         "header": { "enterSec": 0.0, "highlights": [] },
         "assetsSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 0.5, "endSec": 10.5 }] },
         "kpiCards": [
-          { "id": "k1", "enterSec": 5.5, "highlights": [{ "startSec": 5.5, "endSec": 8.0 }] },
-          { "id": "k2", "enterSec": 7.5, "highlights": [{ "startSec": 7.5, "endSec": 10.5 }] },
-          { "id": "k3", "enterSec": 10.5, "highlights": [{ "startSec": 10.5, "endSec": 13.5 }] },
-          { "id": "k4", "enterSec": 13.0, "highlights": [{ "startSec": 13.0, "endSec": 17.75 }] }
+          { "id": "k1", "enterSec": 2.5, "highlights": [{ "startSec": 5.5, "endSec": 8.0 }] },
+          { "id": "k2", "enterSec": 4.8, "highlights": [{ "startSec": 7.5, "endSec": 10.5 }] },
+          { "id": "k3", "enterSec": 7.5, "highlights": [{ "startSec": 10.5, "endSec": 13.5 }] },
+          { "id": "k4", "enterSec": 10.5, "highlights": [{ "startSec": 13.0, "endSec": 17.75 }] }
         ],
-        "summaryCallout": { "enterSec": 14.0, "highlights": [{ "startSec": 14.0, "endSec": 17.75 }] }
+        "summaryCallout": { "enterSec": 13.5, "highlights": [{ "startSec": 14.0, "endSec": 17.75 }] }
       }
     },
     "scene4": {
@@ -58,10 +58,11 @@
         "header": { "enterSec": 0.0, "highlights": [] },
         "marketsTreeCard": { "enterSec": 0.5, "highlights": [{ "startSec": 10.0, "endSec": 46.0 }] },
         "marketBranches": [
-          { "id": "moneyMarket", "enterSec": 14.0, "highlights": [{ "startSec": 14.0, "endSec": 19.0 }] },
-          { "id": "capitalMarket", "enterSec": 19.0, "highlights": [{ "startSec": 19.0, "endSec": 46.0 }] }
+          { "id": "moneyMarket", "enterSec": 11.0, "highlights": [{ "startSec": 14.0, "endSec": 19.0 }] },
+          { "id": "capitalMarket", "enterSec": 18.0, "highlights": [{ "startSec": 19.0, "endSec": 46.0 }] }
         ],
-        "efficientMarketCard": { "enterSec": 46.0, "highlights": [{ "startSec": 46.0, "endSec": 59.44 }] }
+        "efficientMarketCard": { "enterSec": 30.0, "highlights": [{ "startSec": 46.0, "endSec": 59.44 }] },
+        "summaryCallout": { "enterSec": 48.0, "highlights": [{ "startSec": 48.0, "endSec": 59.44 }] }
       }
     },
     "scene5": {
@@ -71,12 +72,12 @@
       "elements": {
         "header": { "enterSec": 0.0, "highlights": [] },
         "tbillDiagramCard": { "enterSec": 0.5, "highlights": [{ "startSec": 12.5, "endSec": 53.39 }] },
-        "formulaCard": { "enterSec": 12.5, "highlights": [{ "startSec": 17.0, "endSec": 27.0 }] },
+        "formulaCard": { "enterSec": 11.0, "highlights": [{ "startSec": 17.0, "endSec": 27.0 }] },
         "exampleCards": [
-          { "id": "ex3m", "enterSec": 27.0, "highlights": [{ "startSec": 29.0, "endSec": 42.0 }] },
-          { "id": "ex91d", "enterSec": 42.0, "highlights": [{ "startSec": 42.0, "endSec": 53.39 }] }
+          { "id": "ex3m", "enterSec": 23.0, "highlights": [{ "startSec": 29.0, "endSec": 42.0 }] },
+          { "id": "ex91d", "enterSec": 26.5, "highlights": [{ "startSec": 42.0, "endSec": 53.39 }] }
         ],
-        "summaryCallout": { "enterSec": 46.5, "highlights": [{ "startSec": 46.5, "endSec": 53.39 }] }
+        "summaryCallout": { "enterSec": 43.0, "highlights": [{ "startSec": 46.5, "endSec": 53.39 }] }
       }
     },
     "scene6": {
@@ -88,13 +89,14 @@
         "gaugeCard": { "enterSec": 0.5, "highlights": [{ "startSec": 2.0, "endSec": 36.5 }] },
         "securitiesCards": [
           { "id": "bonds", "enterSec": 4.0, "highlights": [{ "startSec": 4.0, "endSec": 18.0 }] },
-          { "id": "stocks", "enterSec": 18.0, "highlights": [{ "startSec": 18.0, "endSec": 36.5 }] }
+          { "id": "stocks", "enterSec": 16.0, "highlights": [{ "startSec": 18.0, "endSec": 36.5 }] }
         ],
         "modernTools": [
-          { "id": "cd", "enterSec": 36.5, "highlights": [{ "startSec": 36.5, "endSec": 44.0 }] },
-          { "id": "cp", "enterSec": 43.0, "highlights": [{ "startSec": 43.0, "endSec": 48.0 }] },
-          { "id": "ba", "enterSec": 47.0, "highlights": [{ "startSec": 47.0, "endSec": 54.07 }] }
-        ]
+          { "id": "cd", "enterSec": 26.0, "highlights": [{ "startSec": 36.5, "endSec": 44.0 }] },
+          { "id": "cp", "enterSec": 28.0, "highlights": [{ "startSec": 43.0, "endSec": 48.0 }] },
+          { "id": "ba", "enterSec": 30.0, "highlights": [{ "startSec": 47.0, "endSec": 54.07 }] }
+        ],
+        "summaryCallout": { "enterSec": 44.0, "highlights": [{ "startSec": 44.0, "endSec": 54.07 }] }
       }
     },
     "scene7": {
@@ -105,10 +107,10 @@
         "header": { "enterSec": 0.0, "highlights": [] },
         "optionsSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 10.5, "endSec": 42.0 }] },
         "optionCards": [
-          { "id": "callCard", "enterSec": 10.5, "highlights": [{ "startSec": 10.5, "endSec": 31.0 }] },
-          { "id": "putCard", "enterSec": 25.5, "highlights": [{ "startSec": 31.0, "endSec": 44.5 }] }
+          { "id": "callCard", "enterSec": 10.0, "highlights": [{ "startSec": 10.5, "endSec": 31.0 }] },
+          { "id": "putCard", "enterSec": 22.5, "highlights": [{ "startSec": 31.0, "endSec": 44.5 }] }
         ],
-        "summaryCallout": { "enterSec": 42.0, "highlights": [{ "startSec": 42.0, "endSec": 48.69 }] }
+        "summaryCallout": { "enterSec": 40.0, "highlights": [{ "startSec": 42.0, "endSec": 48.69 }] }
       }
     },
     "scene8": {
@@ -120,9 +122,9 @@
         "stocksGordonSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 15.0, "endSec": 55.0 }] },
         "formulaCards": [
           { "id": "splitCard", "enterSec": 5.5, "highlights": [{ "startSec": 5.5, "endSec": 31.0 }] },
-          { "id": "gordonCard", "enterSec": 31.0, "highlights": [{ "startSec": 31.0, "endSec": 66.05 }] }
+          { "id": "gordonCard", "enterSec": 27.0, "highlights": [{ "startSec": 31.0, "endSec": 66.05 }] }
         ],
-        "summaryCallout": { "enterSec": 55.0, "highlights": [{ "startSec": 55.0, "endSec": 66.05 }] }
+        "summaryCallout": { "enterSec": 52.0, "highlights": [{ "startSec": 55.0, "endSec": 66.05 }] }
       }
     },
     "scene9": {
@@ -134,9 +136,9 @@
         "bondScaleSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 15.0, "endSec": 49.0 }] },
         "bondCards": [
           { "id": "currentYield", "enterSec": 5.5, "highlights": [{ "startSec": 5.5, "endSec": 28.5 }] },
-          { "id": "ytmCard", "enterSec": 28.5, "highlights": [{ "startSec": 28.5, "endSec": 49.0 }] }
+          { "id": "ytmCard", "enterSec": 24.0, "highlights": [{ "startSec": 28.5, "endSec": 49.0 }] }
         ],
-        "summaryCallout": { "enterSec": 44.5, "highlights": [{ "startSec": 49.0, "endSec": 51.34 }] }
+        "summaryCallout": { "enterSec": 42.0, "highlights": [{ "startSec": 49.0, "endSec": 51.34 }] }
       }
     },
     "scene10": {
@@ -150,7 +152,7 @@
           { "id": "unsystematic", "enterSec": 10.5, "highlights": [{ "startSec": 10.5, "endSec": 20.0 }] },
           { "id": "systematic", "enterSec": 20.0, "highlights": [{ "startSec": 20.0, "endSec": 55.0 }] }
         ],
-        "summaryCallout": { "enterSec": 55.0, "highlights": [{ "startSec": 55.0, "endSec": 66.24 }] }
+        "summaryCallout": { "enterSec": 52.0, "highlights": [{ "startSec": 55.0, "endSec": 66.24 }] }
       }
     },
     "quizIntro": {

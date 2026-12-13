@@ -24,9 +24,9 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 const ROADMAP_STATIONS = [
   { x: 510, y: 48, label: "الدخل والادخار", at: 5.5, color: "#4F46E5" },
   { x: 300, y: 48, label: "الأسواق المالية", at: 9.5, color: "#0284C7" },
-  { x: 95, y: 48, label: "الأوراق والأدوات", at: 13.0, color: "#7C3AED" },
-  { x: 215, y: 142, label: "عوائد الأسهم والسندات", at: 16.0, color: "#059669" },
-  { x: 445, y: 142, label: "مخاطر الاستثمار", at: 18.5, color: "#DC2626" },
+  { x: 135, y: 48, label: "الأوراق والأدوات", at: 13.0, color: "#7C3AED" },
+  { x: 215, y: 144, label: "عوائد الأسهم والسندات", at: 16.0, color: "#059669" },
+  { x: 445, y: 144, label: "مخاطر الاستثمار", at: 18.5, color: "#DC2626" },
 ];
 
 function RoadmapSvg({ frame, fps, accent, badgeBg }) {
@@ -38,12 +38,12 @@ function RoadmapSvg({ frame, fps, accent, badgeBg }) {
   const haloR = interpolate(pulseT, [0, 1], [24, 33], CLAMP);
   const haloOpacity = interpolate(pulseT, [0, 1], [0.55, 0.12], CLAMP);
 
-  const pathD = "M 510 48 L 95 48 C 35 48 35 142 95 142 L 460 142";
-  const tokenX = interpolate(tokenProgress, [0, 0.25, 0.5, 0.75, 1], [510, 300, 95, 215, 445], CLAMP);
-  const tokenY = interpolate(tokenProgress, [0, 0.25, 0.5, 0.75, 1], [48, 48, 48, 142, 142], CLAMP);
+  const pathD = "M 510 48 L 135 48 C 60 48 60 144 135 144 L 460 144";
+  const tokenX = interpolate(tokenProgress, [0, 0.25, 0.5, 0.75, 1], [510, 300, 135, 215, 445], CLAMP);
+  const tokenY = interpolate(tokenProgress, [0, 0.25, 0.5, 0.75, 1], [48, 48, 48, 144, 144], CLAMP);
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={195} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 205" width="100%" height={230} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <path d={pathD} fill="none" stroke="#CBD5E1" strokeWidth={10} strokeLinecap="round" opacity={0.35} />
       <path
@@ -55,7 +55,10 @@ function RoadmapSvg({ frame, fps, accent, badgeBg }) {
         strokeDasharray="960"
         strokeDashoffset={draw}
       />
-      <path d="M 468 142 l -14 -7 l 0 14 z" fill={accent} opacity={draw < 100 ? 1 : 0.15} />
+      <path d="M 468 144 l -14 -7 l 0 14 z" fill={accent} opacity={draw < 100 ? 1 : 0.15} />
+      <circle cx={tokenX} cy={tokenY} r={12} fill={badgeBg} opacity={0.75 * tokenOpacity} />
+      <circle cx={tokenX} cy={tokenY} r={6.5} fill="#FFFFFF" stroke={accent} strokeWidth={3} opacity={tokenOpacity} />
+      <circle cx={tokenX} cy={tokenY} r={2.4} fill={accent} opacity={tokenOpacity} />
       {ROADMAP_STATIONS.map((s, idx) => {
         const start = Math.round(s.at * fps);
         const local = spring({
@@ -80,9 +83,6 @@ function RoadmapSvg({ frame, fps, accent, badgeBg }) {
           </g>
         );
       })}
-      <circle cx={tokenX} cy={tokenY} r={12} fill={badgeBg} opacity={0.75 * tokenOpacity} />
-      <circle cx={tokenX} cy={tokenY} r={6.5} fill="#FFFFFF" stroke={accent} strokeWidth={3} opacity={tokenOpacity} />
-      <circle cx={tokenX} cy={tokenY} r={2.4} fill={accent} opacity={tokenOpacity} />
     </svg>
   );
 }
@@ -97,7 +97,7 @@ function IncomeSankeySvg({ frame, fps, accent, badgeBg }) {
     { y: 98, h: 32, label: "الاستثمار", color: "#4F46E5", d: "M 460 72 C 350 72 280 114 142 114", cy: 102 },
   ];
   return (
-    <svg viewBox="0 0 600 165" width="100%" height={158} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 165" width="100%" height={215} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={163} rx={13} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <rect x={460} y={44} width={118} height={56} rx={12} fill={badgeBg} stroke={accent} strokeWidth={2.2} />
       <circle cx={548} cy={72} r={11} fill={accent} opacity={0.16} />
@@ -144,7 +144,7 @@ function AssetsCompareSvg({ frame, fps, accent, badgeBg }) {
     { x: 438, y: 66, c: "#7C3AED", label: "السيولة" },
   ];
   return (
-    <svg viewBox="0 0 600 140" width="100%" height={134} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 140" width="100%" height={190} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={138} rx={13} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <rect x={28} y={28} width={142} height={78} rx={10} fill="#64748B" stroke="#475569" strokeWidth={2} />
       <rect x={42} y={41} width={28} height={22} rx={3} fill="#CBD5E1" />
@@ -188,7 +188,7 @@ const FeatureCard = ({ state, icon, title, body, bullets, accent, duration, comp
       <SurfaceCard
         borderAccent={state?.isActive ? accent : undefined}
         style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
-        padding={compact ? "9px 11px" : "11px 13px"}
+        padding={compact ? "11px 13px" : "12px 14px"}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: compact ? 4 : 6 }}>
           <AnimatedSticker name={icon} size={compact ? 25 : 29} loop={false} delay={stickerDelay} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
@@ -217,7 +217,7 @@ export const Scene01Roadmap = ({ from, duration, totalFrames, fps: fpsProp, foot
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const roadmapState = getCueElementState(frame, fps, duration, cues.roadmapCard || { enterSec: 0.5 });
   const cardStates = getGroupCueStates(frame, fps, duration, cues.summaryCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 20.0 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 19.0 });
   const summaries = [
     { id: "c1", icon: "graduation_cap", title: "خريطة مترابطة", body: "تغطي كل فصول المادة بتسلسل واضح من الأساسيات." },
     { id: "c2", icon: "chart_up", title: "الأسواق والأدوات والعوائد", body: "أذون الخزانة والسندات والأسهم وحسابات المخاطر." },
@@ -233,7 +233,7 @@ export const Scene01Roadmap = ({ from, duration, totalFrames, fps: fpsProp, foot
         </div>
       </CueMotionBox>
       <CueMotionBox state={roadmapState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <div dir="rtl" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, fontFamily: FONT_AR }}>
             <span style={{ fontSize: 15, fontWeight: 900, color: "#0F172A" }}>خريطة كاملة ومترابطة لكل فصول المادة</span>
           </div>
@@ -260,7 +260,7 @@ export const Scene02IncomeFlow = ({ from, duration, totalFrames, fps: fpsProp, f
   const sankeyState = getCueElementState(frame, fps, duration, cues.sankeyCard || { enterSec: 0.5 });
   const ruleState = getCueElementState(frame, fps, duration, cues.incomeRuleCard || { enterSec: 2.5 });
   const compareStates = getGroupCueStates(frame, fps, duration, cues.compareCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 41.5 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 36.5 });
   const cards = [
     {
       id: "saving",
@@ -291,12 +291,12 @@ export const Scene02IncomeFlow = ({ from, duration, totalFrames, fps: fpsProp, f
         <HeroHeader badge="الفصل الأول" title="الدخل والاستهلاك والادخار والاستثمار" subtitle={null} />
       </CueMotionBox>
       <CueMotionBox state={sankeyState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <IncomeSankeySvg frame={frame} fps={fps} accent={palette.accent} badgeBg={palette.badgeBg} />
         </SurfaceCard>
       </CueMotionBox>
       <CueMotionBox state={ruleState}>
-        <SurfaceCard borderAccent={palette.accent} padding="9px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="11px 14px" style={{ direction: "rtl" }}>
           <div style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: 600, color: "#0F172A", lineHeight: 1.55 }}>
             العلاقة بين الدخل والاستهلاك علاقة طردية، لكن الاستهلاك لا يزيد بنفس سرعة زيادة الدخل.
           </div>
@@ -321,7 +321,7 @@ export const Scene03AssetsCompare = ({ from, duration, totalFrames, fps: fpsProp
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.assetsSvgCard || { enterSec: 0.5 });
   const kpiStates = getGroupCueStates(frame, fps, duration, cues.kpiCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 14.0 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 13.5 });
   const kpis = [
     { id: "k1", icon: "scissors", title: "سهولة التجزئة", body: "سهلة التجزئة" },
     { id: "k2", icon: "hourglass", title: "فترة احتفاظ أقصر", body: "فترة الاحتفاظ بها أقصر" },
@@ -334,7 +334,7 @@ export const Scene03AssetsCompare = ({ from, duration, totalFrames, fps: fpsProp
         <HeroHeader badge="مقارنة الأصول" title="الأصول المالية مقابل الأصول المادية" subtitle="لماذا تتفوق الأسهم والسندات في المرونة والسيولة مقارنة بالعقارات؟" />
       </CueMotionBox>
       <CueMotionBox state={svgState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <AssetsCompareSvg frame={frame} fps={fps} accent={palette.accent} badgeBg={palette.badgeBg} />
         </SurfaceCard>
       </CueMotionBox>

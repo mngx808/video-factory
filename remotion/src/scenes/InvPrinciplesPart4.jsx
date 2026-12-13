@@ -25,16 +25,15 @@ const BondInverseScaleSvg = ({ frame, fps, duration, palette }) => {
   const beamRotate = interpolate(
     frame,
     [15 * fps, 21.5 * fps, 27.5 * fps, duration],
-    [0, -10, 10, 10],
+    [0, -8, 8, 8],
     CLAMP
   );
   const badgeOpacity = interpolate(frame, [14.5 * fps, 16 * fps], [0, 1], CLAMP);
-  const sweepX = interpolate(frame, [44 * fps, 50.5 * fps], [30, 560], CLAMP);
-  const sweepOpacity = interpolate(frame, [44 * fps, 45 * fps, 49.5 * fps, 51 * fps], [0, 0.9, 0.9, 0], CLAMP);
+  const borderHighlight = frame >= 44 * fps;
 
   return (
-    <svg viewBox="0 0 600 185" width="100%" height={178} style={{ display: "block" }}>
-      <rect x={1} y={1} width={598} height={183} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
+    <svg viewBox="0 0 600 225" width="100%" height={225} style={{ display: "block", direction: "ltr" }}>
+      <rect x={1} y={1} width={598} height={223} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       <g opacity={badgeOpacity}>
         <rect x={195} y={10} width={210} height={26} rx={13} fill={palette.badgeBg} stroke={palette.accent} strokeWidth={1.5} />
@@ -44,69 +43,49 @@ const BondInverseScaleSvg = ({ frame, fps, duration, palette }) => {
       </g>
 
       {/* Fulcrum */}
-      <polygon points="300,78 286,122 314,122" fill="#CBD5E1" stroke="#64748B" strokeWidth={1.5} />
-      <rect x={265} y={122} width={70} height={8} rx={4} fill="#64748B" />
+      <polygon points="300,66 284,126 316,126" fill="#CBD5E1" stroke="#64748B" strokeWidth={1.5} />
+      <rect x={265} y={126} width={70} height={8} rx={4} fill="#64748B" />
 
       {/* Rotating Beam + Attached Counter-Rotated Pans */}
-      <g transform={`translate(300, 74) rotate(${beamRotate})`}>
+      <g transform={`translate(300, 66) rotate(${beamRotate})`}>
         <line x1={-165} y1={0} x2={165} y2={0} stroke={palette.accent} strokeWidth={8} strokeLinecap="round" />
         <circle cx={0} cy={0} r={9} fill="#FFFFFF" stroke={palette.accent} strokeWidth={3} />
 
         {/* Left Pan (Yield) */}
         <g transform={`translate(-165, 0) rotate(${-beamRotate})`}>
-          <line x1={0} y1={0} x2={0} y2={16} stroke={palette.accent} strokeWidth={2} />
-          <rect x={-58} y={16} width={116} height={28} rx={8} fill="#FFFFFF" stroke={palette.accent} strokeWidth={2} />
-          <text x={0} y={35} fontFamily={FONT_AR} fontSize={13} fontWeight={800} fill={palette.accent} textAnchor="middle">
+          <line x1={0} y1={0} x2={0} y2={12} stroke={palette.accent} strokeWidth={2} />
+          <rect x={-58} y={12} width={116} height={28} rx={8} fill="#FFFFFF" stroke={palette.accent} strokeWidth={2} />
+          <text x={0} y={31} fontFamily={FONT_AR} fontSize={13} fontWeight={800} fill={palette.accent} textAnchor="middle">
             العائد الجاري
           </text>
         </g>
 
         {/* Right Pan (Bond Price) */}
         <g transform={`translate(165, 0) rotate(${-beamRotate})`}>
-          <line x1={0} y1={0} x2={0} y2={16} stroke="#059669" strokeWidth={2} />
-          <rect x={-58} y={16} width={116} height={28} rx={8} fill="#FFFFFF" stroke="#059669" strokeWidth={2} />
-          <text x={0} y={35} fontFamily={FONT_AR} fontSize={13} fontWeight={800} fill="#047857" textAnchor="middle">
+          <line x1={0} y1={0} x2={0} y2={12} stroke="#059669" strokeWidth={2} />
+          <rect x={-58} y={12} width={116} height={28} rx={8} fill="#FFFFFF" stroke="#059669" strokeWidth={2} />
+          <text x={0} y={31} fontFamily={FONT_AR} fontSize={13} fontWeight={800} fill="#047857" textAnchor="middle">
             سعر السند
           </text>
         </g>
       </g>
 
       {/* Bottom Sign-Rule Split Bars (Non-Overlapping Single-Script Nodes) */}
-      <rect x={306} y={142} width={274} height={32} rx={8} fill="#DCFCE7" stroke="#059669" strokeWidth={1.5} />
-      <text x={542} y={163} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#065F46" textAnchor="middle">
-        الاسمية
+      <rect x={306} y={176} width={274} height={34} rx={8} fill="#DCFCE7" stroke="#059669" strokeWidth={borderHighlight ? 2.8 : 1.5} />
+      <text x={458} y={198} fontFamily={FONT_AR} fontSize={11.5} fontWeight={800} fill="#065F46" textAnchor="middle">
+        الاسمية أكبر من السوقية · ربح رأسمالي
       </text>
-      <text x={505} y={163} fontFamily={FONT_MONO} fontSize={13} fontWeight={900} fill="#059669" textAnchor="middle">
-        &gt;
-      </text>
-      <text x={464} y={163} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#065F46" textAnchor="middle">
-        السوقية
-      </text>
-      <text x={372} y={163} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#047857" textAnchor="middle">
-        ربح رأسمالي
-      </text>
-      <text x={324} y={163} fontFamily={FONT_MONO} fontSize={12} fontWeight={900} fill="#059669" textAnchor="middle">
+      <text x={326} y={198} fontFamily={FONT_MONO} fontSize={12} fontWeight={900} fill="#059669" textAnchor="middle">
         (+)
       </text>
 
-      <rect x={20} y={142} width={274} height={32} rx={8} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1.5} />
-      <text x={256} y={163} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#991B1B" textAnchor="middle">
-        الاسمية
+      <rect x={20} y={176} width={274} height={34} rx={8} fill="#FEE2E2" stroke="#DC2626" strokeWidth={borderHighlight ? 2.8 : 1.5} />
+      <text x={172} y={198} fontFamily={FONT_AR} fontSize={11.5} fontWeight={800} fill="#991B1B" textAnchor="middle">
+        الاسمية أصغر من السوقية · خسارة رأسمالية
       </text>
-      <text x={219} y={163} fontFamily={FONT_MONO} fontSize={13} fontWeight={900} fill="#DC2626" textAnchor="middle">
-        &lt;
-      </text>
-      <text x={178} y={163} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#991B1B" textAnchor="middle">
-        السوقية
-      </text>
-      <text x={88} y={163} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#B91C1C" textAnchor="middle">
-        خسارة رأسمالية
-      </text>
-      <text x={36} y={163} fontFamily={FONT_MONO} fontSize={12} fontWeight={900} fill="#DC2626" textAnchor="middle">
+      <text x={40} y={198} fontFamily={FONT_MONO} fontSize={12} fontWeight={900} fill="#DC2626" textAnchor="middle">
         (−)
       </text>
-
-      <rect x={sweepX - 3} y={142} width={6} height={32} rx={3} fill={palette.accent} opacity={sweepOpacity} />
     </svg>
   );
 };
@@ -127,18 +106,14 @@ export const Scene09BondsYtm = ({
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.bondScaleSvgCard || { enterSec: 0.5 });
   const cardStates = getGroupCueStates(frame, fps, duration, cues.bondCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 44.5 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 42.0 });
 
   const cards = [
     {
       id: "currentYield",
       sticker: "balance_scale",
       title: "العائد السنوي الجاري",
-      body: (
-        <>
-          الفوائد السنوية <Ltr>÷</Ltr> سعر السند في السوق (كلما ارتفع السعر انخفض العائد والعكس).
-        </>
-      ),
+      body: "الفوائد السنوية ÷ سعر السند في السوق (كلما ارتفع السعر انخفض العائد والعكس).",
     },
     {
       id: "ytmCard",
@@ -146,7 +121,7 @@ export const Scene09BondsYtm = ({
       title: "العائد حتى تاريخ الاستحقاق",
       body: (
         <>
-          الكوبون السنوي <Ltr>±</Ltr> متوسط الأرباح أو الخسائر الرأسمالية السنوية <Ltr>÷</Ltr> متوسط الاستثمار <Ltr>(</Ltr>الاسمية <Ltr>+</Ltr> السوقية<Ltr>) ÷ 2</Ltr>.
+          الكوبون السنوي ± متوسط الأرباح أو الخسائر الرأسمالية السنوية ÷ متوسط الاستثمار (الاسمية + السوقية) ÷ <Ltr>2</Ltr>.
         </>
       ),
     },
@@ -179,7 +154,7 @@ export const Scene09BondsYtm = ({
       </CueMotionBox>
 
       <CueMotionBox state={svgState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <BondInverseScaleSvg frame={frame} fps={fps} duration={duration} palette={palette} />
         </SurfaceCard>
       </CueMotionBox>
@@ -191,7 +166,7 @@ export const Scene09BondsYtm = ({
             <CueMotionBox key={c.id} state={st}>
               <SurfaceCard
                 borderAccent={st?.isActive ? palette.accent : `${palette.accent}55`}
-                padding="10px 12px"
+                padding="12px 14px"
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>
@@ -242,7 +217,7 @@ const RisksFisherDiscountSvg = ({ frame, fps, palette }) => {
   const a3 = interpolate(frame, [49 * fps, 53 * fps], [0, 1], CLAMP);
 
   return (
-    <svg viewBox="0 0 600 198" width="100%" height={186} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 198" width="100%" height={230} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       {/* Top Classification Tree */}
@@ -317,12 +292,12 @@ const RisksFisherDiscountSvg = ({ frame, fps, palette }) => {
           { y: 140, prog: a2, label: "كوبون" },
           { y: 168, prog: a3, label: "كوبون والاسمية" },
         ].map((row, idx) => {
-          const xEnd = 200 - 82 * row.prog;
+          const xEnd = 182 - 66 * row.prog;
           return (
             <g key={idx}>
-              <line x1={202} y1={row.y} x2={xEnd} y2={row.y} stroke="#0284C7" strokeWidth={2.2} strokeLinecap="round" />
+              <line x1={182} y1={row.y} x2={xEnd} y2={row.y} stroke="#0284C7" strokeWidth={2.2} strokeLinecap="round" />
               <polygon points={`${xEnd},${row.y} ${xEnd + 8},${row.y - 4} ${xEnd + 8},${row.y + 4}`} fill="#0284C7" opacity={row.prog > 0.1 ? 1 : 0} />
-              <text x={244} y={row.y + 4} fontFamily={FONT_AR} fontSize={11} fontWeight={700} fill="#334155" textAnchor="middle">
+              <text x={242} y={row.y + 4} fontFamily={FONT_AR} fontSize={11} fontWeight={700} fill="#334155" textAnchor="middle">
                 {row.label}
               </text>
             </g>
@@ -349,7 +324,7 @@ export const Scene10InvestmentRisks = ({
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.risksSvgCard || { enterSec: 0.5 });
   const cardStates = getGroupCueStates(frame, fps, duration, cues.riskCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 55.0 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 52.0 });
 
   const cards = [
     {
@@ -393,7 +368,7 @@ export const Scene10InvestmentRisks = ({
       </CueMotionBox>
 
       <CueMotionBox state={svgState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <RisksFisherDiscountSvg frame={frame} fps={fps} palette={palette} />
         </SurfaceCard>
       </CueMotionBox>
@@ -405,7 +380,7 @@ export const Scene10InvestmentRisks = ({
             <CueMotionBox key={c.id} state={st}>
               <SurfaceCard
                 borderAccent={st?.isActive ? palette.accent : `${palette.accent}55`}
-                padding="10px 12px"
+                padding="12px 14px"
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>

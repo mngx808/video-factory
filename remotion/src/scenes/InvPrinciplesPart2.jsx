@@ -34,7 +34,7 @@ function MarketsTreeSvg({ frame, fps, accent }) {
   const optionOn = frame >= fps * 40;
 
   return (
-    <svg viewBox="0 0 600 198" width="100%" height={184} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 198" width="100%" height={220} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       <rect x={220} y={10} width={160} height={32} rx={9} fill="#0284C7" />
@@ -112,7 +112,8 @@ export const Scene04MarketsTree = ({ from, duration, totalFrames, fps: fpsProp, 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const treeState = getCueElementState(frame, fps, duration, cues.marketsTreeCard || { enterSec: 0.5 });
   const branchStates = getGroupCueStates(frame, fps, duration, cues.marketBranches || [], { activeScale: 1.02 });
-  const effState = getCueElementState(frame, fps, duration, cues.efficientMarketCard || { enterSec: 46.0 });
+  const effState = getCueElementState(frame, fps, duration, cues.efficientMarketCard || { enterSec: 30.0 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 48.0 });
 
   const branches = [
     {
@@ -156,7 +157,7 @@ export const Scene04MarketsTree = ({ from, duration, totalFrames, fps: fpsProp, 
       </CueMotionBox>
 
       <CueMotionBox state={treeState}>
-        <SurfaceCard borderAccent={palette.accent} padding="8px 10px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
           <MarketsTreeSvg frame={frame} fps={fps} accent={palette.accent} />
         </SurfaceCard>
       </CueMotionBox>
@@ -167,7 +168,7 @@ export const Scene04MarketsTree = ({ from, duration, totalFrames, fps: fpsProp, 
           return (
             <CueMotionBox key={b.id} state={st}>
               <SurfaceCard
-                padding="10px 12px"
+                padding="11px 13px"
                 borderAccent={st?.isActive ? palette.accent : `${palette.accent}55`}
                 bg={palette.bgTint}
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
@@ -195,7 +196,7 @@ export const Scene04MarketsTree = ({ from, duration, totalFrames, fps: fpsProp, 
       </div>
 
       <CueMotionBox state={effState}>
-        <SurfaceCard borderAccent={palette.accent} bg={palette.bgTint} padding="10px 13px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} bg={palette.bgTint} padding="11px 13px" style={{ direction: "rtl" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <AnimatedSticker
@@ -217,13 +218,20 @@ export const Scene04MarketsTree = ({ from, duration, totalFrames, fps: fpsProp, 
           </div>
         </SurfaceCard>
       </CueMotionBox>
+
+      <CueCalloutBanner
+        state={calloutState}
+        icon="🏛️"
+        title="السوق المالي الكفء يعكس كل المعلومات المتاحة دون احتكار"
+        pill={<CalmBadge label="السوق الكفء" accent={palette.accent} bg={palette.badgeBg} />}
+      />
     </V3SceneShell>
   );
 };
 
 function TBillCalcSvg({ frame, fps }) {
-  const barFull = interpolate(frame, [fps * 26, fps * 33], [0, 290], CLAMP);
-  const barBuy = interpolate(frame, [fps * 26, fps * 33], [0, 281], CLAMP);
+  const barFull = interpolate(frame, [fps * 26, fps * 33], [0, 280], CLAMP);
+  const barBuy = interpolate(frame, [fps * 26, fps * 33], [0, 271], CLAMP);
   const gapOpacity = interpolate(frame, [fps * 30, fps * 34], [0, 1], CLAMP);
   const gauge1 = interpolate(frame, [fps * 31, fps * 41], [0, 1], CLAMP);
   const gauge2 = interpolate(frame, [fps * 42, fps * 51], [0, 1], CLAMP);
@@ -233,46 +241,46 @@ function TBillCalcSvg({ frame, fps }) {
   const offset2 = arcDash * (1 - gauge2 * 0.7);
 
   return (
-    <svg viewBox="0 0 600 185" width="100%" height={176} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 185" width="100%" height={215} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={183} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       {/* Nominal Bar */}
-      <text x={576} y={32} fontFamily={FONT_AR} fontSize={12.5} fontWeight={800} fill="#0F172A" textAnchor="end">
+      <text x={448} y={32} fontFamily={FONT_AR} fontSize={12.5} fontWeight={800} fill="#0F172A" textAnchor="start">
         القيمة الاسمية
       </text>
-      <rect x={150} y={18} width={290} height={18} rx={6} fill="#E2E8F0" />
-      <rect x={150} y={18} width={barFull} height={18} rx={6} fill="#0284C7" />
-      <text x={136} y={32} fontFamily={FONT_MONO} fontSize={13} fontWeight={800} fill="#0369A1" textAnchor="end">
+      <rect x={155} y={18} width={280} height={18} rx={6} fill="#E2E8F0" />
+      <rect x={155} y={18} width={barFull} height={18} rx={6} fill="#0284C7" />
+      <text x={144} y={32} fontFamily={FONT_MONO} fontSize={13} fontWeight={800} fill="#0369A1" textAnchor="end">
         100
       </text>
-      <text x={72} y={32} fontFamily={FONT_AR} fontSize={11.5} fontWeight={700} fill="#475569" textAnchor="end">
+      <text x={96} y={32} fontFamily={FONT_AR} fontSize={11.5} fontWeight={700} fill="#475569" textAnchor="end">
         مليون
       </text>
 
       {/* Purchase Bar */}
-      <text x={576} y={62} fontFamily={FONT_AR} fontSize={12.5} fontWeight={800} fill="#0F172A" textAnchor="end">
+      <text x={448} y={62} fontFamily={FONT_AR} fontSize={12.5} fontWeight={800} fill="#0F172A" textAnchor="start">
         ثمن الشراء
       </text>
-      <rect x={150} y={48} width={290} height={18} rx={6} fill="#E2E8F0" />
-      <rect x={150} y={48} width={barBuy} height={18} rx={6} fill="#F59E0B" />
-      <rect x={431} y={48} width={9} height={18} rx={3} fill="#DC2626" opacity={gapOpacity} />
-      <text x={136} y={62} fontFamily={FONT_MONO} fontSize={13} fontWeight={800} fill="#B45309" textAnchor="end">
+      <rect x={155} y={48} width={280} height={18} rx={6} fill="#E2E8F0" />
+      <rect x={155} y={48} width={barBuy} height={18} rx={6} fill="#F59E0B" />
+      <rect x={426} y={48} width={9} height={18} rx={3} fill="#DC2626" opacity={gapOpacity} />
+      <text x={144} y={62} fontFamily={FONT_MONO} fontSize={13} fontWeight={800} fill="#B45309" textAnchor="end">
         97
       </text>
-      <text x={72} y={62} fontFamily={FONT_AR} fontSize={11.5} fontWeight={700} fill="#475569" textAnchor="end">
+      <text x={96} y={62} fontFamily={FONT_AR} fontSize={11.5} fontWeight={700} fill="#475569" textAnchor="end">
         مليون
       </text>
 
       {/* Discount Badge */}
       <g opacity={gapOpacity}>
-        <rect x={210} y={74} width={180} height={22} rx={11} fill="#FEF2F2" stroke="#DC2626" strokeWidth={1.2} />
-        <text x={335} y={89} fontFamily={FONT_AR} fontSize={11.5} fontWeight={800} fill="#B91C1C" textAnchor="middle">
-          خصم الفرق:
+        <rect x={208} y={74} width={184} height={22} rx={11} fill="#FEF2F2" stroke="#DC2626" strokeWidth={1.2} />
+        <text x={342} y={89} fontFamily={FONT_AR} fontSize={11.5} fontWeight={800} fill="#B91C1C" textAnchor="middle">
+          خصم الفرق
         </text>
-        <text x={274} y={89} fontFamily={FONT_MONO} fontSize={12} fontWeight={900} fill="#DC2626" textAnchor="middle">
+        <text x={280} y={89} fontFamily={FONT_MONO} fontSize={12} fontWeight={900} fill="#DC2626" textAnchor="middle">
           3
         </text>
-        <text x={242} y={89} fontFamily={FONT_AR} fontSize={11} fontWeight={700} fill="#B91C1C" textAnchor="middle">
+        <text x={244} y={89} fontFamily={FONT_AR} fontSize={11} fontWeight={700} fill="#B91C1C" textAnchor="middle">
           مليون
         </text>
       </g>
@@ -331,9 +339,9 @@ export const Scene05TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const diagramState = getCueElementState(frame, fps, duration, cues.tbillDiagramCard || { enterSec: 0.5 });
-  const formulaState = getCueElementState(frame, fps, duration, cues.formulaCard || { enterSec: 12.5 });
+  const formulaState = getCueElementState(frame, fps, duration, cues.formulaCard || { enterSec: 11.0 });
   const exampleStates = getGroupCueStates(frame, fps, duration, cues.exampleCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 46.5 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 43.0 });
 
   const examples = [
     {
@@ -393,16 +401,15 @@ export const Scene05TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
       </CueMotionBox>
 
       <CueMotionBox state={diagramState}>
-        <SurfaceCard borderAccent={palette.accent} padding="8px 10px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
           <TBillCalcSvg frame={frame} fps={fps} />
         </SurfaceCard>
       </CueMotionBox>
 
       <CueMotionBox state={formulaState}>
-        <SurfaceCard padding="8px 12px" bg={palette.bgTint} borderAccent={`${palette.accent}66`} style={{ direction: "rtl", textAlign: "center" }}>
-          <div style={{ fontFamily: FONT_AR, fontSize: 13, fontWeight: 700, color: "#0F172A", lineHeight: 1.55 }}>
-            نسبة العائد <Ltr>=</Ltr> <Ltr>(</Ltr>القيمة الاسمية <Ltr>−</Ltr> ثمن الشراء<Ltr>)</Ltr> <Ltr>÷</Ltr> القيمة الاسمية <Ltr>×</Ltr> <Ltr>(</Ltr>
-            <Ltr>12</Ltr> أو <Ltr>360 ÷</Ltr> فترة الاستحقاق<Ltr>)</Ltr>
+        <SurfaceCard padding="10px 14px" bg={palette.bgTint} borderAccent={`${palette.accent}66`} style={{ direction: "rtl", textAlign: "center" }}>
+          <div style={{ fontFamily: FONT_AR, fontSize: 13.2, fontWeight: 700, color: "#0F172A", lineHeight: 1.55 }}>
+            نسبة العائد = (القيمة الاسمية − ثمن الشراء) ÷ القيمة الاسمية × (<Ltr>12</Ltr> أو <Ltr>360</Ltr> ÷ فترة الاستحقاق)
           </div>
         </SurfaceCard>
       </CueMotionBox>
@@ -413,7 +420,7 @@ export const Scene05TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
           return (
             <CueMotionBox key={ex.id} state={st}>
               <SurfaceCard
-                padding="9px 12px"
+                padding="11px 13px"
                 borderAccent={st?.isActive ? palette.accent : `${palette.accent}55`}
                 bg={palette.bgTint}
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
@@ -464,7 +471,7 @@ function RiskReturnGaugeSvg({ frame, fps }) {
   ];
 
   return (
-    <svg viewBox="0 0 600 154" width="100%" height={146} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 154" width="100%" height={195} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={152} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <path d="M 500 122 L 100 34" fill="none" stroke="#CBD5E1" strokeWidth={7} strokeLinecap="round" opacity={0.4} />
       <path
@@ -491,10 +498,10 @@ function RiskReturnGaugeSvg({ frame, fps }) {
 
       <circle cx={sliderX} cy={sliderY} r={12} fill="#0284C7" opacity={0.22} />
       <circle cx={sliderX} cy={sliderY} r={6} fill="#FFFFFF" stroke="#0284C7" strokeWidth={3} />
-      <text x={552} y={142} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#059669" textAnchor="end">
+      <text x={572} y={142} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#059669" textAnchor="end">
         مخاطرة وعائد أقل
       </text>
-      <text x={48} y={142} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#DC2626" textAnchor="start">
+      <text x={28} y={142} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#DC2626" textAnchor="start">
         مخاطرة وعائد أعلى
       </text>
     </svg>
@@ -512,6 +519,7 @@ export const Scene06SecuritiesGauge = ({ from, duration, totalFrames, fps: fpsPr
   const gaugeState = getCueElementState(frame, fps, duration, cues.gaugeCard || { enterSec: 0.5 });
   const secStates = getGroupCueStates(frame, fps, duration, cues.securitiesCards || [], { activeScale: 1.02 });
   const toolStates = getGroupCueStates(frame, fps, duration, cues.modernTools || [], { activeScale: 1.02 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 44.0 });
 
   const secCards = [
     {
@@ -584,7 +592,7 @@ export const Scene06SecuritiesGauge = ({ from, duration, totalFrames, fps: fpsPr
       </CueMotionBox>
 
       <CueMotionBox state={gaugeState}>
-        <SurfaceCard borderAccent={palette.accent} padding="8px 10px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
           <RiskReturnGaugeSvg frame={frame} fps={fps} />
         </SurfaceCard>
       </CueMotionBox>
@@ -595,7 +603,7 @@ export const Scene06SecuritiesGauge = ({ from, duration, totalFrames, fps: fpsPr
           return (
             <CueMotionBox key={sc.id} state={st}>
               <SurfaceCard
-                padding="9px 12px"
+                padding="10px 12px"
                 borderAccent={st?.isActive ? palette.accent : `${palette.accent}55`}
                 bg={palette.bgTint}
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
@@ -628,7 +636,7 @@ export const Scene06SecuritiesGauge = ({ from, duration, totalFrames, fps: fpsPr
           return (
             <CueMotionBox key={tl.id} state={st}>
               <SurfaceCard
-                padding="8px 10px"
+                padding="9px 11px"
                 borderAccent={st?.isActive ? palette.accent : `${palette.accent}55`}
                 bg="#FFFFFF"
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
@@ -654,6 +662,13 @@ export const Scene06SecuritiesGauge = ({ from, duration, totalFrames, fps: fpsPr
           );
         })}
       </div>
+
+      <CueCalloutBanner
+        state={calloutState}
+        icon="📊"
+        title="تتنوع الصكوك والأدوات الحديثة بين الأمان والسيولة والعائد الأعلى"
+        pill={<CalmBadge label="الأدوات المالية" accent={palette.accent} bg={palette.badgeBg} />}
+      />
     </V3SceneShell>
   );
 };

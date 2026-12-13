@@ -38,7 +38,7 @@ const OptionsDecisionSvg = ({ frame, fps }) => {
   const putActive = frame >= fps * 26;
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={192} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 205" width="100%" height={230} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       <rect x={232} y={10} width={136} height={32} rx={9} fill="#334155" />
@@ -57,10 +57,10 @@ const OptionsDecisionSvg = ({ frame, fps }) => {
       <text x={449} y={76} fontFamily={FONT_AR} fontSize={13.5} fontWeight={900} fill="#047857" textAnchor="middle">
         حق الشراء
       </text>
-      <text x={548} y={96} fontFamily={FONT_AR} fontSize={11.5} fontWeight={700} fill="#475569" textAnchor="end">
+      <text x={556} y={96} fontFamily={FONT_AR} fontSize={11.5} fontWeight={700} fill="#475569" textAnchor="end">
         الأسهم
       </text>
-      <text x={352} y={96} fontFamily={FONT_MONO} fontSize={12} fontWeight={700} fill="#0F172A" textAnchor="start">
+      <text x={342} y={96} fontFamily={FONT_MONO} fontSize={12} fontWeight={700} fill="#0F172A" textAnchor="start">
         900
       </text>
       <rect x={342} y={104} width={214} height={13} rx={6.5} fill="#E2E8F0" />
@@ -73,7 +73,7 @@ const OptionsDecisionSvg = ({ frame, fps }) => {
       </text>
       <rect x={356} y={150} width={186} height={28} rx={9} fill="#D1FAE5" stroke="#059669" strokeWidth={1.5} />
       <text x={449} y={169} fontFamily={FONT_AR} fontSize={12.5} fontWeight={800} fill="#065F46" textAnchor="middle">
-        ننصح بالممارسة ✓
+        ننصح بالممارسة
       </text>
 
       {/* Left Branch: Put Option */}
@@ -82,18 +82,18 @@ const OptionsDecisionSvg = ({ frame, fps }) => {
         حق البيع
       </text>
 
-      <text x={262} y={95} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#334155" textAnchor="end">
+      <text x={216} y={95} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#334155" textAnchor="start">
         ممارسة
       </text>
-      <rect x={95} y={85} width={118 * putBar} height={11} rx={5.5} fill="#64748B" />
+      <rect x={96} y={85} width={101 * putBar} height={11} rx={5.5} fill="#64748B" />
       <text x={88} y={95} fontFamily={FONT_MONO} fontSize={11} fontWeight={700} fill="#334155" textAnchor="end">
         900
       </text>
 
-      <text x={262} y={113} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#B45309" textAnchor="end">
+      <text x={216} y={113} fontFamily={FONT_AR} fontSize={10.5} fontWeight={700} fill="#B45309" textAnchor="start">
         السوق
       </text>
-      <rect x={95} y={103} width={132 * putBar} height={11} rx={5.5} fill="#F59E0B" />
+      <rect x={96} y={103} width={112 * putBar} height={11} rx={5.5} fill="#F59E0B" />
       <text x={88} y={113} fontFamily={FONT_MONO} fontSize={11} fontWeight={700} fill="#B45309" textAnchor="end">
         1,000
       </text>
@@ -108,7 +108,7 @@ const OptionsDecisionSvg = ({ frame, fps }) => {
       </text>
       <rect x={58} y={152} width={186} height={28} rx={9} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1.5} />
       <text x={151} y={171} fontFamily={FONT_AR} fontSize={12.5} fontWeight={800} fill="#991B1B" textAnchor="middle">
-        لا ننصح بالممارسة ✗
+        لا ننصح بالممارسة
       </text>
     </svg>
   );
@@ -130,7 +130,7 @@ export const Scene07OptionsDecision = ({
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.optionsSvgCard || { enterSec: 0.5 });
   const cardStates = getGroupCueStates(frame, fps, duration, cues.optionCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 42.0 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 40.0 });
 
   const cards = [
     {
@@ -194,7 +194,7 @@ export const Scene07OptionsDecision = ({
       </CueMotionBox>
 
       <CueMotionBox state={svgState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <OptionsDecisionSvg frame={frame} fps={fps} />
         </SurfaceCard>
       </CueMotionBox>
@@ -206,7 +206,7 @@ export const Scene07OptionsDecision = ({
             <CueMotionBox key={c.id} state={st}>
               <SurfaceCard
                 borderAccent={st?.isActive ? c.border : `${c.border}66`}
-                padding="10px 12px"
+                padding="12px 14px"
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>
@@ -254,7 +254,7 @@ const StockSplitGordonSvg = ({ frame, fps }) => {
   ];
 
   return (
-    <svg viewBox="0 0 600 198" width="100%" height={186} style={{ display: "block" }}>
+    <svg viewBox="0 0 600 198" width="100%" height={230} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <line x1={300} y1={14} x2={300} y2={184} stroke="#CBD5E1" strokeWidth={1.5} strokeDasharray="4 4" />
 
@@ -267,17 +267,17 @@ const StockSplitGordonSvg = ({ frame, fps }) => {
         سهم
       </text>
 
-      <rect x={322} y={18} width={132} height={26} rx={13} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.5} />
-      <text x={422} y={35} fontFamily={FONT_AR} fontSize={11.5} fontWeight={800} fill="#0284C7" textAnchor="middle">
+      <rect x={312} y={18} width={148} height={26} rx={13} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.5} />
+      <text x={426} y={35} fontFamily={FONT_AR} fontSize={11.5} fontWeight={800} fill="#0284C7" textAnchor="middle">
         تجزئة
       </text>
-      <text x={374} y={35} fontFamily={FONT_MONO} fontSize={12} fontWeight={800} fill="#0F172A" textAnchor="middle">
+      <text x={392} y={35} fontFamily={FONT_MONO} fontSize={12} fontWeight={800} fill="#0F172A" textAnchor="middle">
         3
       </text>
-      <text x={356} y={35} fontFamily={FONT_AR} fontSize={11} fontWeight={700} fill="#475569" textAnchor="middle">
-        لـ
+      <text x={362} y={35} fontFamily={FONT_AR} fontSize={11} fontWeight={700} fill="#475569" textAnchor="middle">
+        مقابل
       </text>
-      <text x={338} y={35} fontFamily={FONT_MONO} fontSize={12} fontWeight={800} fill="#0F172A" textAnchor="middle">
+      <text x={330} y={35} fontFamily={FONT_MONO} fontSize={12} fontWeight={800} fill="#0F172A" textAnchor="middle">
         1
       </text>
 
@@ -303,7 +303,7 @@ const StockSplitGordonSvg = ({ frame, fps }) => {
 
       <rect x={322} y={110} width={254} height={26} rx={7} fill="#DBEAFE" stroke="#0284C7" strokeWidth={1.5} opacity={splitProgress} />
       <text x={498} y={128} fontFamily={FONT_AR} fontSize={12} fontWeight={800} fill="#0F172A" textAnchor="middle">
-        الإجمالي الفوري:
+        الإجمالي الفوري
       </text>
       <text x={402} y={128} fontFamily={FONT_MONO} fontSize={13.5} fontWeight={900} fill="#0369A1" textAnchor="middle">
         6,000
@@ -379,7 +379,7 @@ export const Scene08StocksGordon = ({
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.stocksGordonSvgCard || { enterSec: 0.5 });
   const cardStates = getGroupCueStates(frame, fps, duration, cues.formulaCards || [], { activeScale: 1.02 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 55.0 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 52.0 });
 
   const cards = [
     {
@@ -435,7 +435,7 @@ export const Scene08StocksGordon = ({
       </CueMotionBox>
 
       <CueMotionBox state={svgState}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" style={{ direction: "rtl" }}>
+        <SurfaceCard borderAccent={palette.accent} padding="12px 14px" style={{ direction: "rtl" }}>
           <StockSplitGordonSvg frame={frame} fps={fps} />
         </SurfaceCard>
       </CueMotionBox>
@@ -447,7 +447,7 @@ export const Scene08StocksGordon = ({
             <CueMotionBox key={c.id} state={st}>
               <SurfaceCard
                 borderAccent={st?.isActive ? c.border : `${c.border}66`}
-                padding="10px 12px"
+                padding="12px 14px"
                 style={{ direction: "rtl", height: "100%", boxSizing: "border-box" }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>
