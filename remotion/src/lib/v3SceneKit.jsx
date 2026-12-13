@@ -922,7 +922,7 @@ export const V3QuizQuestionWrapper = ({
             <div style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 10 }}>
               <div style={{ position: "relative", width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", pointerEvents: "none" }}>
-                  <ConfettiBurst triggerFrame={revealFrame} durationFrames={30} spread={95} seed={item.id * 17 + 7} />
+                  <ConfettiBurst triggerFrame={revealFrame} durationFrames={30} spread={95} seed={(Number(item.id) || 1) * 17 + 7} />
                 </div>
                 <AnimatedSticker
                   name="check_mark"
@@ -1078,9 +1078,9 @@ export const V3QuizIntroWrapper = ({
             {categories.map((c, idx) => {
               const catEnter = (cues && cues[c.key] && cues[c.key].enterSec) ?? firstCatEnter + idx * 1.2;
               const cSt = getBeatState(frame, fps, catEnter, endSec, { enterDistance: 16, exitFrames: 8 });
-              if (!cSt.visible) return <div key={c.title} />;
+              if (!cSt.visible) return <div key={c.key || idx} />;
               return (
-                <BeatLayer key={c.title} state={cSt}>
+                <BeatLayer key={c.key || idx} state={cSt}>
                   <SurfaceCard
                     borderAccent={c.col}
                     bg={c.bg}

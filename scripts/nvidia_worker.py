@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 import difflib
 import importlib.util
 import json
@@ -883,7 +884,7 @@ class NvidiaNIMClient:
 
     def chat(
         self,
-        messages: list[dict[str, str]],
+        messages: list[dict[str, Any]],
         model_chain: Sequence[str],
         temperature: float = 0.2,
         max_tokens: int = 8192,
@@ -1347,6 +1348,24 @@ class AutomatedGate:
                 f"[line {line_no}] Non-string JSX passed to sectionTitle/lessonLabel causes [object Object] header bug; pass a plain string."
             )
 
+        for m in re.finditer(r"<tspan\b[^>]*\bdirection\b", cleaned):
+            line_no = cleaned[: m.start()].count("\n") + 1
+            errors.append(
+                f"[line {line_no}] Forbidden <tspan direction=...> inside SVG causes glyph overlap in Chromium; keep SVG <text> single-script and place mixed RTL+LTR titles in HTML <div> above <svg>."
+            )
+
+        for svg_m in re.finditer(r"<svg\b[^>]*>([\s\S]*?)</svg>", cleaned):
+            svg_body = svg_m.group(1)
+            svg_base = svg_m.start(1)
+            for txt_m in re.finditer(r"<text\b[^>]*>([\s\S]*?)</text>", svg_body):
+                inner_no_tags = re.sub(r"<[^>]+>", " ", txt_m.group(1))
+                literal_txt = re.sub(r"\{[A-Za-z_][\w.]*\}", " ", inner_no_tags)
+                if re.search(r"[\u0600-\u06FF]", literal_txt) and re.search(r"[A-Za-z]", literal_txt):
+                    line_no = cleaned[: svg_base + txt_m.start()].count("\n") + 1
+                    errors.append(
+                        f"[line {line_no}] Mixed Arabic+Latin inside a single SVG <text> causes overlapping glyphs in Chromium; place mixed titles in an HTML <div dir=\"rtl\"> above <svg> and keep every SVG <text> strictly single-script."
+                    )
+
         if not re.search(r"\bexport\s+(?:default|const|function|class|\{)", cleaned):
             errors.append("JSX module must contain at least one 'export' declaration.")
 
@@ -1526,15 +1545,16 @@ class IsolatedWorkerRunner:
             )
         if is_jsx_target and (self.profile == "video" or gate_name in ("v3_jsx", "ts")):
             parts.append(
-                "AUDIO-TO-SLIDE SYNC (SINGLE SOURCE OF TRUTH):\n"
-                "- Strictly match every on-screen title, bullet, code snippet, callout, and quiz answer to the provided TTS narration script.\n"
+                "AUDIO-TO-SLIDE SYNC (SINGLE SOURCE OF TRUTH — VERBATIM LOCK):\n"
+                "- 100% VERBATIM SPOKEN = WRITTEN IDENTITY: EVERY visible headline, card title, SVG label/example, code variable/value, callout, and quiz item MUST match the exact spoken TTS narration and examples verbatim. NEVER invent unrelated names/examples not spoken in the audio, and NEVER paraphrase away from the script.\n"
                 "- Align scene durations, element enterSec/startSec/endSec timestamps, and any on-screen total duration labels strictly to the real audio lengths in the provided audio_manifest.json / timings.json.\n"
                 "- Pass PLAIN STRINGS ONLY to `sectionTitle` and `lessonLabel` (NEVER JSX like `<Ltr>` or `<>` — avoids `[object Object]` header bugs)."
             )
             parts.append(
-                "RICH ANIMATED VISUALS (MANDATORY):\n"
-                "- Include custom animated inline `<svg>` diagrams and visual metaphors inside every content scene directly tied to the spoken narration beats (driven by clamped `interpolate`).\n"
-                "- Avoid rigid repetitive text-only cards and keep blank whitespace strictly under 35% of the frame."
+                "FIXED VISUAL TEMPLATE & ZERO OVERLAP (MANDATORY):\n"
+                "- Preserve the proven V3 layout (`V3SceneShell`, `HeroHeader` + corner sticker <= 44px, `SurfaceCard` animated inline `<svg>`, 2-column feature cards, `CueCalloutBanner`, and `Scene04QuizBank` with all 4 quiz `<Audio>` tracks).\n"
+                "- Place mixed Arabic+English titles in an HTML `<div dir=\"rtl\">` ABOVE `<svg>`, and keep EVERY `<svg><text>` strictly SINGLE-SCRIPT (NO mixed Arabic+Latin inside one `<text>` and NO `<tspan direction=...>`).\n"
+                "- NEVER draw scanner circles/shapes over text, keep SVG bars/labels cleanly inside `viewBox`, keep vertical content compact (`<= 680px`) above the footer, and keep blank whitespace under 35%."
             )
             parts.append(
                 "ANIMATION POLISH (MANDATORY):\n"
@@ -1641,11 +1661,12 @@ class IsolatedWorkerRunner:
         if self.profile == "video" and target.suffix.lower() in (".jsx", ".tsx"):
             sys_prompt += (
                 "AUDIO-VISUAL SYNC REJECTION GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
-                "any .jsx/.tsx where on-screen titles, bullets, code snippets, callouts, quiz answers, or on-screen total duration labels "
-                "do NOT match the spoken TTS narration script, OR where scene durations / element timestamps "
+                "any .jsx/.tsx where on-screen titles, bullets, SVG labels/examples, code snippets, callouts, quiz answers, or on-screen total duration labels "
+                "do NOT match the spoken TTS narration script verbatim (including invented names/examples not in the audio), OR where scene durations / element timestamps "
                 "(enterSec/startSec/endSec) do NOT match the provided per-scene audio durations (audio_manifest.json / timings JSON).\n"
-                "VISUAL RICHNESS & HEADER SAFETY GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
+                "VISUAL RICHNESS & ZERO OVERLAP GATE (MANDATORY): REJECT (return verdict \"REQUEST_CHANGES\") "
                 "any .jsx/.tsx that passes non-string JSX (e.g. `<Ltr>` or `<>`) to `sectionTitle` or `lessonLabel` (causes `[object Object]`), "
+                "mixes Arabic+Latin inside a single SVG `<text>` or uses `<tspan direction=...>` (causes word overlap), draws shapes/circles on top of text, overflows `720x900` vertical space, "
                 "uses rigid repetitive text-only cards, leaves > 35% blank whitespace, or lacks custom animated inline SVG (`<svg>`) diagrams tied directly to spoken beats.\n"
                 "ANIMATION POLISH CHECK: Verify smooth spring/easing transitions (getExitMotion, TransitionSeries + getExplainerTransition, clamped interpolate) with NO abrupt hard cuts; reject abrupt cuts.\n"
             )
@@ -2190,6 +2211,277 @@ def format_concise_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+_CLIP_ORDER: dict[str, int] = {
+    "scene1": 1,
+    "scene2": 2,
+    "scene3": 3,
+    "quiz_intro": 4,
+    "quiz_q1": 5,
+    "quiz_a1": 6,
+}
+
+
+def _extract_script_and_manifest(
+    context_files: Sequence[Path],
+) -> tuple[dict[str, str], dict[str, float]]:
+    """Load clip_id -> expected Arabic text and clip_id -> duration_sec from context JSONs."""
+    scripts: dict[str, str] = {}
+    durations: dict[str, float] = {}
+    for cf in context_files:
+        if not cf.is_file() or cf.suffix.lower() != ".json":
+            continue
+        try:
+            data = json.loads(cf.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            continue
+        if isinstance(data, list):
+            for item in data:
+                if isinstance(item, dict) and item.get("id") and item.get("text"):
+                    scripts[str(item["id"])] = str(item["text"])
+        elif isinstance(data, dict):
+            if isinstance(data.get("scenes"), list):
+                for item in data["scenes"]:
+                    if isinstance(item, dict) and item.get("id") and item.get("text"):
+                        scripts[str(item["id"])] = str(item["text"])
+            if isinstance(data.get("clips"), dict):
+                for cid, meta in data["clips"].items():
+                    if isinstance(meta, dict) and "duration_sec" in meta:
+                        try:
+                            durations[str(cid)] = float(meta["duration_sec"])
+                        except (TypeError, ValueError):
+                            pass
+    return scripts, durations
+
+
+def _map_still_stem_to_clip_id(stem: str) -> str:
+    s = stem.lower()
+    if s in _CLIP_ORDER:
+        return s
+    for k in ("scene1", "scene2", "scene3", "quiz_intro", "quiz_q1", "quiz_a1"):
+        if s.startswith(k):
+            return k
+    return stem
+
+
+def listen_audio_with_omni(
+    audio_path: Path,
+    client: NvidiaNIMClient,
+    context_files: Sequence[Path] = (),
+    brief_out: Optional[Path] = None,
+    model: str = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    timeout: float = 90.0,
+) -> dict[str, Any]:
+    """Send generated .wav audio clips to Omni Audio NIM model for real listening & beat timing extraction."""
+    if not audio_path.exists():
+        raise FileNotFoundError(f"--listen-audio path not found: {audio_path}")
+
+    wav_files = (
+        [audio_path]
+        if audio_path.is_file()
+        else sorted(
+            [p for p in audio_path.iterdir() if p.is_file() and p.suffix.lower() == ".wav"],
+            key=lambda p: (_CLIP_ORDER.get(p.stem, 99), p.stem),
+        )
+    )
+    if not wav_files:
+        raise FileNotFoundError(f"No .wav files found in: {audio_path}")
+
+    scripts, durations = _extract_script_and_manifest(context_files)
+    t0 = time.monotonic()
+    clips_out: dict[str, Any] = {}
+    clip_order: list[str] = []
+    all_matched = True
+
+    sys_prompt = (
+        "You are an Arabic + Python Technical Audio Alignment Listener. "
+        "Listen carefully to the WAV audio clip and return ONLY valid JSON with exact structure:\n"
+        '{"clip_id": "...", "duration_sec": 0.0, "heard_text": "...", '
+        '"matches_script": true, "mispronunciations": [], '
+        '"beats": [{"phrase": "...", "startSec": 0.0, "endSec": 0.0}]}'
+    )
+
+    for wav_p in wav_files:
+        cid = wav_p.stem
+        clip_order.append(cid)
+        expected_text = scripts.get(cid, "(Not provided)")
+        manifest_dur = durations.get(cid, 0.0)
+        wav_b64 = base64.b64encode(wav_p.read_bytes()).decode("ascii")
+        user_text = (
+            f"Listen to clip `{cid}` (manifest duration={manifest_dur:.2f}s).\n"
+            f"Expected narration script: {expected_text}\n"
+            "Transcribe what you actually hear, verify whether every word matches cleanly, "
+            "flag any mispronunciation, and return 2-4 key visual beat timestamps (startSec, endSec) "
+            "inside the clip duration."
+        )
+        messages: list[dict[str, Any]] = [
+            {"role": "system", "content": sys_prompt},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": user_text},
+                    {"type": "input_audio", "input_audio": {"data": wav_b64, "format": "wav"}},
+                ],
+            },
+        ]
+        resp = client.chat(
+            messages=messages,
+            model_chain=[model],
+            temperature=0.1,
+            max_tokens=1024,
+            response_format={"type": "json_object"},
+            timeout=timeout,
+            enable_thinking=False,
+            stream=False,
+            read_timeout=timeout,
+        )
+        parsed: dict[str, Any] = {}
+        try:
+            obj = extract_json_payload(resp.content)
+            if isinstance(obj, dict):
+                parsed = obj
+        except ValueError:
+            parsed = {"heard_text": resp.content.strip(), "matches_script": False, "beats": []}
+
+        entry = {
+            "clip_id": str(parsed.get("clip_id") or cid),
+            "duration_sec": float(parsed.get("duration_sec") or manifest_dur or 0.0),
+            "heard_text": str(parsed.get("heard_text") or "").strip(),
+            "matches_script": bool(parsed.get("matches_script", True)),
+            "mispronunciations": list(parsed.get("mispronunciations") or []),
+            "beats": list(parsed.get("beats") or []),
+            "model": resp.model,
+        }
+        if not entry["matches_script"]:
+            all_matched = False
+        clips_out[cid] = entry
+
+    result: dict[str, Any] = {
+        "exit_code": 0,
+        "status": "AUDIO_BRIEF_READY",
+        "model": model,
+        "clip_count": len(clip_order),
+        "clip_order": clip_order,
+        "all_matched": all_matched,
+        "clips": clips_out,
+        "telemetry": dict(client.telemetry),
+        "duration_s": round(time.monotonic() - t0, 3),
+    }
+    if brief_out is not None:
+        brief_out.parent.mkdir(parents=True, exist_ok=True)
+        brief_out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def review_stills_with_vision(
+    stills_path: Path,
+    client: NvidiaNIMClient,
+    context_files: Sequence[Path] = (),
+    model_chain: Optional[Sequence[str]] = None,
+    timeout: float = 90.0,
+) -> dict[str, Any]:
+    """Visually inspect rendered Remotion PNG stills via Vision NIM for overlap, BiDi, clipping, and script alignment."""
+    if not stills_path.exists():
+        raise FileNotFoundError(f"--vision-review path not found: {stills_path}")
+
+    png_files = (
+        [stills_path]
+        if stills_path.is_file()
+        else sorted(
+            [p for p in stills_path.iterdir() if p.is_file() and p.suffix.lower() == ".png"],
+            key=lambda p: p.stem,
+        )
+    )
+    if not png_files:
+        raise FileNotFoundError(f"No .png files found in: {stills_path}")
+
+    scripts, _ = _extract_script_and_manifest(context_files)
+    chain = list(model_chain or MODEL_PROFILES["vision"]["executors"])
+    t0 = time.monotonic()
+    frames_report: dict[str, Any] = {}
+    all_approved = True
+    failed_frames: list[str] = []
+
+    sys_prompt = (
+        "You are an expert Visual QA Inspector for Arabic/Python educational frames (720x900).\n"
+        "Inspect the rendered PNG screenshot strictly for:\n"
+        "1. text_overlap: ANY overlapping, colliding, or piled Arabic/English words, icons, or shapes.\n"
+        "2. bidi_broken: detached/reversed Arabic letters or garbled RTL+LTR punctuation.\n"
+        "3. clipping_overflow: cut-off labels, SVG bars exceeding borders, or content colliding with top/bottom chrome.\n"
+        "4. literal_bug: `[object Object]`, raw code tokens, or missing text.\n"
+        "5. script_mismatch: visible text/examples diverging from the scene's expected Arabic narration script.\n"
+        "Return ONLY valid JSON:\n"
+        '{"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1 concise sentence", '
+        '"issues": [{"type": "text_overlap|bidi_broken|clipping_overflow|literal_bug|script_mismatch", '
+        '"severity": "high|medium|low", "detail": "concrete issue", "fix": "minimal fix"}]}'
+    )
+
+    for png_p in png_files:
+        cid = _map_still_stem_to_clip_id(png_p.stem)
+        expected_text = scripts.get(cid, "(Not provided)")
+        png_b64 = base64.b64encode(png_p.read_bytes()).decode("ascii")
+        user_text = (
+            f"Inspect frame `{png_p.name}` (scene `{cid}`).\n"
+            f"Expected spoken Arabic narration script: {expected_text}\n"
+            "Check strictly for overlapping text, broken Arabic BiDi, clipping/overflow, `[object Object]`, "
+            "and whether visible text/examples match the spoken script."
+        )
+        messages: list[dict[str, Any]] = [
+            {"role": "system", "content": sys_prompt},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": user_text},
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{png_b64}"}},
+                ],
+            },
+        ]
+        resp = client.chat(
+            messages=messages,
+            model_chain=chain,
+            temperature=0.1,
+            max_tokens=1024,
+            response_format={"type": "json_object"},
+            timeout=timeout,
+            enable_thinking=False,
+            stream=False,
+            read_timeout=timeout,
+        )
+        verdict = "REQUEST_CHANGES"
+        summary = resp.content.strip()[:200]
+        issues: list[dict[str, Any]] = []
+        try:
+            obj = extract_json_payload(resp.content)
+            if isinstance(obj, dict):
+                verdict = str(obj.get("verdict") or "REQUEST_CHANGES").upper()
+                summary = str(obj.get("summary") or summary)
+                issues = [x for x in (obj.get("issues") or []) if isinstance(x, dict)]
+        except ValueError:
+            issues = [{"type": "parse_error", "severity": "high", "detail": "Non-JSON vision response", "fix": "Retry"}]
+
+        if verdict != "APPROVE":
+            all_approved = False
+            failed_frames.append(png_p.name)
+
+        frames_report[png_p.name] = {
+            "scene_id": cid,
+            "model": resp.model,
+            "verdict": verdict,
+            "summary": summary,
+            "issues": issues,
+        }
+
+    return {
+        "exit_code": 0 if all_approved else 2,
+        "status": "VISION_APPROVED" if all_approved else "VISION_CHANGES_REQUESTED",
+        "frame_count": len(png_files),
+        "approved": all_approved,
+        "failed_frames": failed_frames,
+        "frames": frames_report,
+        "telemetry": dict(client.telemetry),
+        "duration_s": round(time.monotonic() - t0, 3),
+    }
+
+
 def run_self_test() -> int:
     """Deterministic zero-network self-test suite verifying all architecture contracts."""
     with tempfile.TemporaryDirectory(prefix="nv_worker_test_") as tmp:
@@ -2688,7 +2980,95 @@ export const GoodBeat = () => (
         assert rep_synced_plan["audio_sync_verified"] is True
         assert rep_synced_plan["auto_injected_jsx_schema"] is True
 
-    print("SELF-TEST OK: All 13 deterministic test suites passed.")
+        # 14. AutomatedGate SVG anti-overlap rules (ban <tspan direction> & mixed-script SVG <text>)
+        bad_tspan = root / "BadTspan.jsx"
+        bad_tspan.write_text(
+            'export const B = () => (<svg><text><tspan style={{ direction: "ltr" }}>List</tspan></text></svg>);\n',
+            encoding="utf-8",
+        )
+        res_tspan = AutomatedGate(verified_stickers={"rocket"}).evaluate_target(bad_tspan)
+        assert not res_tspan.passed and any("tspan" in e for e in res_tspan.errors)
+
+        bad_mixed_svg = root / "BadMixedSvg.jsx"
+        bad_mixed_svg.write_text(
+            "export const M = () => (<svg><text x={10} y={20}>القائمة List</text></svg>);\n",
+            encoding="utf-8",
+        )
+        res_mixed = AutomatedGate(verified_stickers={"rocket"}).evaluate_target(bad_mixed_svg)
+        assert not res_mixed.passed and any("Mixed Arabic+Latin" in e for e in res_mixed.errors)
+
+        good_single_svg = root / "GoodSingleSvg.jsx"
+        good_single_svg.write_text(
+            'export const G = () => (<><div dir="rtl">القائمة List</div><svg><text x={10} y={20}>O(1)</text><text x={10} y={40}>خطوة {step}</text></svg></>);\n',
+            encoding="utf-8",
+        )
+        res_single = AutomatedGate(verified_stickers={"rocket"}).evaluate_target(good_single_svg)
+        assert res_single.passed, f"Expected clean single-script SVG pass, got {res_single.errors}"
+
+        # 15. Omni audio-listening mock test (listen_audio_with_omni -> input_audio + brief JSON)
+        omni_wav = root / "scene1.wav"
+        omni_wav.write_bytes(b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80\x3e\x00\x00\x00\x7d\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00")
+        omni_brief = root / "audio_brief.json"
+        captured_omni: list[dict[str, Any]] = []
+
+        def mock_omni_transport(url, body_bytes, headers, timeout):
+            req_obj = json.loads(body_bytes.decode("utf-8"))
+            captured_omni.append(req_obj)
+            reply_json = json.dumps({
+                "clip_id": "scene1",
+                "duration_sec": 12.4,
+                "heard_text": "شرح عملي سريع",
+                "matches_script": True,
+                "mispronunciations": [],
+                "beats": [{"phrase": "شرح عملي", "startSec": 0.5, "endSec": 5.2}],
+            }, ensure_ascii=False)
+            return 200, json.dumps({"choices": [{"message": {"content": reply_json}}]}).encode("utf-8")
+
+        omni_rep = listen_audio_with_omni(
+            audio_path=omni_wav,
+            client=NvidiaNIMClient(api_key="dummy", transport=mock_omni_transport),
+            context_files=[sample_lesson, sample_manifest],
+            brief_out=omni_brief,
+        )
+        assert omni_rep["exit_code"] == 0 and omni_rep["all_matched"] is True
+        assert captured_omni[-1]["model"] == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+        user_blocks = captured_omni[-1]["messages"][1]["content"]
+        assert any(isinstance(b, dict) and b.get("type") == "input_audio" for b in user_blocks)
+        assert omni_brief.is_file() and json.loads(omni_brief.read_text(encoding="utf-8"))["clip_count"] == 1
+
+        # 16. Super-VL vision frame inspection mock test (APPROVE + REQUEST_CHANGES)
+        stills_dir = root / "stills"
+        stills_dir.mkdir()
+        (stills_dir / "scene1_mid.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        vision_calls: list[dict[str, Any]] = []
+        vision_verdict_holder = ["APPROVE"]
+
+        def mock_vision_transport(url, body_bytes, headers, timeout):
+            req_obj = json.loads(body_bytes.decode("utf-8"))
+            vision_calls.append(req_obj)
+            verdict_now = vision_verdict_holder[0]
+            issues_now = [] if verdict_now == "APPROVE" else [{"type": "text_overlap", "severity": "high", "detail": "Overlap", "fix": "Move label"}]
+            reply_json = json.dumps({"verdict": verdict_now, "summary": "Checked frame", "issues": issues_now})
+            return 200, json.dumps({"choices": [{"message": {"content": reply_json}}]}).encode("utf-8")
+
+        vis_ok = review_stills_with_vision(
+            stills_path=stills_dir,
+            client=NvidiaNIMClient(api_key="dummy", transport=mock_vision_transport),
+            context_files=[sample_lesson],
+        )
+        assert vis_ok["exit_code"] == 0 and vis_ok["approved"] is True
+        assert vision_calls[-1]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        assert any(isinstance(b, dict) and b.get("type") == "image_url" for b in vision_calls[-1]["messages"][1]["content"])
+
+        vision_verdict_holder[0] = "REQUEST_CHANGES"
+        vis_fail = review_stills_with_vision(
+            stills_path=stills_dir,
+            client=NvidiaNIMClient(api_key="dummy", transport=mock_vision_transport),
+            context_files=[sample_lesson],
+        )
+        assert vis_fail["exit_code"] == 2 and vis_fail["approved"] is False
+
+    print("SELF-TEST OK: All 16 deterministic test suites passed.")
     return 0
 
 
@@ -2773,6 +3153,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json-summary", action="store_true", help="Print JSON summary instead of text")
     p.add_argument("--list-models", action="store_true", help="Query active NVIDIA NIM /v1/models")
     p.add_argument("--self-test", action="store_true", help="Run offline deterministic self-tests")
+    p.add_argument(
+        "--listen-audio",
+        type=Path,
+        help="Path to WAV file or directory to transcribe & align via Omni Audio NIM",
+    )
+    p.add_argument(
+        "--audio-brief-out",
+        type=Path,
+        help="Optional path to save aggregated Omni audio brief JSON",
+    )
+    p.add_argument(
+        "--vision-review",
+        type=Path,
+        help="Path to PNG still file or directory to inspect via Super-VL Vision NIM",
+    )
     return p
 
 
@@ -2794,8 +3189,62 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
 
+    context_paths: list[Path] = []
+    for raw_cf in args.context_file:
+        p = Path(raw_cf)
+        if not p.is_file():
+            print(f"ERROR: --context-file not found: {p}", file=sys.stderr)
+            return 2
+        context_paths.append(p)
+
+    if args.listen_audio is not None:
+        try:
+            res = listen_audio_with_omni(
+                audio_path=args.listen_audio,
+                client=client,
+                context_files=context_paths,
+                brief_out=args.audio_brief_out,
+                timeout=min(120.0, args.timeout),
+            )
+        except Exception as exc:
+            print(f"ERROR: --listen-audio failed: {exc}", file=sys.stderr)
+            return 1
+        if args.json_summary:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"AUDIO_BRIEF: model={res['model']} clips={res['clip_count']} "
+                f"all_matched={res['all_matched']} out={args.audio_brief_out or 'stdout'}"
+            )
+        return int(res["exit_code"])
+
+    if args.vision_review is not None:
+        try:
+            vis_execs, _, _ = resolve_profile_config(
+                profile="vision",
+                executor_override=args.executor_model,
+            )
+            res = review_stills_with_vision(
+                stills_path=args.vision_review,
+                client=client,
+                context_files=context_paths,
+                model_chain=vis_execs,
+                timeout=min(120.0, args.timeout),
+            )
+        except Exception as exc:
+            print(f"ERROR: --vision-review failed: {exc}", file=sys.stderr)
+            return 2 if "not found" in str(exc).lower() else 1
+        if args.json_summary:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"VISION_REVIEW: status={res['status']} frames={res['frame_count']} "
+                f"failed={res['failed_frames']}"
+            )
+        return int(res["exit_code"])
+
     if not args.plan or not args.target:
-        parser.error("Provide --plan <path> and --target <file> (or --list-models / --self-test)")
+        parser.error("Provide --plan <path> and --target <file> (or --listen-audio / --vision-review / --list-models / --self-test)")
 
     if not args.plan.is_file():
         print(f"ERROR: --plan file not found: {args.plan}", file=sys.stderr)
@@ -2808,14 +3257,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except FileNotFoundError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
-
-    context_paths: list[Path] = []
-    for raw_cf in args.context_file:
-        p = Path(raw_cf)
-        if not p.is_file():
-            print(f"ERROR: --context-file not found: {p}", file=sys.stderr)
-            return 2
-        context_paths.append(p)
 
     verified_stickers, sticker_categories = load_verified_stickers()
     gate = AutomatedGate(

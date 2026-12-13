@@ -269,12 +269,29 @@ jobs:
           fi
 
           if [ "$RENDER_MODE" = "still_preview" ]; then
+            mkdir -p out/audio_16k out/stills
+            shopt -s nullglob
+            for wav in remotion/public/audio/*.wav; do
+              ffmpeg -y -v error -i "$wav" -ac 1 -ar 16000 "out/audio_16k/$(basename "$wav")"
+            done
             (
               cd remotion
               npx remotion still src/index.js "$COMPOSITION_ID" "../out/preview_frame.png" \
                 --frame=60 --log=error
             )
-            ls -lh out/preview_frame.png
+            if [ "$COMPOSITION_ID" != "StickerKitShowcase" ] && [ -f "remotion/src/timings.json" ]; then
+              STILL_FRAMES=$(python3 -c 'import json,os; t=json.load(open("remotion/src/timings.json",encoding="utf-8")); lid=os.environ.get("LESSON_ID",""); cfg=t.get(lid) if isinstance(t.get(lid),dict) and "scenes" in t.get(lid,{}) else t; sc=cfg.get("scenes",{}); tot=int(cfg.get("totalFrames",1800)); out=[k+"_mid="+str(min(max(1,int(sc[k]["from"]+round(sc[k]["duration"]*0.72))),tot-2)) for k in ("scene1","scene2","scene3") if k in sc]; qz=sc.get("quiz"); qf=int(qz["from"]) if qz else 0; qi=int(qz.get("introFrames",180)) if qz else 0; q1=int(qz.get("q1Frames",200)) if qz else 0; cd=int(qz.get("cdFrames",120)) if qz else 0; a1=int(qz.get("a1Frames",200)) if qz else 0; out+=(["quiz_intro="+str(min(qf+int(round(qi*0.72)),tot-2)),"quiz_q1="+str(min(qf+qi+int(round(q1*0.55)),tot-2)),"quiz_a1="+str(min(qf+qi+q1+cd+int(round(a1*0.55)),tot-2))] if qz else []); print(" ".join(out))')
+              for pair in $STILL_FRAMES; do
+                NAME="${pair%%=*}"
+                FRAME="${pair#*=}"
+                (
+                  cd remotion
+                  npx remotion still src/index.js "$COMPOSITION_ID" "../out/stills/${NAME}.png" \
+                    --frame="$FRAME" --log=error
+                )
+              done
+            fi
+            ls -lh out/preview_frame.png out/stills/*.png out/audio_16k/*.wav 2>/dev/null || true
             exit 0
           fi
 
@@ -343,6 +360,8 @@ jobs:
           path: |
             out/*_mobile.mp4
             out/preview_frame.png
+            out/stills/*.png
+            out/audio_16k/*.wav
             out/audio_manifest.json
             remotion/src/timings.json
           retention-days: 14

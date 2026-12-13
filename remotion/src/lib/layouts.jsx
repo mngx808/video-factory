@@ -102,6 +102,7 @@ export const UniversalChrome = ({
   const palette = getMoodPalette(mood);
   const progress = globalFrame / Math.max(1, totalFrames);
   const timeLabel = `${fmtTime(globalFrame / fps)} / ${fmtTime(totalFrames / fps)}`;
+  const isArabicFooter = /[\u0600-\u06FF]/.test(String(footerLabel || ""));
 
   return (
     <>
@@ -206,7 +207,15 @@ export const UniversalChrome = ({
             color: LIGHT_THEME.textMuted,
           }}
         >
-          <span dir="ltr" style={{ display: "inline-block", unicodeBidi: "isolate", fontWeight: 700 }}>
+          <span
+            dir={isArabicFooter ? "rtl" : "ltr"}
+            style={{
+              display: "inline-block",
+              unicodeBidi: "isolate",
+              fontFamily: isArabicFooter ? FONT_AR : FONT_MONO,
+              fontWeight: 700,
+            }}
+          >
             {footerLabel}
           </span>
           <span dir="ltr" style={{ display: "inline-block", unicodeBidi: "isolate", color: palette.accent, fontWeight: 700 }}>
