@@ -178,6 +178,7 @@ jobs:
           key: ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', inputs.lesson_id)) }}-
           restore-keys: |
             ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-${{ hashFiles('config/master_voice_config.json', format('lessons/{0}.json', inputs.lesson_id)) }}-
+            ${{ runner.os }}-tts-audio-${{ inputs.lesson_id }}-
 
       - name: Generate Gemini TTS via gemini_key_rotator.py
         if: ${{ inputs.run_tts }}
