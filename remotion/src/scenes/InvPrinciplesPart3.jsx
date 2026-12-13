@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import fullCues from "../cues/investment_principles_full_cues.json";
 import {
   AnimatedSticker,
@@ -179,7 +179,7 @@ export const Scene07OptionsDecision = ({
       duration={duration}
       totalFrames={totalFrames}
       fps={fps}
-      audioFile={staticFile("audio/scene7.wav")}
+      audioFile="audio/scene7.wav"
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>
@@ -420,7 +420,7 @@ export const Scene08StocksGordon = ({
       duration={duration}
       totalFrames={totalFrames}
       fps={fps}
-      audioFile={staticFile("audio/scene8.wav")}
+      audioFile="audio/scene8.wav"
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>

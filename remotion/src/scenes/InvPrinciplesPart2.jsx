@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import fullCues from "../cues/investment_principles_full_cues.json";
 import {
   AnimatedSticker,
@@ -141,7 +141,7 @@ export const Scene04MarketsTree = ({ from, duration, totalFrames, fps: fpsProp, 
       duration={duration}
       totalFrames={totalFrames}
       fps={fps}
-      audioFile={staticFile("audio/scene4.wav")}
+      audioFile="audio/scene4.wav"
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>
@@ -378,7 +378,7 @@ export const Scene05TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
       duration={duration}
       totalFrames={totalFrames}
       fps={fps}
-      audioFile={staticFile("audio/scene5.wav")}
+      audioFile="audio/scene5.wav"
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>
@@ -569,7 +569,7 @@ export const Scene06SecuritiesGauge = ({ from, duration, totalFrames, fps: fpsPr
       duration={duration}
       totalFrames={totalFrames}
       fps={fps}
-      audioFile={staticFile("audio/scene6.wav")}
+      audioFile="audio/scene6.wav"
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>

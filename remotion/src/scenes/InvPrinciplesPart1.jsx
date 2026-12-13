@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import fullCues from "../cues/investment_principles_full_cues.json";
 import {
   AnimatedSticker,
@@ -223,7 +223,7 @@ export const Scene01Roadmap = ({ from, duration, totalFrames, fps: fpsProp, foot
     { id: "c2", icon: "chart_up", title: "الأسواق والأدوات والعوائد", body: "أذون الخزانة والسندات والأسهم وحسابات المخاطر." },
   ];
   return (
-    <V3SceneShell mood="hook_excited" lessonLabel={LESSON_LABEL} sectionTitle="1 · خريطة مبادئ الاستثمار" footerLabel={footerLabel} sceneNum={1} totalScenes={TOTAL_SCENES} from={from} duration={duration} totalFrames={totalFrames} fps={fps} audioFile={staticFile("audio/scene1.wav")} enterSfx="whoosh_soft">
+    <V3SceneShell mood="hook_excited" lessonLabel={LESSON_LABEL} sectionTitle="1 · خريطة مبادئ الاستثمار" footerLabel={footerLabel} sceneNum={1} totalScenes={TOTAL_SCENES} from={from} duration={duration} totalFrames={totalFrames} fps={fps} audioFile="audio/scene1.wav" enterSfx="whoosh_soft">
       <CueMotionBox state={headerState}>
         <div dir="rtl" style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -286,7 +286,7 @@ export const Scene02IncomeFlow = ({ from, duration, totalFrames, fps: fpsProp, f
     },
   ];
   return (
-    <V3SceneShell mood="concept_thinking" lessonLabel={LESSON_LABEL} sectionTitle="2 · الدخل والادخار والاستثمار" footerLabel={footerLabel} sceneNum={2} totalScenes={TOTAL_SCENES} from={from} duration={duration} totalFrames={totalFrames} fps={fps} audioFile={staticFile("audio/scene2.wav")} enterSfx="whoosh_soft">
+    <V3SceneShell mood="concept_thinking" lessonLabel={LESSON_LABEL} sectionTitle="2 · الدخل والادخار والاستثمار" footerLabel={footerLabel} sceneNum={2} totalScenes={TOTAL_SCENES} from={from} duration={duration} totalFrames={totalFrames} fps={fps} audioFile="audio/scene2.wav" enterSfx="whoosh_soft">
       <CueMotionBox state={headerState}>
         <HeroHeader badge="الفصل الأول" title="الدخل والاستهلاك والادخار والاستثمار" subtitle={null} />
       </CueMotionBox>
@@ -329,7 +329,7 @@ export const Scene03AssetsCompare = ({ from, duration, totalFrames, fps: fpsProp
     { id: "k4", icon: "lightbulb", title: "وفرة ووضوح المعلومات", body: "المعلومات المتاحة عنها وفيرة وواضحة للجميع" },
   ];
   return (
-    <V3SceneShell mood="aha_surprised" lessonLabel={LESSON_LABEL} sectionTitle="3 · الأصول المالية والمادية" footerLabel={footerLabel} sceneNum={3} totalScenes={TOTAL_SCENES} from={from} duration={duration} totalFrames={totalFrames} fps={fps} audioFile={staticFile("audio/scene3.wav")} enterSfx="whoosh_soft">
+    <V3SceneShell mood="aha_surprised" lessonLabel={LESSON_LABEL} sectionTitle="3 · الأصول المالية والمادية" footerLabel={footerLabel} sceneNum={3} totalScenes={TOTAL_SCENES} from={from} duration={duration} totalFrames={totalFrames} fps={fps} audioFile="audio/scene3.wav" enterSfx="whoosh_soft">
       <CueMotionBox state={headerState}>
         <HeroHeader badge="مقارنة الأصول" title="الأصول المالية مقابل الأصول المادية" subtitle="لماذا تتفوق الأسهم والسندات في المرونة والسيولة مقارنة بالعقارات؟" />
       </CueMotionBox>
