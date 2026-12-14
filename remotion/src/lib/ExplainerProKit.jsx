@@ -149,7 +149,6 @@ export const OrbitalDepthBackdrop = ({
  * Layers 4 & 5: Subtle studio sheen grade + procedural SVG grain overlay (zero CSS blur filters).
  */
 export const StudioFinishOverlay = () => {
-  const frame = useCurrentFrame();
   const noiseSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E")`;
   return (
     <>
@@ -165,8 +164,8 @@ export const StudioFinishOverlay = () => {
           pointerEvents: "none",
           backgroundImage: noiseSvg,
           backgroundSize: "180px 180px",
-          backgroundPosition: `${(frame * 4) % 180}px ${(frame * 6) % 180}px`,
-          opacity: 0.025,
+          backgroundPosition: "0px 0px",
+          opacity: 0.015,
         }}
       />
     </>

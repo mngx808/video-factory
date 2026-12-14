@@ -358,8 +358,9 @@ jobs:
           fi
           MOBILE_MP4="out/$MOBILE_NAME"
           ffmpeg -y -i "$INPUT_MP4" \
-            -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p \
-            -movflags +faststart -c:a aac -b:a 96k "$MOBILE_MP4"
+            -c:v libx264 -crf 30 -preset slow -tune animation -g 150 -pix_fmt yuv420p \
+            -maxrate 240k -bufsize 480k \
+            -movflags +faststart -c:a aac -ac 1 -b:a 56k "$MOBILE_MP4"
           ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
             -of default=nw=1 "$MOBILE_MP4"
           rm -f "$INPUT_MP4"
