@@ -20,6 +20,7 @@ import { PyDictVsList1MinLight } from "./scenes/PyDictVsList1MinLight";
 import { PyListVsTuple1MinLight } from "./scenes/PyListVsTuple1MinLight";
 import { PySetVsList1MinLight } from "./scenes/PySetVsList1MinLight";
 import { InvPrinciplesLight } from "./scenes/InvPrinciplesLight";
+import { InvestmentEp1Light } from "./scenes/InvestmentEp1Light";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -231,6 +232,14 @@ export const RemotionRoot = () => {
         id="InvPrinciplesLight4x5"
         component={InvPrinciplesLight}
         durationInFrames={timings.totalFrames || 17827}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentEp1Light4x5"
+        component={InvestmentEp1Light}
+        durationInFrames={timings.totalFrames || 10877}
         fps={timings.fps || 30}
         width={timings.width || 720}
         height={timings.height || 900}

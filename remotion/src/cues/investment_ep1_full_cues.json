@@ -1,0 +1,125 @@
+{
+  "lessonId": "investment_ep1",
+  "fps": 30,
+  "totalFrames": 10877,
+  "totalDurationSec": 362.57,
+  "alignmentSource": "Omni Audio Listener (nvidia/nemotron-3-nano-omni-30b-a3b-reasoning on 16kHz WAVs, CI run 49317525514, 30fps, pad=0.55s, T=10f)",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 919,
+      "audioDurationSec": 30.052,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "roadmapCard": { "enterSec": 0.5, "highlights": [{ "startSec": 18.5, "endSec": 27.0 }] },
+        "pillarCards": [
+          { "id": "c1", "enterSec": 5.0, "highlights": [{ "startSec": 5.5, "endSec": 14.8 }] },
+          { "id": "c2", "enterSec": 12.5, "highlights": [{ "startSec": 23.7, "endSec": 30.05 }] }
+        ],
+        "summaryCallout": { "enterSec": 23.0, "highlights": [{ "startSec": 23.7, "endSec": 30.05 }] }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 919,
+      "durationFrames": 2262,
+      "audioDurationSec": 74.834,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "sankeyCurveCard": { "enterSec": 0.5, "highlights": [{ "startSec": 0.5, "endSec": 35.5 }] },
+        "mathWhiteboardCard": { "enterSec": 24.0, "highlights": [{ "startSec": 35.5, "endSec": 57.0 }] },
+        "formulaCards": [
+          { "id": "surplus", "enterSec": 30.0, "highlights": [{ "startSec": 35.5, "endSec": 49.0 }] },
+          { "id": "baseEq", "enterSec": 34.0, "highlights": [{ "startSec": 52.5, "endSec": 74.83 }] }
+        ],
+        "summaryCallout": { "enterSec": 57.0, "highlights": [{ "startSec": 57.0, "endSec": 74.83 }] }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 3181,
+      "durationFrames": 2116,
+      "audioDurationSec": 69.981,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "metersSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 8.0, "endSec": 60.0 }] },
+        "compareCards": [
+          {
+            "id": "savingCard",
+            "enterSec": 14.0,
+            "highlights": [
+              { "startSec": 16.0, "endSec": 22.0 },
+              { "startSec": 28.0, "endSec": 34.0 },
+              { "startSec": 39.0, "endSec": 46.0 },
+              { "startSec": 50.0, "endSec": 55.0 },
+              { "startSec": 60.0, "endSec": 65.0 }
+            ]
+          },
+          {
+            "id": "investingCard",
+            "enterSec": 18.0,
+            "highlights": [
+              { "startSec": 22.0, "endSec": 28.0 },
+              { "startSec": 34.0, "endSec": 39.0 },
+              { "startSec": 46.0, "endSec": 50.0 },
+              { "startSec": 55.0, "endSec": 60.0 },
+              { "startSec": 65.0, "endSec": 69.98 }
+            ]
+          }
+        ],
+        "summaryCallout": { "enterSec": 54.0, "highlights": [{ "startSec": 60.0, "endSec": 69.98 }] }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 5297,
+      "durationFrames": 1030,
+      "audioDurationSec": 33.765,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "decisionSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 0.5, "endSec": 24.5 }] },
+        "pathCards": [
+          { "id": "shortTerm", "enterSec": 5.5, "highlights": [{ "startSec": 5.5, "endSec": 15.5 }] },
+          { "id": "longTerm", "enterSec": 14.0, "highlights": [{ "startSec": 15.5, "endSec": 24.5 }] }
+        ],
+        "summaryCallout": { "enterSec": 24.0, "highlights": [{ "startSec": 24.5, "endSec": 33.77 }] }
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 6327,
+      "durationFrames": 1563,
+      "audioDurationSec": 51.522,
+      "elements": {
+        "header": { "enterSec": 0.0, "highlights": [] },
+        "assetsSvgCard": { "enterSec": 0.5, "highlights": [{ "startSec": 4.5, "endSec": 34.0 }] },
+        "kpiCards": [
+          { "id": "k1", "enterSec": 16.0, "highlights": [{ "startSec": 34.0, "endSec": 42.0 }] },
+          { "id": "k2", "enterSec": 19.0, "highlights": [{ "startSec": 42.0, "endSec": 45.0 }] },
+          { "id": "k3", "enterSec": 22.0, "highlights": [{ "startSec": 45.0, "endSec": 48.0 }] },
+          { "id": "k4", "enterSec": 25.0, "highlights": [{ "startSec": 48.0, "endSec": 51.52 }] }
+        ],
+        "summaryCallout": { "enterSec": 40.0, "highlights": [{ "startSec": 44.5, "endSec": 51.52 }] }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 7890,
+      "durationFrames": 183,
+      "audioDurationSec": 5.62,
+      "elements": {
+        "countBadge": { "enterSec": 0.2 },
+        "catIncome": { "enterSec": 0.8 },
+        "catSaveInv": { "enterSec": 1.4 },
+        "catAssets": { "enterSec": 2.0 },
+        "timerBanner": { "enterSec": 2.6 },
+        "readyCta": { "enterSec": 3.8 }
+      }
+    },
+    "quizQ1": { "audioDurationSec": 5.037, "durationFrames": 162, "cdFrames": 120 },
+    "quizA1": { "audioDurationSec": 10.45, "durationFrames": 330 },
+    "quizQ2": { "audioDurationSec": 6.067, "durationFrames": 193, "cdFrames": 120 },
+    "quizA2": { "audioDurationSec": 8.335, "durationFrames": 267 },
+    "quizQ3": { "audioDurationSec": 3.222, "durationFrames": 108, "cdFrames": 120 },
+    "quizA3": { "audioDurationSec": 6.206, "durationFrames": 203 },
+    "quizQ4": { "audioDurationSec": 7.275, "durationFrames": 229, "cdFrames": 120 },
+    "quizA4": { "audioDurationSec": 4.506, "durationFrames": 152 },
+    "quizQ5": { "audioDurationSec": 6.006, "durationFrames": 191, "cdFrames": 120 },
+    "quizA5": { "audioDurationSec": 11.732, "durationFrames": 369 }
+  }
+}
