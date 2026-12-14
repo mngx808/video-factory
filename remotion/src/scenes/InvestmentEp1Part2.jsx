@@ -49,7 +49,7 @@ const SavingVsInvestingMetersSvg = ({ frame, fps }) => {
   const barX = 64;
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={212} style={{ display: "block", direction: "ltr" }}>
+    <svg viewBox="0 0 600 205" width="100%" height={240} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       <text x={24} y={24} fill="#334155" fontFamily={FONT_AR} fontSize={12.5} fontWeight="700" textAnchor="start" dominantBaseline="middle">
@@ -72,7 +72,7 @@ const SavingVsInvestingMetersSvg = ({ frame, fps }) => {
         const y = barY[i];
         const savProg = interpolate(frame, [row.enterSec * fps, (row.enterSec + 4) * fps], [0, 1], CLAMP);
         const invProg = interpolate(frame, [(row.enterSec + 1.2) * fps, (row.enterSec + 5.2) * fps], [0, 1], CLAMP);
-        const rowOpacity = interpolate(frame, [(row.enterSec - 0.5) * fps, (row.enterSec + 0.5) * fps], [0.42, 1], CLAMP);
+        const rowOpacity = interpolate(frame, [(row.enterSec - 0.5) * fps, (row.enterSec + 0.5) * fps], [0.72, 1], CLAMP);
 
         const savingW = maxW * (row.savingPct / 100) * savProg;
         const investingW = maxW * (row.investingPct / 100) * invProg;
@@ -120,7 +120,7 @@ export const Scene03SavingVsInvesting = ({
 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.metersSvgCard || { enterSec: 0.5 });
-  const compareStates = getGroupCueStates(frame, fps, duration, cues.compareCards || [], { activeScale: 1.02 });
+  const compareStates = getGroupCueStates(frame, fps, duration, cues.compareCards || [], { activeScale: 1.02, dimOpacity: 0.78 });
   const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 54.0 });
 
   return (
@@ -155,19 +155,19 @@ export const Scene03SavingVsInvesting = ({
         </SurfaceCard>
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
         {compareStates.map((state, i) => {
           const card = cues.compareCards?.[i];
           const isSaving = card?.id === "savingCard";
           return (
             <CueMotionBox key={card?.id || i} state={state}>
               <SurfaceCard
-                padding="10px 12px"
-                borderAccent={isSaving ? "#059669" : "#4F46E5"}
-                style={{ direction: "rtl", fontSize: 11.4, lineHeight: 1.44, height: "100%", boxSizing: "border-box" }}
+                padding="13px 14px"
+                borderAccent={state?.isActive ? (isSaving ? "#059669" : "#4F46E5") : "#CBD5E1"}
+                style={{ direction: "rtl", fontSize: 12.2, lineHeight: 1.52, height: "100%", boxSizing: "border-box" }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                  <AnimatedSticker name={isSaving ? "coin" : "chart_up"} size={20} loop={false} />
+                  <AnimatedSticker name={isSaving ? "coin" : "chart_up"} size={24} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} />
                   <div style={{ fontWeight: "800", color: isSaving ? "#059669" : "#4F46E5" }}>
                     {isSaving ? "الادخار (قصير ومتوسط الأجل)" : "الاستثمار (طويل الأجل)"}
                   </div>
@@ -209,6 +209,7 @@ export const Scene03SavingVsInvesting = ({
         pill={<CalmBadge label={<><Ltr>8</Ltr> أوجه</>} accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
+        style={{ marginTop: 12 }}
       />
     </V3SceneShell>
   );
@@ -238,11 +239,11 @@ const DecisionFlowSvg = ({ frame, fps, duration, accent, badgeBg }) => {
 
   const leftCardOpacity = interpolate(leftCardState.opacity, [0, 1], [0, 1], CLAMP);
   const leftCardScale = interpolate(leftCardState.opacity, [0, 1], [0.96, 1], CLAMP);
-  const leftCardStroke = leftCardState.opacity > 0.5 ? accent : "#E2E8F0";
+  const leftCardStroke = leftCardState.opacity > 0.5 ? "#4F46E5" : "#E2E8F0";
   const leftCardStrokeWidth = leftCardState.opacity > 0.5 ? 2.5 : 1.5;
 
   return (
-    <svg viewBox="0 0 600 210" width="100%" height={215} style={{ display: "block", direction: "ltr" }}>
+    <svg viewBox="0 0 600 210" width="100%" height={248} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={208} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
       <rect x={190} y={14} width={220} height={34} rx={10} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
@@ -286,8 +287,8 @@ const DecisionFlowSvg = ({ frame, fps, duration, accent, badgeBg }) => {
         <text x={151} y={148} fill="#334155" fontFamily={FONT_AR} fontSize={11} fontWeight="600" textAnchor="middle" dominantBaseline="middle">
           تحمل تقلبات السوق لنمو أكبر
         </text>
-        <rect x={50} y={166} width={202} height={22} rx={11} fill={badgeBg} stroke={accent} strokeWidth={1.3} />
-        <text x={151} y={177} fill="#0F172A" fontFamily={FONT_AR} fontSize={10.5} fontWeight="800" textAnchor="middle" dominantBaseline="middle">
+        <rect x={50} y={166} width={202} height={22} rx={11} fill="#EEF2FF" stroke="#4F46E5" strokeWidth={1.3} />
+        <text x={151} y={177} fill="#3730A3" fontFamily={FONT_AR} fontSize={10.5} fontWeight="800" textAnchor="middle" dominantBaseline="middle">
           الاستثمار · تنمية الثروة
         </text>
       </g>
@@ -310,7 +311,7 @@ export const Scene04DecisionRule = ({
 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.decisionSvgCard || { enterSec: 0.5 });
-  const pathStates = getGroupCueStates(frame, fps, duration, cues.pathCards || [], { activeScale: 1.02 });
+  const pathStates = getGroupCueStates(frame, fps, duration, cues.pathCards || [], { activeScale: 1.02, dimOpacity: 0.78 });
   const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 24.0 });
 
   return (
@@ -345,19 +346,19 @@ export const Scene04DecisionRule = ({
         </SurfaceCard>
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
         {pathStates.map((state, i) => {
           const card = cues.pathCards?.[i];
           const isShort = card?.id === "shortTerm";
           return (
             <CueMotionBox key={card?.id || i} state={state}>
               <SurfaceCard
-                padding="10px 12px"
-                borderAccent={isShort ? "#059669" : "#4F46E5"}
-                style={{ direction: "rtl", fontSize: 11.4, lineHeight: 1.44, height: "100%", boxSizing: "border-box" }}
+                padding="14px 15px"
+                borderAccent={state?.isActive ? (isShort ? "#059669" : "#4F46E5") : "#CBD5E1"}
+                style={{ direction: "rtl", fontSize: 12.6, lineHeight: 1.54, height: "100%", minHeight: 126, boxSizing: "border-box" }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                  <AnimatedSticker name={isShort ? "hourglass" : "target"} size={20} loop={false} />
+                  <AnimatedSticker name={isShort ? "hourglass" : "target"} size={24} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} />
                   <div style={{ fontWeight: "800", color: isShort ? "#059669" : "#4F46E5" }}>
                     {isShort ? "احتياج قريب (دراسة / طوارئ)" : "بناء ثروة طويلة الأجل"}
                   </div>
@@ -366,6 +367,11 @@ export const Scene04DecisionRule = ({
                   {isShort
                     ? "مكانه الصحيح هو الادخار لأنك تحتاج سيولة فورية وأماناً كاملاً."
                     : "مكانه الصحيح هو الاستثمار لتحقيق نمو أكبر لأموالك."}
+                </div>
+                <div style={{ marginTop: 5, color: isShort ? "#065F46" : "#3730A3", fontWeight: 700 }}>
+                  {isShort
+                    ? <>مثال: مصاريف دراسة أو طوارئ خلال <Ltr>6</Ltr> شهور.</>
+                    : <>مثال: تنمية ثروتك خلال <Ltr>5</Ltr> إلى <Ltr>10</Ltr> سنوات.</>}
                 </div>
               </SurfaceCard>
             </CueMotionBox>
@@ -380,6 +386,7 @@ export const Scene04DecisionRule = ({
         pill={<CalmBadge label="القاعدة الذهبية" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
+        style={{ marginTop: 12 }}
       />
     </V3SceneShell>
   );

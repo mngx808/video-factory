@@ -36,7 +36,7 @@ const ApartmentVsSharesSvg = ({ frame, fps, accent, badgeBg }) => {
   const pulseWidth = interpolate(seconds, [20.0, 38.0], [0, 94], CLAMP);
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={210} style={{ display: "block", direction: "ltr" }}>
+    <svg viewBox="0 0 600 205" width="100%" height={238} style={{ display: "block", direction: "ltr" }}>
       {/* Outer canvas */}
       <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
@@ -129,7 +129,7 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.assetsSvgCard || { enterSec: 0.5 });
-  const kpiStates = getGroupCueStates(frame, fps, duration, cues.kpiCards || [], { activeScale: 1.02 });
+  const kpiStates = getGroupCueStates(frame, fps, duration, cues.kpiCards || [], { activeScale: 1.02, dimOpacity: 0.78 });
   const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 40.0 });
 
   const kpis = [
@@ -185,7 +185,7 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
         />
       </CueMotionBox>
 
-      <CueMotionBox state={svgState} style={{ marginTop: 8, marginBottom: 10 }}>
+      <CueMotionBox state={svgState} style={{ marginTop: 10, marginBottom: 10 }}>
         <SurfaceCard borderAccent={palette.accent} padding="10px 12px" bg="#FFFFFF">
           <ApartmentVsSharesSvg frame={frame} fps={fps} accent={palette.accent} badgeBg={palette.badgeBg} />
         </SurfaceCard>
@@ -193,27 +193,27 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
 
       <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
         {kpis.map((k, i) => {
-          const state = kpiStates[i] || { opacity: 0, scale: 1, translateY: 20, borderColor: "transparent", shadow: "none" };
+          const state = kpiStates[i] || { opacity: 0, scale: 1, translateY: 20 };
           return (
             <CueMotionBox key={k.id} state={state} style={{ marginBottom: 0 }}>
               <SurfaceCard
-                padding="9px 11px"
-                borderAccent={palette.accent}
+                padding="12px 13px"
+                borderAccent={state?.isActive ? palette.accent : "#CBD5E1"}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 8,
+                  gap: 9,
                   direction: "rtl",
                   height: "100%",
+                  minHeight: 96,
                   boxSizing: "border-box",
-                  borderColor: state.borderColor,
-                  boxShadow: state.shadow,
+                  boxShadow: state?.isActive ? "0 10px 22px -6px rgba(5, 150, 105, 0.22)" : undefined,
                 }}
               >
-                <AnimatedSticker name={k.sticker} size={20} style={{ flexShrink: 0 }} />
+                <AnimatedSticker name={k.sticker} size={24} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 13, fontWeight: "700", color: "#0F172A" }}>{k.title}</div>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 11.5, color: "#334155", marginTop: 2 }}>{k.body}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: "700", color: "#0F172A" }}>{k.title}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 12.2, color: "#334155", marginTop: 3, lineHeight: 1.48 }}>{k.body}</div>
                 </div>
               </SurfaceCard>
             </CueMotionBox>
@@ -228,6 +228,7 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
         pill={<CalmBadge label={<><Ltr>4</Ltr> مزايا</>} accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
+        style={{ marginTop: 4 }}
       />
     </V3SceneShell>
   );

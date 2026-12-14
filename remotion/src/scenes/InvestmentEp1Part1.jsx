@@ -33,7 +33,7 @@ const FourConceptsRoadmapSvg = ({ frame, fps, accent, badgeBg }) => {
   const tokenOpacity = interpolate(frame, [fps * 17.5, fps * 18.5], [0, 1], CLAMP);
   const drawProgress = interpolate(frame, [fps * 16.5, fps * 23.5], [0, 1], CLAMP);
   const drawOffset = 430 * (1 - drawProgress);
-  const badgeOpacity = interpolate(frame, [fps * 23.5, fps * 25], [0, 1], CLAMP);
+  const badgeOpacity = interpolate(frame, [fps * 3, fps * 5], [0.55, 1], CLAMP);
 
   const haloR = () => {
     const t = frame % (fps * 2);
@@ -41,11 +41,28 @@ const FourConceptsRoadmapSvg = ({ frame, fps, accent, badgeBg }) => {
     return 10 + tri * 10;
   };
 
+  const chevrons = [
+    { x: 444, thresh: 0.165 },
+    { x: 300, thresh: 0.5 },
+    { x: 156, thresh: 0.835 },
+  ];
+
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={210} style={{ display: "block", direction: "ltr" }}>
+    <svg viewBox="0 0 600 205" width="100%" height={244} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <path d="M 515 62 L 85 62" stroke="#E2E8F0" strokeWidth={3} fill="none" />
       <path d="M 515 62 L 85 62" stroke={accent} strokeWidth={3} strokeDasharray={430} strokeDashoffset={drawOffset} fill="none" />
+      {chevrons.map((c) => (
+        <path
+          key={c.x}
+          d={`M ${c.x + 5} 57 L ${c.x - 5} 62 L ${c.x + 5} 67`}
+          fill="none"
+          stroke={drawProgress >= c.thresh ? accent : "#94A3B8"}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
       <g opacity={tokenOpacity}>
         <circle cx={tokenX} cy={62} r={haloR()} fill={accent} opacity={0.35} />
         <circle cx={tokenX} cy={62} r={5} fill="#FFFFFF" />
@@ -83,7 +100,7 @@ export const Scene01CourseIntro = ({ from, duration, totalFrames, fps: fpsProp, 
 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const roadmapState = getCueElementState(frame, fps, duration, cues.roadmapCard || { enterSec: 0.5 });
-  const cardStates = getGroupCueStates(frame, fps, duration, cues.pillarCards || [], { activeScale: 1.02 });
+  const cardStates = getGroupCueStates(frame, fps, duration, cues.pillarCards || [], { activeScale: 1.02, dimOpacity: 0.78 });
   const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 23.0 });
 
   const pillarCards = [
@@ -107,18 +124,19 @@ export const Scene01CourseIntro = ({ from, duration, totalFrames, fps: fpsProp, 
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>
-        <HeroHeader
-          badge="الحلقة الأولى · الفصل الأول"
-          title="مبادئ الاستثمار: المفاهيم الأساسية"
-          subtitle="رحلة الفهم العميق من جذور كل فكرة حتى التطبيق بالخطوات"
-          mood="hook_excited"
-          accent={palette.accent}
-          badgeBg={palette.badgeBg}
-        >
-          <div dir="rtl" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <AnimatedSticker name="rocket" size={42} loop={false} delay={5} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
+        <div dir="rtl" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <HeroHeader
+              badge="الحلقة الأولى · الفصل الأول"
+              title="مبادئ الاستثمار: المفاهيم الأساسية"
+              subtitle="رحلة الفهم العميق من جذور كل فكرة حتى التطبيق بالخطوات"
+              mood="hook_excited"
+              accent={palette.accent}
+              badgeBg={palette.badgeBg}
+            />
           </div>
-        </HeroHeader>
+          <AnimatedSticker name="rocket" size={44} loop={false} delay={5} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
+        </div>
       </CueMotionBox>
 
       <CueMotionBox state={roadmapState} style={{ marginTop: 8 }}>
@@ -127,16 +145,16 @@ export const Scene01CourseIntro = ({ from, duration, totalFrames, fps: fpsProp, 
         </SurfaceCard>
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 8 }}>
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
         {pillarCards.map((card, idx) => {
           const state = cardStates[idx];
           return (
             <CueMotionBox key={card.id} state={state} style={{ marginTop: 0 }}>
-              <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="12px 14px" style={{ display: "flex", alignItems: "center", gap: 10, direction: "rtl", height: "100%", boxSizing: "border-box" }}>
-                <AnimatedSticker name={card.sticker} size={26} loop={false} delay={2} style={{ flexShrink: 0 }} />
+              <SurfaceCard borderAccent={state?.isActive ? palette.accent : "#CBD5E1"} bg="#FFFFFF" padding="14px 16px" style={{ display: "flex", alignItems: "center", gap: 10, direction: "rtl", height: "100%", minHeight: 118, boxSizing: "border-box" }}>
+                <AnimatedSticker name={card.sticker} size={30} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 14, fontWeight: 800, color: "#0F172A" }}>{card.title}</div>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 12.5, color: "#475569", marginTop: 3 }}>{card.body}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 14.8, fontWeight: 800, color: "#0F172A" }}>{card.title}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 13, color: "#475569", marginTop: 4, lineHeight: 1.52 }}>{card.body}</div>
                 </div>
               </SurfaceCard>
             </CueMotionBox>
@@ -151,6 +169,7 @@ export const Scene01CourseIntro = ({ from, duration, totalFrames, fps: fpsProp, 
         pill={<CalmBadge label="الحلقة 1" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
+        style={{ marginTop: 12 }}
       />
     </V3SceneShell>
   );
@@ -175,7 +194,7 @@ const IncomeSankeyCurveSvg = ({ frame, fps, accent }) => {
   const curveTokenY = (1 - ct) * (1 - ct) * 158 + 2 * (1 - ct) * ct * 82 + ct * ct * 76;
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={210} style={{ display: "block", direction: "ltr" }}>
+    <svg viewBox="0 0 600 205" width="100%" height={236} style={{ display: "block", direction: "ltr" }}>
       <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
       <line x1={296} y1={14} x2={296} y2={192} stroke="#CBD5E1" strokeWidth={1.5} strokeDasharray="6 4" />
 
@@ -222,7 +241,7 @@ export const Scene02IncomeSurplus = ({ from, duration, totalFrames, fps: fpsProp
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
   const svgState = getCueElementState(frame, fps, duration, cues.sankeyCurveCard || { enterSec: 0.5 });
   const wbState = getCueElementState(frame, fps, duration, cues.mathWhiteboardCard || { enterSec: 24.0 });
-  const cardStates = getGroupCueStates(frame, fps, duration, cues.formulaCards || [], { activeScale: 1.02 });
+  const cardStates = getGroupCueStates(frame, fps, duration, cues.formulaCards || [], { activeScale: 1.02, dimOpacity: 0.78 });
   const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 57.0 });
 
   const whiteboardRows = [
@@ -261,23 +280,42 @@ export const Scene02IncomeSurplus = ({ from, duration, totalFrames, fps: fpsProp
         </SurfaceCard>
       </CueMotionBox>
 
-      <CueMotionBox state={wbState} style={{ marginTop: 8 }}>
-        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="9px 12px" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {whiteboardRows.map((row) => (
-            <div key={row.enterSec} style={{ opacity: interpolate(frame, [row.enterSec * fps, (row.enterSec + 0.5) * fps], [0, 1], CLAMP), fontFamily: FONT_AR, fontSize: 13.5, color: "#0F172A", lineHeight: 1.5, direction: "rtl" }}>
-              {row.content}
-            </div>
-          ))}
+      <CueMotionBox state={wbState} style={{ marginTop: 10 }}>
+        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="10px 14px" style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+          {whiteboardRows.map((row) => {
+            const rowOp = interpolate(frame, [row.enterSec * fps - 8, row.enterSec * fps + 12], [0.28, 1], CLAMP);
+            const isRowActive = frame >= row.enterSec * fps;
+            return (
+              <div
+                key={row.enterSec}
+                style={{
+                  padding: "5px 10px",
+                  borderRadius: 9,
+                  background: isRowActive ? "#F0F9FF" : "#F8FAFC",
+                  border: isRowActive ? "1px solid #BAE6FD" : "1px solid #E2E8F0",
+                  opacity: rowOp,
+                  fontFamily: FONT_AR,
+                  fontSize: 13.5,
+                  fontWeight: isRowActive ? 700 : 600,
+                  color: "#0F172A",
+                  lineHeight: 1.48,
+                  direction: "rtl",
+                }}
+              >
+                {row.content}
+              </div>
+            );
+          })}
         </SurfaceCard>
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 8 }}>
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
         {formulaCards.map((card, idx) => {
           const state = cardStates[idx];
           return (
             <CueMotionBox key={card.id} state={state} style={{ marginTop: 0 }}>
-              <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="9px 11px" style={{ display: "flex", alignItems: "center", gap: 10, direction: "rtl", height: "100%", boxSizing: "border-box" }}>
-                <AnimatedSticker name={card.sticker} size={24} loop={false} delay={2} style={{ flexShrink: 0 }} />
+              <SurfaceCard borderAccent={state?.isActive ? palette.accent : "#CBD5E1"} bg="#FFFFFF" padding="12px 14px" style={{ display: "flex", alignItems: "center", gap: 10, direction: "rtl", height: "100%", minHeight: 96, boxSizing: "border-box" }}>
+                <AnimatedSticker name={card.sticker} size={26} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: 800, color: "#0F172A" }}>{card.title}</div>
                   <div style={{ fontFamily: FONT_AR, fontSize: 12, color: "#475569", marginTop: 3, direction: "rtl" }}>{card.body}</div>
@@ -295,6 +333,7 @@ export const Scene02IncomeSurplus = ({ from, duration, totalFrames, fps: fpsProp
         pill={<CalmBadge label="صح وخطأ" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
+        style={{ marginTop: 10 }}
       />
     </V3SceneShell>
   );
