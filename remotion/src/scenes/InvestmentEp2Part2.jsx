@@ -25,6 +25,12 @@ const SpotMarketSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 0.5, fps * 12], [0, 1], CLAMP);
   const tokenX1 = interpolate(frame, [fps * 2, fps * 20], [434, 174], CLAMP);
   const tokenX2 = interpolate(frame, [fps * 2, fps * 20], [434, 344], CLAMP);
+  const barW = interpolate(frame, [fps * 4, fps * 16], [0, 140], CLAMP);
+  const gateProg = interpolate(frame, [fps * 14, fps * 22], [0, 1], CLAMP);
+  const badgeScale = interpolate(frame, [fps * 18, fps * 22, fps * 26], [0.85, 1.05, 1.0], CLAMP);
+  const pill1Prog = interpolate(frame, [fps * 4, fps * 12], [0, 1], CLAMP);
+  const pill2Prog = interpolate(frame, [fps * 7, fps * 15], [0, 1], CLAMP);
+  const pill3Prog = interpolate(frame, [fps * 10, fps * 18], [0, 1], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={208} style={{ display: "block", direction: "ltr" }}>
