@@ -65,7 +65,7 @@ const DualTrapSvg = ({ frame, fps, accent, badgeBg }) => {
       </text>
       <path d="M 340 78 L 560 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
       <path d="M 340 78 L 560 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={340} cy={78} r={18} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <rect x={306} y={62} width={68} height={32} rx={16} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
       <text x={340} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         1,800
       </text>
@@ -119,32 +119,32 @@ const SectionNov29Svg = ({ frame, fps, accent, badgeBg }) => {
       <text x={100} y={66} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
         60,000 × 17% = 10,200
       </text>
-      <circle cx={100} cy={92} r={16} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={100} y={96} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle">
+      <rect x={54} y={76} width={92} height={30} rx={15} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={100} y={95} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         10,200
       </text>
 
       {/* Stage 2 */}
-      <text x={280} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={285} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
         المتبقي والربح
       </text>
-      <text x={280} y={66} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <text x={285} y={66} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
         10 − 4 = 6 | 8,000 ÷ 6
       </text>
-      <circle cx={280} cy={92} r={16} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={280} y={96} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle">
+      <rect x={239} y={76} width={92} height={30} rx={15} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={285} y={95} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         1,333.33
       </text>
 
       {/* Stage 3 */}
-      <text x={470} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={475} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
         المتوسط
       </text>
-      <text x={470} y={66} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <text x={475} y={66} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
         (60,000+52,000)÷2
       </text>
-      <circle cx={470} cy={92} r={16} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={470} y={96} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle">
+      <rect x={429} y={76} width={92} height={30} rx={15} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={475} y={95} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         56,000
       </text>
 
@@ -152,17 +152,17 @@ const SectionNov29Svg = ({ frame, fps, accent, badgeBg }) => {
       <text x={300} y={132} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         الناتج النهائي
       </text>
-      <text x={266} y={154} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#059669" textAnchor="end">
+      <text x={274} y={158} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#059669" textAnchor="end">
         11,533.33 ÷ 56,000 =
       </text>
-      <circle cx={304} cy={154} r={16} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={304} y={158} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <rect x={284} y={139} width={76} height={28} rx={14} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <text x={322} y={157} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill="#0F172A" textAnchor="middle">
         20.6%
       </text>
 
       <rect x={210} y={184} width={180} height={6} rx={3} fill="#E2E8F0" />
       <rect x={210} y={184} width={barW} height={6} rx={3} fill={accent} />
-      <circle cx={tokenX} cy={112} r={5} fill={accent} />
+      <circle cx={tokenX} cy={116} r={5} fill={accent} />
     </svg>
   );
 };
@@ -242,7 +242,7 @@ export const Scene05YtmDoubleTrap = ({ from, duration, totalFrames, fps: fpsProp
     <V3SceneShell
       mood="warning_pitfall"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="5 · مسألة الشيت ذات الفخين (ثمانية عشر سنداً)"
+      sectionTitle="5 · مسألة الشيت (ثمانية عشر سنداً)"
       footerLabel={footerLabel}
       sceneNum={5}
       totalScenes={TOTAL_SCENES}
@@ -340,7 +340,7 @@ export const Scene06YtmSectionNov29 = ({ from, duration, totalFrames, fps: fpsPr
     <V3SceneShell
       mood="aha_surprised"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="6 · مسألة السكشن 29 نوفمبر (ستون ألف جنيه)"
+      sectionTitle="6 · مسألة السكشن (ستون ألف جنيه)"
       footerLabel={footerLabel}
       sceneNum={6}
       totalScenes={TOTAL_SCENES}
@@ -430,7 +430,7 @@ export const Scene07BondGoldenRules = ({ from, duration, totalFrames, fps: fpsPr
     <V3SceneShell
       mood="hook_excited"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="7 · القواعد الذهبية الثلاث للفصل الخامس"
+      sectionTitle="7 · القواعد الذهبية الثلاث"
       footerLabel={footerLabel}
       sceneNum={7}
       totalScenes={TOTAL_SCENES}

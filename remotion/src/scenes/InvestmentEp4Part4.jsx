@@ -43,32 +43,32 @@ const GordonSvg = ({ frame, fps, accent, badgeBg }) => {
         نموذج جوردون للسعر العادل
       </text>
 
-      <path d="M 490 78 L 110 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 490 78 L 110 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 436 74 L 164 74" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 436 74 L 164 74" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
-      <circle cx={490} cy={78} r={22} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={490} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill={accent} textAnchor="middle">15</text>
-      <text x={490} y={100} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">ربح العام القادم</text>
+      <rect x={440} y={54} width={100} height={38} rx={19} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={490} y={78} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill={accent} textAnchor="middle">15</text>
+      <text x={490} y={110} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#64748B" textAnchor="middle">ربح العام القادم</text>
 
-      <circle cx={110} cy={78} r={22} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={110} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">0.14</text>
-      <text x={110} y={100} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">المقام</text>
+      <rect x={60} y={54} width={100} height={38} rx={19} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <text x={110} y={78} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill="#0F172A" textAnchor="middle">0.14</text>
+      <text x={110} y={110} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#64748B" textAnchor="middle">المقام</text>
 
-      <circle cx={tokenX} cy={78} r={6} fill={accent} />
+      <circle cx={interpolate(frame, [fps * 2, fps * 25], [430, 170], CLAMP)} cy={74} r={6} fill={accent} />
 
-      <rect x={210} y={136} width={180} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={136} width={barW} height={10} rx={5} fill={accent} />
+      <rect x={210} y={134} width={180} height={10} rx={5} fill="#E2E8F0" />
+      <rect x={210} y={134} width={barW} height={10} rx={5} fill={accent} />
       <text x={300} y={156} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
         السعر العادل
       </text>
-      <text x={300} y={172} fontFamily={FONT_MONO} fontSize={13} fontWeight="700" fill="#059669" textAnchor="middle">107.14 ≈ 107</text>
+      <text x={300} y={173} fontFamily={FONT_MONO} fontSize={13} fontWeight="700" fill="#059669" textAnchor="middle">107.14 ≈ 107</text>
 
       <g transform={`translate(540 150) scale(${lockScale}) translate(-540 -150)`}>
         <circle cx={540} cy={132} r={14} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
         <path d="M 526 132 L 526 146 L 554 146 L 554 132" stroke={accent} strokeWidth={3} fill="none" strokeLinecap="round" />
         <rect x={526} y={146} width={28} height={14} rx={4} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
       </g>
-      <text x={540} y={186} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#DC2626" textAnchor="middle">
+      <text x={520} y={186} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#DC2626" textAnchor="middle">
         الشرط: العائد أكبر من النمو
       </text>
     </svg>
@@ -161,7 +161,7 @@ export const Scene07GordonModel = ({ from, duration, totalFrames, fps: fpsProp, 
 
       <CueCalloutBanner
         state={calloutState}
-        icon="check_mark"
+        icon="✅"
         title="نموذج جوردون يشترط أن يفوق العائد المطلوب معدل النمو وتنتظم التوزيعات، والسعر العادل مئة وسبعة جنيهات"
         pill={<CalmBadge label="تقييم جوردون" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
@@ -174,10 +174,9 @@ export const Scene07GordonModel = ({ from, duration, totalFrames, fps: fpsProp, 
 
 const GordonTrapSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 18], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 25], [490, 110], CLAMP);
+  const tokenX = interpolate(frame, [fps * 2, fps * 25], [430, 170], CLAMP);
   const barW = interpolate(frame, [fps * 5, fps * 30], [0, 180], CLAMP);
   const pulseScale = pulse(frame, fps, 10, 14, 1, 1.12);
-  const gaugeFill = interpolate(frame, [fps * 50, fps * 60], [0, 180], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE_SVG_H} style={{ display: "block", direction: "ltr" }}>
@@ -186,25 +185,25 @@ const GordonTrapSvg = ({ frame, fps, accent, badgeBg }) => {
         تريكة جوردون: ربح هذا العام مقابل العام القادم
       </text>
 
-      <path d="M 490 78 L 110 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 490 78 L 110 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 436 74 L 164 74" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 436 74 L 164 74" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
-      <circle cx={490} cy={78} r={22} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={490} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill={accent} textAnchor="middle">10</text>
-      <text x={490} y={100} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">ربح هذا العام</text>
+      <rect x={440} y={54} width={100} height={38} rx={19} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={490} y={78} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill={accent} textAnchor="middle">10</text>
+      <text x={490} y={110} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#64748B" textAnchor="middle">ربح هذا العام</text>
 
-      <circle cx={110} cy={78} r={22} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={110} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">10.5</text>
-      <text x={110} y={100} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">ربح العام القادم</text>
+      <rect x={60} y={54} width={100} height={38} rx={19} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <text x={110} y={78} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill="#0F172A" textAnchor="middle">10.5</text>
+      <text x={110} y={110} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#64748B" textAnchor="middle">ربح العام القادم</text>
 
-      <circle cx={tokenX} cy={78} r={6} fill={accent} />
+      <circle cx={tokenX} cy={74} r={6} fill={accent} />
 
-      <rect x={210} y={136} width={180} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={136} width={barW} height={10} rx={5} fill={accent} />
+      <rect x={210} y={134} width={180} height={10} rx={5} fill="#E2E8F0" />
+      <rect x={210} y={134} width={barW} height={10} rx={5} fill={accent} />
       <text x={300} y={156} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
         النتيجة
       </text>
-      <text x={300} y={172} fontFamily={FONT_MONO} fontSize={13} fontWeight="700" fill="#059669" textAnchor="middle">105</text>
+      <text x={300} y={173} fontFamily={FONT_MONO} fontSize={13} fontWeight="700" fill="#059669" textAnchor="middle">105</text>
 
       <g transform={`translate(540 132) scale(${pulseScale}) translate(-540 -132)`}>
         <path d="M 540 116 L 526 130 L 554 130 Z" fill="#DC2626" />
@@ -250,7 +249,7 @@ export const Scene08GordonTrapAndEgx = ({ from, duration, totalFrames, fps: fpsP
     <V3SceneShell
       mood="warning_pitfall"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="8 · تريكة جوردون (هذا العام) وتكليف البورصة"
+      sectionTitle="8 · تريكة جوردون وتكليف البورصة"
       footerLabel={footerLabel}
       sceneNum={8}
       totalScenes={TOTAL_SCENES}
@@ -308,7 +307,7 @@ export const Scene08GordonTrapAndEgx = ({ from, duration, totalFrames, fps: fpsP
 
       <CueCalloutBanner
         state={calloutState}
-        icon="check_mark"
+        icon="✅"
         title="انتبه لصيغة السؤال: ربح هذا العام يُضرب في (1 + النمو) ليصبح 10.5، والنتيجة 105 جنيهات"
         pill={<CalmBadge label="105 جنيهات" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}

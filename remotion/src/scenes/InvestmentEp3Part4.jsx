@@ -23,7 +23,7 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 
 const ProfitWaterfallSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 22], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 28], [560, 40], CLAMP);
+  const tokenX = interpolate(frame, [fps * 2, fps * 28], [456, 144], CLAMP);
   const barW = interpolate(frame, [fps * 6, fps * 32], [0, 170], CLAMP);
   const glow = interpolate(frame, [fps * 30, fps * 36], [0, 1], CLAMP);
 
@@ -42,23 +42,23 @@ const ProfitWaterfallSvg = ({ frame, fps, accent, badgeBg }) => {
         تدفق ربح حق الشراء (مسألة السكشن)
       </text>
 
-      <path d="M 560 78 L 40 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 560 78 L 40 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 464 78 L 136 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 464 78 L 136 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
-      <circle cx={560} cy={78} r={20} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={560} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill={accent} textAnchor="middle">540,000</text>
+      <rect x={464} y={60} width={104} height={36} rx={18} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={516} y={82} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill={accent} textAnchor="middle">540,000</text>
 
-      <circle cx={40} cy={78} r={20} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={40} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill="#0F172A" textAnchor="middle">585,000</text>
+      <rect x={32} y={60} width={104} height={36} rx={18} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <text x={84} y={82} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill="#0F172A" textAnchor="middle">585,000</text>
 
       <circle cx={tokenX} cy={78} r={6} fill={accent} />
 
-      <rect x={210} y={136} width={170} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={136} width={barW} height={10} rx={5} fill={accent} />
+      <rect x={215} y={128} width={170} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={215} y={128} width={barW} height={8} rx={4} fill={accent} />
 
-      <circle cx={300} cy={160} r={24} fill="url(#glowGrad)" opacity={glow} />
-      <rect x={210} y={150} width={180} height={14} rx={7} fill="#10B981" stroke="#047857" strokeWidth={2} />
-      <text x={300} y={160} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#FFFFFF" textAnchor="middle">+17,850</text>
+      <circle cx={300} cy={156} r={24} fill="url(#glowGrad)" opacity={glow} />
+      <rect x={210} y={144} width={180} height={22} rx={11} fill="#10B981" stroke="#047857" strokeWidth={2} />
+      <text x={300} y={159} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#FFFFFF" textAnchor="middle">+17,850</text>
 
       <text x={300} y={188} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
         صافي الربح النهائي بعد العمولة
@@ -69,7 +69,7 @@ const ProfitWaterfallSvg = ({ frame, fps, accent, badgeBg }) => {
 
 const DualGatePutSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 22], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 28], [560, 40], CLAMP);
+  const tokenX = interpolate(frame, [fps * 2, fps * 28], [448, 152], CLAMP);
   const barW = interpolate(frame, [fps * 6, fps * 32], [0, 170], CLAMP);
   const glow = interpolate(frame, [fps * 30, fps * 36], [0, 1], CLAMP);
 
@@ -92,23 +92,23 @@ const DualGatePutSvg = ({ frame, fps, accent, badgeBg }) => {
         بوابة حق البيع: الممارسة مقابل السوق
       </text>
 
-      <path d="M 560 78 L 40 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 560 78 L 40 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 454 78 L 146 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 454 78 L 146 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
-      <circle cx={560} cy={78} r={20} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={560} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill={accent} textAnchor="middle">2,000,000</text>
+      <rect x={456} y={60} width={114} height={36} rx={18} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={513} y={82} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill={accent} textAnchor="middle">2,000,000</text>
 
-      <circle cx={40} cy={78} r={20} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={40} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill="#0F172A" textAnchor="middle">1,800,000</text>
+      <rect x={30} y={60} width={114} height={36} rx={18} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <text x={87} y={82} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill="#0F172A" textAnchor="middle">1,800,000</text>
 
       <circle cx={tokenX} cy={78} r={6} fill={accent} />
 
-      <rect x={210} y={136} width={170} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={136} width={barW} height={10} rx={5} fill={accent} />
+      <rect x={215} y={128} width={170} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={215} y={128} width={barW} height={8} rx={4} fill={accent} />
 
-      <circle cx={300} cy={160} r={24} fill="url(#stopGlow)" opacity={glow} />
-      <rect x={210} y={150} width={180} height={14} rx={7} fill="#DC2626" stroke="#B91C1C" strokeWidth={2} />
-      <text x={300} y={160} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#FFFFFF" textAnchor="middle">-380,000</text>
+      <circle cx={300} cy={156} r={24} fill="url(#stopGlow)" opacity={glow} />
+      <rect x={210} y={144} width={180} height={22} rx={11} fill="#DC2626" stroke="#B91C1C" strokeWidth={2} />
+      <text x={300} y={159} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#FFFFFF" textAnchor="middle">-380,000</text>
 
       <text x={300} y={188} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
         الخسارة الإجمالية عند الممارسة

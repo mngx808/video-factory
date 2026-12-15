@@ -63,32 +63,28 @@ const SavingVsInvestingSvg = ({ frame, fps, accent, badgeBg }) => {
   return (
     <svg viewBox="0 0 600 205" width="100%" height={212} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={156} y={24} fontFamily={FONT_AR} fontSize={12.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         مقارنة الادخار والاستثمار
       </text>
 
-      {/* Legend pills at y=10..28 */}
-      <rect x={460} y={10} width={108} height={18} rx={9} fill={emerald} />
-      <text x={514} y={22} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">الادخار</text>
-      <rect x={340} y={10} width={108} height={18} rx={9} fill={indigo} />
-      <text x={394} y={22} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">الاستثمار</text>
+      {/* Legend pills at x=336..572 without colliding with title */}
+      <rect x={464} y={10} width={108} height={18} rx={9} fill={emerald} />
+      <text x={518} y={22} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">الادخار</text>
+      <rect x={342} y={10} width={108} height={18} rx={9} fill={indigo} />
+      <text x={396} y={22} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">الاستثمار</text>
 
       {rows.map((row, i) => (
         <g key={i}>
-          {/* Pure Arabic label at x=572, textAnchor="end" */}
           <text x={572} y={row.cy + 2} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="end">
             {row.label}
           </text>
-          {/* Twin stacked bars at x=68..410 */}
           <path d={`M 68 ${row.cy - 8} L ${68 + row.bar1W} ${row.cy - 8}`} stroke={emerald} strokeWidth={6} strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - row.drawProg)} fill="none" />
           <path d={`M 68 ${row.cy + 3} L ${68 + row.bar2W} ${row.cy + 3}`} stroke={indigo} strokeWidth={6} strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - row.drawProg)} fill="none" />
-          {/* Moving tip circles following each bar tip */}
           <circle cx={row.dot1X} cy={row.cy - 8} r={5} fill={emerald} />
           <circle cx={row.dot2X} cy={row.cy + 3} r={5} fill={indigo} />
         </g>
       ))}
 
-      {/* Clean bottom caption area y=182..196 */}
       <line x1={68} y1={182} x2={532} y2={182} stroke="#E2E8F0" strokeWidth={1} />
       <text x={300} y={191} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#64748B" textAnchor="middle">
         مقارنة ثمانية أوجه
@@ -101,60 +97,56 @@ const DecisionTreeSvg = ({ frame, fps, accent, badgeBg }) => {
   const emerald = "#059669";
   const indigo = "#4F46E5";
 
-  // Right branch draw [12s..34s]
   const drawRight = interpolate(frame, [fps * 12, fps * 34], [0, 1], CLAMP);
-  // Left branch draw [36s..58s]
   const drawLeft = interpolate(frame, [fps * 36, fps * 58], [0, 1], CLAMP);
 
-  // Quadratic Bezier helper: P(t) = (1-t)^2*P0 + 2(1-t)t*P1 + t^2*P2
   const bezierX = (t, x0, x1, x2) => (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
   const bezierY = (t, y0, y1, y2) => (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
 
-  const tokenRightX = interpolate(frame, [fps * 12, fps * 34], [0, 1], CLAMP);
-  const tokenRightY = interpolate(frame, [fps * 12, fps * 34], [0, 1], CLAMP);
-  const tokenLeftX = interpolate(frame, [fps * 36, fps * 58], [0, 1], CLAMP);
-  const tokenLeftY = interpolate(frame, [fps * 36, fps * 58], [0, 1], CLAMP);
+  const tokenRightT = interpolate(frame, [fps * 12, fps * 34], [0.05, 0.9], CLAMP);
+  const tokenLeftT = interpolate(frame, [fps * 36, fps * 58], [0.05, 0.9], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={212} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={568} y={26} fontFamily={FONT_AR} fontSize={12.5} fontWeight="700" fill="#0F172A" textAnchor="end">
         شجرة القرار المالي
       </text>
 
-      {/* Top node rectangle x=200..400, y=14..48 */}
-      <rect x={200} y={14} width={200} height={34} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={300} y={32} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">فائض شهري</text>
-      <text x={300} y={46} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">3,000</text>
+      {/* Top node rectangle with ample vertical padding */}
+      <rect x={200} y={16} width={200} height={42} rx={10} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={300} y={33} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">فائض شهري</text>
+      <text x={300} y={50} fontFamily={FONT_MONO} fontSize={12.5} fontWeight="800" fill={accent} textAnchor="middle">3,000</text>
 
-      {/* Right curved branch M 300 48 Q 380 62 455 86 */}
-      <path d={`M 300 48 Q 380 62 455 86`} stroke="#CBD5E1" strokeWidth={3} fill="none" />
-      <path d={`M 300 48 Q 380 62 455 86`} stroke={emerald} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawRight)} fill="none" />
-      <circle cx={bezierX(tokenRightX, 300, 380, 455)} cy={bezierY(tokenRightY, 48, 62, 86)} r={6} fill={emerald} />
+      {/* Right curved branch M 300 58 Q 380 68 455 86 */}
+      <path d="M 300 58 Q 380 68 455 86" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+      <path d="M 300 58 Q 380 68 455 86" stroke={emerald} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawRight)} fill="none" />
+      <circle cx={bezierX(tokenRightT, 300, 380, 455)} cy={bezierY(tokenRightT, 58, 68, 86)} r={5.5} fill={emerald} />
 
-      {/* Left curved branch M 300 48 Q 220 62 145 86 */}
-      <path d={`M 300 48 Q 220 62 145 86`} stroke="#CBD5E1" strokeWidth={3} fill="none" />
-      <path d={`M 300 48 Q 220 62 145 86`} stroke={indigo} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawLeft)} fill="none" />
-      <circle cx={bezierX(tokenLeftX, 300, 220, 145)} cy={bezierY(tokenLeftY, 48, 62, 86)} r={6} fill={indigo} />
+      {/* Left curved branch M 300 58 Q 220 68 145 86 */}
+      <path d="M 300 58 Q 220 68 145 86" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+      <path d="M 300 58 Q 220 68 145 86" stroke={indigo} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawLeft)} fill="none" />
+      <circle cx={bezierX(tokenLeftT, 300, 220, 145)} cy={bezierY(tokenLeftT, 58, 68, 86)} r={5.5} fill={indigo} />
 
       {/* Right Outcome Box x=320..580, y=86..158 */}
       <rect x={320} y={86} width={260} height={72} rx={10} fill="#FFFFFF" stroke={emerald} strokeWidth={2} />
       <text x={450} y={108} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#059669" textAnchor="middle">احتياج قريب</text>
-      <text x={450} y={126} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">ستة شهور</text>
-      <rect x={370} y={138} width={160} height={22} rx={11} fill={emerald} />
-      <text x={450} y={152} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">ادخار كامل</text>
+      <text x={450} y={125} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">ستة شهور</text>
+      <rect x={370} y={134} width={160} height={20} rx={10} fill={emerald} />
+      <text x={450} y={148} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">ادخار كامل</text>
 
       {/* Left Outcome Box x=20..280, y=86..158 */}
       <rect x={20} y={86} width={260} height={72} rx={10} fill="#FFFFFF" stroke={indigo} strokeWidth={2} />
       <text x={150} y={108} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#4F46E5" textAnchor="middle">بناء ثروة</text>
-      <text x={150} y={126} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">خمس إلى عشر سنوات</text>
-      <rect x={60} y={138} width={180} height={22} rx={11} fill={indigo} />
-      <text x={150} y={152} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">استثمار طويل الأجل</text>
+      <text x={150} y={125} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">خمس إلى عشر سنوات</text>
+      <rect x={60} y={134} width={180} height={20} rx={10} fill={indigo} />
+      <text x={150} y={148} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">استثمار طويل الأجل</text>
 
-      {/* Bottom threshold pill x=190..410, y=168..194 */}
-      <rect x={190} y={168} width={220} height={26} rx={13} fill={badgeBg} stroke={accent} strokeWidth={1.5} />
-      <text x={330} y={185} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">الحد الزمني الفاصل</text>
-      <text x={220} y={185} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">3</text>
+      {/* Bottom threshold pill x=180..420, y=166..192 */}
+      <rect x={180} y={166} width={240} height={26} rx={13} fill={badgeBg} stroke={accent} strokeWidth={1.5} />
+      <text x={338} y={183} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">الحد الزمني الفاصل</text>
+      <text x={244} y={183} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill={accent} textAnchor="middle">3</text>
+      <text x={212} y={183} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">سنوات</text>
     </svg>
   );
 };

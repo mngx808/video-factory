@@ -122,7 +122,7 @@ export const Scene03InflationAndFisher = ({ from, duration, totalFrames, fps: fp
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="3 · مخاطر التضخم ومعادلة إيرفينج فيشر"
+      sectionTitle="3 · مخاطر التضخم ومعادلة فيشر"
       footerLabel={footerLabel}
       sceneNum={3}
       totalScenes={TOTAL_SCENES}
@@ -316,7 +316,7 @@ export const Scene04InflationWorked = ({ from, duration, totalFrames, fps: fpsPr
     <V3SceneShell
       mood="aha_surprised"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="4 · مسألتا المحاضرة والشيت في التضخم"
+      sectionTitle="4 · مسألتا التضخم (الدقيق والتقريبي)"
       footerLabel={footerLabel}
       sceneNum={4}
       totalScenes={TOTAL_SCENES}
@@ -376,7 +376,7 @@ export const Scene04InflationWorked = ({ from, duration, totalFrames, fps: fpsPr
         state={calloutState}
         icon="⚠️"
         title="وصية الدكتور: حل مسائل التضخم دائماً بالطريقتين معاً (تقريبي + فيشر دقيق)"
-        pill={<CalmBadge label="9.52% و 20.75%" accent={palette.accent} bg={palette.badgeBg} />}
+        pill={<CalmBadge label="التقريبي والدقيق" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
         style={{ marginTop: 8 }}

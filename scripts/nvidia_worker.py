@@ -2431,17 +2431,17 @@ def review_stills_with_vision(
 
     strict_sys_prompt = (
         "You are a STRICT, ADVERSARIAL Visual QA Inspector for Arabic/Python educational frames (720x900).\n"
-        "First transcribe EVERY visible Arabic and English text block (`ocr_visible_text`), rate SVG/layout visual creativity (`visual_richness_score` 1-10), "
-        "and hunt ruthlessly for even small defects:\n"
+        "List up to 6 key visible headings/numbers in `ocr_visible_text` (keep concise so JSON never truncates), "
+        "rate SVG/layout visual creativity (`visual_richness_score` 1-10), and hunt ruthlessly for REAL visual defects (NEVER invent typos or report words not visibly rendered):\n"
         "1. text_overlap: ANY colliding, touching, or stacked Arabic/English words, icons, or SVG shapes.\n"
         "2. bidi_broken: detached/reversed Arabic letters, inverted numbers/brackets, or mangled footer/header BiDi.\n"
         "3. clipping_overflow: cut-off labels, bars exceeding box limits, or content colliding with top/bottom chrome.\n"
         "4. literal_bug: `[object Object]`, literal `<Ltr>` tags, raw syntax colors, or missing text.\n"
-        "5. typo: ANY small Arabic spelling error, missing hamza/taa marbuta confusion when clearly wrong, or garbled word.\n"
+        "5. typo: ONLY clearly misrendered/garbled text visibly present in the image (do not invent spelling complaints).\n"
         "6. script_mismatch: visible text/examples/numbers diverging from the scene's expected Arabic narration script.\n"
         "7. low_visual_richness: minimal/flat 2-3 static boxes without animated draw-on paths, moving tokens, or rich visual metaphors (score < 7).\n"
         "8. spacing_alignment: uneven padding, cramped cards, or misaligned SVG labels.\n"
-        "NEVER rubber-stamp. Return ONLY valid JSON:\n"
+        "NEVER rubber-stamp. Return ONLY valid JSON (<= 5 issues):\n"
         '{"ocr_visible_text": ["..."], "visual_richness_score": 8, '
         '"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1 concise sentence", '
         '"issues": [{"type": "text_overlap|bidi_broken|clipping_overflow|literal_bug|typo|script_mismatch|low_visual_richness|spacing_alignment", '
@@ -2449,10 +2449,10 @@ def review_stills_with_vision(
     )
     critic_sys_prompt = (
         "You are an ADVERSARIAL SECOND-OPINION Visual Critic inspecting a 720x900 Arabic/Python slide.\n"
-        "Assume there IS at least one subtle defect missed by the first reviewer: zoom in mentally on every Arabic word, "
-        "every English/number badge, every SVG bar/label edge, and overall visual richness (`visual_richness_score` 1-10).\n"
-        "Report ANY tiny Arabic typo, slight overlap, tight margin, missing richness, or script mismatch.\n"
-        "Return ONLY valid JSON with exact keys:\n"
+        "Assume there IS at least one subtle defect missed by the first reviewer: inspect every SVG label edge, "
+        "every English/number badge, every box/border margin, and overall visual richness (`visual_richness_score` 1-10).\n"
+        "List up to 6 key visible labels in `ocr_visible_text` (keep concise to avoid JSON truncation) and report ONLY verified defects (do not hallucinate unseen Arabic typos).\n"
+        "Return ONLY valid JSON with exact keys (<= 5 issues):\n"
         '{"ocr_visible_text": ["..."], "visual_richness_score": 8, '
         '"verdict": "APPROVE" | "REQUEST_CHANGES", "summary": "1 concise sentence", '
         '"issues": [{"type": "text_overlap|bidi_broken|clipping_overflow|literal_bug|typo|script_mismatch|low_visual_richness|spacing_alignment", '
@@ -2475,7 +2475,7 @@ def review_stills_with_vision(
         user_text = (
             f"Inspect frame `{png_p.name}` (scene `{cid}`).\n"
             f"Expected spoken Arabic narration script: {expected_text}\n"
-            "Transcribe visible text into `ocr_visible_text`, score `visual_richness_score` (1-10), "
+            "List up to 6 key visible labels in `ocr_visible_text`, score `visual_richness_score` (1-10), "
             "and check strictly for typos, word overlap, broken Arabic BiDi, clipping/overflow, `[object Object]`, and spoken=written alignment."
         )
         user_content: list[dict[str, Any]] = [
@@ -2490,7 +2490,7 @@ def review_stills_with_vision(
             ],
             model_chain=chain,
             temperature=0.1,
-            max_tokens=4096,
+            max_tokens=6144,
             response_format={"type": "json_object"},
             timeout=timeout,
             enable_thinking=False,
@@ -2545,20 +2545,40 @@ def review_stills_with_vision(
 
         if strict and dual_check and len(chain) >= 2:
             secondary_model = chain[1] if chain[1] != resp1.model else (chain[0] if len(chain) == 1 else chain[1])
-            resp2 = client.chat(
-                messages=[
-                    {"role": "system", "content": critic_sys_prompt},
-                    {"role": "user", "content": user_content},
-                ],
-                model_chain=[secondary_model],
-                temperature=0.1,
-                max_tokens=4096,
-                response_format={"type": "json_object"},
-                timeout=timeout,
-                enable_thinking=False,
-                stream=False,
-                read_timeout=timeout,
-            )
+            try:
+                resp2 = client.chat(
+                    messages=[
+                        {"role": "system", "content": critic_sys_prompt},
+                        {"role": "user", "content": user_content},
+                    ],
+                    model_chain=[secondary_model],
+                    temperature=0.1,
+                    max_tokens=6144,
+                    response_format={"type": "json_object"},
+                    timeout=timeout,
+                    enable_thinking=False,
+                    stream=False,
+                    read_timeout=timeout,
+                )
+            except NIMError as exc:
+                if "503" in str(exc) or "429" in str(exc):
+                    time.sleep(2.5)
+                    resp2 = client.chat(
+                        messages=[
+                            {"role": "system", "content": critic_sys_prompt},
+                            {"role": "user", "content": user_content},
+                        ],
+                        model_chain=[secondary_model],
+                        temperature=0.1,
+                        max_tokens=6144,
+                        response_format={"type": "json_object"},
+                        timeout=timeout,
+                        enable_thinking=False,
+                        stream=False,
+                        read_timeout=timeout,
+                    )
+                else:
+                    raise
             v2, s2, iss2, ocr2, sc2 = _parse_vision_resp(resp2)
             models_checked.append(resp2.model)
             combined_issues.extend(iss2)

@@ -42,60 +42,60 @@ const MoneyToolsSvg = ({ frame, fps, accent, badgeBg }) => {
       </text>
 
       <g>
-        <text x={40} y={48} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="start">
+        <text x={110} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
           شهادات الإيداع
         </text>
-        <path d="M 40 68 L 300 68" stroke="#CBD5E1" strokeWidth={3} fill="none" />
-        <path d="M 40 68 L 300 68" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg1)} fill="none" />
-        <circle cx={40} cy={68} r={10} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-        <circle cx={tokenX1} cy={68} r={5} fill={accent} />
-        <circle cx={40} cy={68} r={14} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={14 * (1 - ring1)} />
-        <text x={40} y={92} fontFamily={FONT_AR} fontSize={11} fill="#475569" textAnchor="start">
-          من شهر إلى ثلاثة شهور وقد تصل لتسعة
+        <path d="M 46 66 L 174 66" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+        <path d="M 46 66 L 174 66" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg1)} fill="none" />
+        <circle cx={46} cy={66} r={9} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
+        <circle cx={Math.min(170, Math.max(58, tokenX1 * 0.45 + 35))} cy={66} r={4.5} fill={accent} />
+        <circle cx={46} cy={66} r={13} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={13 * (1 - ring1)} />
+        <text x={110} y={92} fontFamily={FONT_AR} fontSize={9.5} fill="#475569" textAnchor="middle">
+          شهر إلى تسعة شهور
         </text>
-        <text x={40} y={108} fontFamily={FONT_AR} fontSize={10} fill="#0F172A" textAnchor="start">
-          اسمية خمسة وعشرون ألفاً · لحاملها مئة ألف
+        <text x={110} y={108} fontFamily={FONT_AR} fontSize={9.5} fill="#0F172A" textAnchor="middle">
+          اسمية خمسة وعشرون · حامله مئة ألف
         </text>
       </g>
 
       <g>
-        <text x={210} y={48} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="start">
+        <text x={300} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
           الأوراق التجارية
         </text>
-        <path d="M 210 68 L 420 68" stroke="#CBD5E1" strokeWidth={3} fill="none" />
-        <path d="M 210 68 L 420 68" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg2)} fill="none" />
-        <circle cx={210} cy={68} r={10} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-        <circle cx={tokenX2} cy={68} r={5} fill={accent} />
-        <circle cx={210} cy={68} r={14} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={14 * (1 - ring2)} />
-        <text x={210} y={92} fontFamily={FONT_AR} fontSize={11} fill="#475569" textAnchor="start">
-          من ثلاثة إلى مئتين وسبعين يوماً
+        <path d="M 236 66 L 364 66" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+        <path d="M 236 66 L 364 66" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg2)} fill="none" />
+        <circle cx={236} cy={66} r={9} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
+        <circle cx={Math.min(360, Math.max(248, 240 + (tokenX2 - 210) * 0.55))} cy={66} r={4.5} fill={accent} />
+        <circle cx={236} cy={66} r={13} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={13 * (1 - ring2)} />
+        <text x={300} y={92} fontFamily={FONT_AR} fontSize={9.5} fill="#475569" textAnchor="middle">
+          ثلاثة إلى مئتين وسبعين يوماً
         </text>
-        <text x={210} y={108} fontFamily={FONT_AR} fontSize={10} fill="#0F172A" textAnchor="start">
-          مضاعفات خمسة وعشرين ألفاً · بخصم
+        <text x={300} y={108} fontFamily={FONT_AR} fontSize={9.5} fill="#0F172A" textAnchor="middle">
+          مضاعفات خمسة وعشرين · بخصم
         </text>
       </g>
 
       <g>
-        <text x={380} y={48} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="start">
+        <text x={490} y={48} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
           القبولات المصرفية
         </text>
-        <path d="M 380 68 L 560 68" stroke="#CBD5E1" strokeWidth={3} fill="none" />
-        <path d="M 380 68 L 560 68" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg3)} fill="none" />
-        <circle cx={380} cy={68} r={10} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-        <circle cx={tokenX3} cy={68} r={5} fill={accent} />
-        <circle cx={380} cy={68} r={14} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={14 * (1 - ring3)} />
-        <text x={380} y={92} fontFamily={FONT_AR} fontSize={11} fill="#475569" textAnchor="start">
-          من ثلاثين إلى مئتين وسبعين يوماً
+        <path d="M 426 66 L 554 66" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+        <path d="M 426 66 L 554 66" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg3)} fill="none" />
+        <circle cx={426} cy={66} r={9} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
+        <circle cx={Math.min(550, Math.max(438, 430 + (tokenX3 - 380) * 0.65))} cy={66} r={4.5} fill={accent} />
+        <circle cx={426} cy={66} r={13} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={13 * (1 - ring3)} />
+        <text x={490} y={92} fontFamily={FONT_AR} fontSize={9.5} fill="#475569" textAnchor="middle">
+          ثلاثون إلى مئتين وسبعين يوماً
         </text>
-        <text x={380} y={108} fontFamily={FONT_AR} fontSize={10} fill="#0F172A" textAnchor="start">
+        <text x={490} y={108} fontFamily={FONT_AR} fontSize={9.5} fill="#0F172A" textAnchor="middle">
           مقبول للتجارة الخارجية
         </text>
       </g>
 
-      <text x={300} y={140} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">
+      <text x={300} y={142} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">
         الورقة التجارية لا تُرد قبل الاستحقاق
       </text>
-      <text x={300} y={158} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">
+      <text x={300} y={162} fontFamily={FONT_AR} fontSize={11} fill="#64748B" textAnchor="middle">
         مخاطر القبولات محدودة · تُباع بخصم
       </text>
     </svg>
@@ -139,7 +139,7 @@ export const Scene05ModernMoneyTools = ({ from, duration, totalFrames, fps: fpsP
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="5 · الأدوات المالية الحديثة في أسواق النقد"
+      sectionTitle="5 · الأدوات الحديثة في أسواق النقد"
       footerLabel={footerLabel}
       sceneNum={5}
       totalScenes={TOTAL_SCENES}
@@ -213,33 +213,30 @@ const OptionsSvg = ({ frame, fps, accent, badgeBg }) => {
       </text>
 
       <g>
-        <circle cx={120} cy={78} r={16} fill={badgeBg} stroke={accent} strokeWidth={2} />
-        <text x={120} y={82} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+        <rect x={44} y={62} width={88} height={38} rx={10} fill={badgeBg} stroke={accent} strokeWidth={2} />
+        <text x={88} y={78} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
           عربون
         </text>
-        <text x={120} y={98} fontFamily={FONT_AR} fontSize={10} fill="#64748B" textAnchor="middle">
+        <text x={88} y={93} fontFamily={FONT_AR} fontSize={9.5} fill="#64748B" textAnchor="middle">
           غير مسترد
         </text>
-        <path d="M 140 78 L 260 78" stroke={accent} strokeWidth={2} fill="none" markerEnd="url(#arrowCall)" />
-        <path d="M 140 78 L 260 78" stroke={accent} strokeWidth={2} fill="none" strokeDasharray="6 4" strokeDashoffset={6 * (1 - drawProg)} />
-        <text x={300} y={60} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
+        <path d="M 134 72 L 220 56" stroke={accent} strokeWidth={2.2} fill="none" markerEnd="url(#arrowCall)" strokeDasharray={100} pathLength={100} strokeDashoffset={100 * (1 - drawProg)} />
+        <path d="M 134 90 L 220 112" stroke="#059669" strokeWidth={2.2} fill="none" markerEnd="url(#arrowCall)" strokeDasharray={100} pathLength={100} strokeDashoffset={100 * (1 - drawProg)} />
+
+        <rect x={228} y={38} width={324} height={42} rx={8} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+        <text x={390} y={54} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
           حق الشراء
         </text>
-        <text x={300} y={78} fontFamily={FONT_AR} fontSize={10} fill="#475569" textAnchor="middle">
-          تتوقع الصعود → تشتري بالممارسة الأرخص
+        <text x={390} y={71} fontFamily={FONT_AR} fontSize={9.5} fill="#475569" textAnchor="middle">
+          تتوقع الصعود ← تشتري بالممارسة الأرخص وتبيع بالسوق الغالي
         </text>
-        <text x={300} y={96} fontFamily={FONT_AR} fontSize={10} fill="#475569" textAnchor="middle">
-          وتبيع بالسوق الغالي وتربح الفرق
-        </text>
-        <path d="M 140 78 L 260 78" stroke={accent} strokeWidth={2} fill="none" markerStart="url(#arrowPut)" />
-        <text x={300} y={120} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
+
+        <rect x={228} y={88} width={324} height={42} rx={8} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+        <text x={390} y={104} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">
           حق البيع
         </text>
-        <text x={300} y={138} fontFamily={FONT_AR} fontSize={10} fill="#475569" textAnchor="middle">
-          تتوقع الهبوط → تشتري من السوق الرخيص
-        </text>
-        <text x={300} y={156} fontFamily={FONT_AR} fontSize={10} fill="#475569" textAnchor="middle">
-          وتبيع بالممارسة الأعلى
+        <text x={390} y={121} fontFamily={FONT_AR} fontSize={9.5} fill="#475569" textAnchor="middle">
+          تتوقع الهبوط ← تشتري من السوق الرخيص وتبيع بالممارسة الأعلى
         </text>
       </g>
 
@@ -253,22 +250,22 @@ const OptionsSvg = ({ frame, fps, accent, badgeBg }) => {
       </defs>
 
       <g>
-        <text x={300} y={172} fontFamily={FONT_AR} fontSize={10.5} fill="#64748B" textAnchor="middle">
+        <text x={300} y={150} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#64748B" textAnchor="middle">
           مسار الخطوات الست
         </text>
-        <path d="M 80 188 L 520 188" stroke="#CBD5E1" strokeWidth={3} fill="none" />
-        <path d="M 80 188 L 520 188" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-        <circle cx={tokenX} cy={188} r={6} fill={accent} />
+        <path d="M 80 174 L 520 174" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+        <path d="M 80 174 L 520 174" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+        <circle cx={tokenX} cy={174} r={5.5} fill={accent} />
         {[1, 2, 3, 4, 5, 6].map((step, i) => {
           const cx = 80 + (i * 88);
           const ring = [ring1, ring2, ring3, ring4, ring5, ring6][i];
           return (
             <g key={step}>
-              <circle cx={cx} cy={188} r={11} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-              <text x={cx} y={192} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle">
+              <circle cx={cx} cy={174} r={11} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
+              <text x={cx} y={178} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle">
                 {step}
               </text>
-              <circle cx={cx} cy={188} r={15} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={15 * (1 - ring)} />
+              <circle cx={cx} cy={174} r={15} fill="none" stroke={accent} strokeWidth={1.5} strokeDasharray="8 4" strokeDashoffset={15 * (1 - ring)} />
             </g>
           );
         })}
@@ -308,7 +305,7 @@ export const Scene06OptionsMechanics = ({ from, duration, totalFrames, fps: fpsP
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="6 · منطق عقود الخيارات والخطوات الست"
+      sectionTitle="6 · عقود الخيارات والخطوات الست"
       footerLabel={footerLabel}
       sceneNum={6}
       totalScenes={TOTAL_SCENES}

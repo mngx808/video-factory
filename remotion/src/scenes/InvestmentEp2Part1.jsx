@@ -28,47 +28,48 @@ const SCENE2_DURATION_SEC = fullCues.scenes?.scene2?.audioDurationSec ?? 89.55;
 
 const MarketsBridgeSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 0.5, fps * 12], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 30], [520, 80], CLAMP);
+  const tokenT = interpolate(frame, [fps * 2, fps * 30], [0.06, 0.94], CLAMP);
+  const bezX = (t, x0, x1, x2) => (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
+  const bezY = (t, y0, y1, y2) => (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
   const pillOp = interpolate(frame, [fps * 35, fps * 78], [0, 1], CLAMP);
   const hubRing = interpolate(frame, [fps * 0.5, fps * 12], [0, 1], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={208} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={26} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         السوق المالي: بيع وشراء وتداول الأوراق المالية
       </text>
-      <path d="M 520 100 Q 300 40 80 100" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 520 100 Q 300 40 80 100" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={520} cy={100} r={20} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={520} y={104} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">أصحاب</text>
-      <text x={520} y={118} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">الفائض</text>
-      <text x={520} y={132} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">المالي</text>
-      <circle cx={80} cy={100} r={20} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={80} y={104} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">طالبو</text>
-      <text x={80} y={118} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">التمويل</text>
-      <circle cx={tokenX} cy={100} r={6} fill={accent} />
-      <circle cx={300} cy={100} r={14} fill="none" stroke={accent} strokeWidth={2} strokeDasharray={12} strokeDashoffset={12 * (1 - hubRing)} />
-      <text x={300} y={146} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
+      <path d="M 454 76 Q 300 32 146 76" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 454 76 Q 300 32 146 76" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <rect x={454} y={54} width={124} height={44} rx={12} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={516} y={73} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">أصحاب الفائض</text>
+      <text x={516} y={89} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">المالي</text>
+      <rect x={22} y={54} width={124} height={44} rx={12} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <text x={84} y={73} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">طالبو التمويل</text>
+      <text x={84} y={89} fontFamily={FONT_AR} fontSize={10.5} fontWeight="600" fill="#334155" textAnchor="middle">مشروعات منتجة</text>
+      <circle cx={bezX(tokenT, 454, 300, 146)} cy={bezY(tokenT, 76, 32, 76)} r={6} fill={accent} />
+      <circle cx={300} cy={76} r={14} fill="none" stroke={accent} strokeWidth={2} strokeDasharray={12} strokeDashoffset={12 * (1 - hubRing)} />
+      <text x={300} y={116} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
         قناة مالية متحركة تنقل الفائض إلى المشروعات المنتجة
       </text>
       <g opacity={pillOp}>
-        <rect x={40} y={156} width={120} height={22} rx={8} fill="#E0E7FF" stroke={accent} strokeWidth={1.5} />
-        <text x={100} y={174} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">توجيه المدخرات</text>
-        <rect x={180} y={156} width={120} height={22} rx={8} fill="#D1FAE5" stroke={accent} strokeWidth={1.5} />
-        <text x={240} y={174} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">إنتاج ونقل المعلومات</text>
-        <rect x={320} y={156} width={120} height={22} rx={8} fill="#FEE2E2" stroke={accent} strokeWidth={1.5} />
-        <text x={380} y={174} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">وسائل تبادل وتسوية</text>
-        <rect x={460} y={156} width={120} height={22} rx={8} fill="#EDE9FE" stroke={accent} strokeWidth={1.5} />
-        <text x={520} y={174} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">إدارة المخاطر</text>
+        <rect x={24} y={128} width={130} height={24} rx={8} fill="#E0E7FF" stroke={accent} strokeWidth={1.5} />
+        <text x={89} y={144} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">توجيه المدخرات</text>
+        <rect x={164} y={128} width={132} height={24} rx={8} fill="#D1FAE5" stroke={accent} strokeWidth={1.5} />
+        <text x={230} y={144} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">إنتاج ونقل المعلومات</text>
+        <rect x={306} y={128} width={132} height={24} rx={8} fill="#FEE2E2" stroke={accent} strokeWidth={1.5} />
+        <text x={372} y={144} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">وسائل تبادل وتسوية</text>
+        <rect x={448} y={128} width={128} height={24} rx={8} fill="#EDE9FE" stroke={accent} strokeWidth={1.5} />
+        <text x={512} y={144} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">إدارة المخاطر</text>
       </g>
       <g opacity={pillOp}>
-        <rect x={40} y={180} width={100} height={14} rx={6} fill="#FEE2E2" stroke={accent} strokeWidth={1.5} />
-        <text x={90} y={192} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">التنويع</text>
-        <rect x={160} y={180} width={100} height={14} rx={6} fill="#D1FAE5" stroke={accent} strokeWidth={1.5} />
-        <text x={210} y={192} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">التغطية</text>
-        <rect x={280} y={180} width={100} height={14} rx={6} fill="#E0E7FF" stroke={accent} strokeWidth={1.5} />
-        <text x={330} y={192} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">التأمين</text>
+        <rect x={118} y={162} width={114} height={24} rx={8} fill="#FEE2E2" stroke={accent} strokeWidth={1.5} />
+        <text x={175} y={178} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">التنويع</text>
+        <rect x={244} y={162} width={114} height={24} rx={8} fill="#D1FAE5" stroke={accent} strokeWidth={1.5} />
+        <text x={301} y={178} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">التغطية</text>
+        <rect x={370} y={162} width={114} height={24} rx={8} fill="#E0E7FF" stroke={accent} strokeWidth={1.5} />
+        <text x={427} y={178} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">التأمين</text>
       </g>
     </svg>
   );
@@ -163,11 +164,11 @@ const MoneyVsCapitalSvg = ({ frame, fps, accent, badgeBg }) => {
   return (
     <svg viewBox="0 0 600 205" width="100%" height={212} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={26} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         خط سنة واحدة يفصل بين أسواق النقد ورأس المال
       </text>
       <line x1={300} y1={60} x2={300} y2={140} stroke="#D97706" strokeWidth={6} strokeDasharray={40} strokeDashoffset={40 * (1 - drawProg)} />
-      <text x={300} y={44} fontFamily={FONT_MONO} fontSize={14} fontWeight="700" fill="#D97706" textAnchor="middle">1</text>
+      <text x={300} y={50} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill="#D97706" textAnchor="middle">1</text>
       <rect x={330} y={54} width={250} height={48} rx={8} fill="#E0F2FE" stroke={accent} strokeWidth={1.5} />
       <text x={455} y={74} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">أقل من سنة: أسواق النقد</text>
       <text x={455} y={92} fontFamily={FONT_AR} fontSize={10} fontWeight="600" fill="#334155" textAnchor="middle">سيولة عالية جداً ومخاطر محدودة</text>
@@ -218,7 +219,7 @@ export const Scene02MoneyVsCapital = ({ from, duration, totalFrames, fps: fpsPro
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="2 · أسواق النقد مقابل أسواق رأس المال"
+      sectionTitle="2 · أسواق النقد ورأس المال"
       footerLabel={footerLabel}
       sceneNum={2}
       totalScenes={TOTAL_SCENES}

@@ -26,21 +26,20 @@ const SCENE2_SVG_H = 182;
 
 const IntroRoadmapSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 14, fps * 56], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 14, fps * 56], [515, 85], CLAMP);
-  const tokenY = interpolate(frame, [fps * 14, fps * 56], [78, 78], CLAMP);
+  const tokenX = interpolate(frame, [fps * 14, fps * 56], [492, 108], CLAMP);
 
   const stations = [
-    { x: 515, y: 78, label: "الدخل" },
-    { x: 372, y: 78, label: "الاستهلاك" },
-    { x: 228, y: 78, label: "الادخار" },
-    { x: 85, y: 78, label: "الاستثمار" },
+    { x: 500, y: 74, label: "الدخل" },
+    { x: 366, y: 74, label: "الاستهلاك" },
+    { x: 234, y: 74, label: "الادخار" },
+    { x: 100, y: 74, label: "الاستثمار" },
   ];
 
   const steps = [
-    { x: 120, label: "أولاً فهم الفكرة" },
-    { x: 240, label: "ثانياً القانون" },
-    { x: 360, label: "ثالثاً حل المسائل" },
-    { x: 480, label: "رابعاً التريكات" },
+    { x: 512, label: "أولاً فهم الفكرة" },
+    { x: 372, label: "ثانياً القانون" },
+    { x: 232, label: "ثالثاً حل المسائل" },
+    { x: 92, label: "رابعاً التريكات" },
   ];
 
   return (
@@ -50,40 +49,36 @@ const IntroRoadmapSvg = ({ frame, fps, accent, badgeBg }) => {
         المسار المالي من الدخل إلى الاستثمار
       </text>
 
-      <path d="M 515 78 L 85 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 515 78 L 85 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={430} strokeDashoffset={430 * (1 - drawProg)} fill="none" />
+      <path d="M 500 74 L 100 74" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 500 74 L 100 74" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
       {stations.map((s, i) => {
-        const cx = s.x;
-        const cy = s.y;
-        const arrowD = i === 0 ? "M 515 78 L 495 68 L 515 58 L 495 48" : i === 1 ? "M 372 78 L 352 68 L 372 58 L 352 48" : i === 2 ? "M 228 78 L 208 68 L 228 58 L 208 48" : "M 85 78 L 65 68 L 85 58 L 65 48";
-        const arrowProg = Math.min(1, Math.max(0, (drawProg - i * 0.22) / 0.22));
+        const ringProg = Math.min(1, Math.max(0, (drawProg - i * 0.22) / 0.22));
         return (
           <g key={s.label}>
-            <path d={arrowD} stroke={accent} strokeWidth={3} fill="none" strokeDasharray={120} strokeDashoffset={120 * (1 - arrowProg)} />
-            <circle cx={cx} cy={cy} r={22} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-            <text x={cx} y={cy + 30} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">{s.label}</text>
+            <circle cx={s.x} cy={s.y} r={21} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={2.5} />
+            <circle cx={s.x} cy={s.y} r={21} fill="none" stroke={accent} strokeWidth={2.5} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - ringProg)} />
+            <text x={s.x} y={s.y + 34} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">{s.label}</text>
           </g>
         );
       })}
 
-      <circle cx={tokenX} cy={tokenY} r={6} fill={accent} />
+      <circle cx={tokenX} cy={44} r={5.5} fill={accent} />
 
-      <text x={300} y={136} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
-        منهجية الدورة فهم الفكرة ثم القانون ثم حل المسائل ثم تريكات الامتحان
+      <text x={300} y={132} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
+        منهجية الدورة: فهم الفكرة ← القانون ← حل المسائل ← تريكات الامتحان
       </text>
 
       {steps.map((s, i) => {
         const stepProg = Math.min(1, Math.max(0, (drawProg - i * 0.22) / 0.22));
         const stepOpacity = interpolate(frame, [fps * (14 + i * 10), fps * (14 + i * 10 + 8)], [0, 1], CLAMP);
-        const badgeW = interpolate(frame, [fps * (14 + i * 10), fps * (14 + i * 10 + 8)], [0, 150], CLAMP);
-        const arrowD = i < 3 ? `M ${s.x + 22} 156 L ${s.x + 38} 156 L ${s.x + 30} 148 L ${s.x + 38} 140` : "";
+        const badgeW = interpolate(frame, [fps * (14 + i * 10), fps * (14 + i * 10 + 8)], [0, 124], CLAMP);
         return (
           <g key={s.label} opacity={stepOpacity}>
-            <rect x={s.x - 75} y={146} width={badgeW} height={20} rx={10} fill="#FFFFFF" stroke={accent} strokeWidth={1.5} />
-            <text x={s.x} y={156} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">{s.label}</text>
+            <rect x={s.x - 62} y={146} width={badgeW} height={24} rx={12} fill="#FFFFFF" stroke={accent} strokeWidth={1.5} />
+            <text x={s.x} y={162} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">{s.label}</text>
             {i < 3 && (
-              <path d={arrowD} stroke={accent} strokeWidth={2.5} fill="none" strokeDasharray={40} strokeDashoffset={40 * (1 - stepProg)} />
+              <line x1={s.x - 65} y1={158} x2={s.x - 75} y2={158} stroke={accent} strokeWidth={2.5} opacity={stepProg} />
             )}
           </g>
         );
@@ -94,60 +89,59 @@ const IntroRoadmapSvg = ({ frame, fps, accent, badgeBg }) => {
 
 const IncomeSurplusSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 15, fps * 85], [0, 1], CLAMP);
-
-  const consFlowX = interpolate(frame, [fps * 15, fps * 85], [490, 330], CLAMP);
-  const consFlowY = interpolate(frame, [fps * 15, fps * 85], [78, 78], CLAMP);
+  const consFlowX = interpolate(frame, [fps * 15, fps * 85], [440, 358], CLAMP);
   const consFlowProg = interpolate(frame, [fps * 15, fps * 85], [0, 1], CLAMP);
-
-  const surFlowX = interpolate(frame, [fps * 15, fps * 85], [490, 110], CLAMP);
-  const surFlowY = interpolate(frame, [fps * 15, fps * 85], [78, 110], CLAMP);
+  const surFlowX = interpolate(frame, [fps * 15, fps * 85], [244, 162], CLAMP);
   const surFlowProg = interpolate(frame, [fps * 15, fps * 85], [0, 1], CLAMP);
-
   const curveProg = interpolate(frame, [fps * 15, fps * 85], [0, 1], CLAMP);
-  const traceX = interpolate(frame, [fps * 15, fps * 85], [110, 490], CLAMP);
-  const traceY = interpolate(frame, [fps * 15, fps * 85], [150, 110], CLAMP);
-
-  const gaugeW = interpolate(frame, [fps * 15, fps * 85], [0, 180], CLAMP);
+  const traceX = interpolate(frame, [fps * 15, fps * 85], [76, 524], CLAMP);
+  const traceY = interpolate(frame, [fps * 15, fps * 85], [148, 108], CLAMP);
+  const gaugeW = interpolate(frame, [fps * 15, fps * 85], [0, 200], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE2_SVG_H} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         تقسيم الدخل إلى استهلاك وفائض
       </text>
 
-      <circle cx={490} cy={78} r={22} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={490} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill={accent} textAnchor="middle">10,000</text>
-      <text x={490} y={100} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">الدخل</text>
+      {/* Income pill */}
+      <rect x={446} y={36} width={114} height={42} rx={12} fill="#FFFFFF" stroke={accent} strokeWidth={2.2} />
+      <text x={503} y={53} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">الدخل</text>
+      <text x={503} y={70} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill={accent} textAnchor="middle">10,000</text>
 
-      <path d="M 490 78 Q 410 78 330 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 490 78 Q 410 78 330 78" stroke="#0284C7" strokeWidth={4} pathLength={100} strokeDasharray={320} strokeDashoffset={320 * (1 - drawProg)} fill="none" />
-      <circle cx={330} cy={78} r={22} fill={badgeBg} stroke="#0284C7" strokeWidth={2.5} />
-      <text x={330} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#0284C7" textAnchor="middle">7,000</text>
-      <text x={330} y={100} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0284C7" textAnchor="middle">الاستهلاك</text>
+      <path d="M 446 57 L 354 57" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 446 57 L 354 57" stroke="#0284C7" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <circle cx={consFlowX} cy={57} r={5} fill="#0284C7" opacity={consFlowProg} />
 
-      <path d="M 490 78 Q 450 110 410 110 Q 330 110 110 110" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 490 78 Q 450 110 410 110 Q 330 110 110 110" stroke="#059669" strokeWidth={4} pathLength={100} strokeDasharray={380} strokeDashoffset={380 * (1 - drawProg)} fill="none" />
-      <circle cx={110} cy={110} r={22} fill={badgeBg} stroke="#059669" strokeWidth={2.5} />
-      <text x={110} y={114} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#059669" textAnchor="middle">3,000</text>
-      <text x={110} y={132} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">فائض الدخل</text>
+      {/* Consumption pill */}
+      <rect x={244} y={36} width={110} height={42} rx={12} fill={badgeBg} stroke="#0284C7" strokeWidth={2.2} />
+      <text x={299} y={53} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0284C7" textAnchor="middle">الاستهلاك</text>
+      <text x={299} y={70} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#0284C7" textAnchor="middle">7,000</text>
 
-      <circle cx={consFlowX} cy={consFlowY} r={5} fill="#0284C7" opacity={consFlowProg} />
-      <circle cx={surFlowX} cy={surFlowY} r={5} fill="#059669" opacity={surFlowProg} />
+      <path d="M 244 57 L 154 57" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 244 57 L 154 57" stroke="#059669" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <circle cx={surFlowX} cy={57} r={5} fill="#059669" opacity={surFlowProg} />
 
-      <line x1={110} y1={142} x2={490} y2={142} stroke="#CBD5E1" strokeWidth={2} />
-      <text x={110} y={156} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="start">10,000</text>
-      <text x={490} y={156} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="end">50,000</text>
+      {/* Surplus pill */}
+      <rect x={40} y={36} width={114} height={42} rx={12} fill="#ECFDF5" stroke="#059669" strokeWidth={2.2} />
+      <text x={97} y={53} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">فائض الدخل</text>
+      <text x={97} y={70} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#059669" textAnchor="middle">3,000</text>
 
-      <path d="M 110 150 Q 300 110 490 110" stroke="#CBD5E1" strokeWidth={3} fill="none" />
-      <path d="M 110 150 Q 300 110 490 110" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={400} strokeDashoffset={400 * (1 - curveProg)} fill="none" />
+      {/* Bottom consumption slowdown curve */}
+      <line x1={70} y1={154} x2={530} y2={154} stroke="#CBD5E1" strokeWidth={2} />
+      <text x={70} y={168} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="start">10,000</text>
+      <text x={530} y={168} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="end">50,000</text>
+
+      <path d="M 70 148 Q 270 110 530 108" stroke="#CBD5E1" strokeWidth={3} fill="none" />
+      <path d="M 70 148 Q 270 110 530 108" stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - curveProg)} fill="none" />
       <circle cx={traceX} cy={traceY} r={5} fill={accent} />
 
-      <rect x={210} y={170} width={180} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={170} width={gaugeW} height={10} rx={5} fill={accent} />
+      <rect x={200} y={164} width={200} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={200} y={164} width={gaugeW} height={8} rx={4} fill={accent} />
 
-      <text x={300} y={194} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
-        نمو الاستهلاك يتباطأ مع الدخل
+      <text x={300} y={190} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#334155" textAnchor="middle">
+        نمو الاستهلاك يتباطأ عند الدخل المرتفع ويزيد الادخار
       </text>
     </svg>
   );

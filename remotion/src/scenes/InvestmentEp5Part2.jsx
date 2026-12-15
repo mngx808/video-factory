@@ -92,7 +92,7 @@ export const Scene03YtmLogicAndSigns = ({ from, duration, totalFrames, fps: fpsP
     <V3SceneShell
       mood="warning_pitfall"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="3 · منطق العائد حتى الاستحقاق وقاعدة الإشارة"
+      sectionTitle="3 · منطق العائد حتى الاستحقاق"
       footerLabel={footerLabel}
       sceneNum={3}
       totalScenes={TOTAL_SCENES}
@@ -224,7 +224,7 @@ export const Scene04YtmOppositeCases = ({ from, duration, totalFrames, fps: fpsP
     <V3SceneShell
       mood="aha_surprised"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="4 · مسألتا المذكرة المتعاكستان (الخصم مقابل العلاوة)"
+      sectionTitle="4 · مسألتا الخصم مقابل العلاوة"
       footerLabel={footerLabel}
       sceneNum={4}
       totalScenes={TOTAL_SCENES}

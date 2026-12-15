@@ -191,44 +191,51 @@ export const Scene05CommonSinglePeriod = ({ from, duration, totalFrames, fps: fp
 // ============================ SCENE 6 ============================
 const CommonPerpetualSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 18], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 25], [490, 110], CLAMP);
+  const tokenT = interpolate(frame, [fps * 2, fps * 25], [0.06, 0.94], CLAMP);
+  const bezX = (t, x0, x1, x2) => (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
+  const bezY = (t, y0, y1, y2) => (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
+  const tokenX2 = interpolate(frame, [fps * 2, fps * 25], [430, 198], CLAMP);
   const barW = interpolate(frame, [fps * 5, fps * 30], [0, 180], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE_SVG_H} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         العائد المتوقع لما لا نهاية
       </text>
-      <text x={490} y={42} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={490} y={40} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
         ∞
       </text>
-      <path d="M 490 78 Q 300 30 110 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 490 78 Q 300 30 110 78" stroke="#0284C7" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={490} cy={78} r={22} fill="#FFFFFF" stroke="#0284C7" strokeWidth={2.5} />
-      <text x={490} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <path d="M 436 74 Q 312 36 190 74" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 436 74 Q 312 36 190 74" stroke="#0284C7" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <rect x={440} y={56} width={100} height={36} rx={18} fill="#FFFFFF" stroke="#0284C7" strokeWidth={2.5} />
+      <text x={490} y={78} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#0284C7" textAnchor="middle">
         10%
       </text>
-      <circle cx={110} cy={78} r={22} fill="#E0F2FE" stroke="#0284C7" strokeWidth={2.5} />
-      <text x={110} y={82} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <rect x={44} y={56} width={144} height={36} rx={18} fill="#E0F2FE" stroke="#0284C7" strokeWidth={2.5} />
+      <text x={116} y={78} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0284C7" textAnchor="middle">
         عائد التوزيعات الجاري
       </text>
-      <circle cx={tokenX} cy={78} r={6} fill="#0284C7" />
-      <circle cx={490} cy={132} r={22} fill="#FFFFFF" stroke="#059669" strokeWidth={2.5} />
-      <text x={490} y={136} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#059669" textAnchor="middle">
+      <circle cx={bezX(tokenT, 436, 312, 190)} cy={bezY(tokenT, 74, 36, 74)} r={5.5} fill="#0284C7" />
+
+      <path d="M 436 128 L 190 128" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 436 128 L 190 128" stroke="#059669" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <rect x={440} y={110} width={100} height={36} rx={18} fill="#FFFFFF" stroke="#059669" strokeWidth={2.5} />
+      <text x={490} y={132} fontFamily={FONT_MONO} fontSize={12} fontWeight="800" fill="#059669" textAnchor="middle">
         2%
       </text>
-      <circle cx={110} cy={132} r={22} fill="#D1FAE5" stroke="#059669" strokeWidth={2.5} />
-      <text x={110} y={136} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">
+      <rect x={44} y={110} width={144} height={36} rx={18} fill="#D1FAE5" stroke="#059669" strokeWidth={2.5} />
+      <text x={116} y={132} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">
         النمو
       </text>
-      <circle cx={tokenX} cy={132} r={6} fill="#059669" />
-      <rect x={210} y={168} width={180} height={8} rx={4} fill="#E2E8F0" />
-      <rect x={210} y={168} width={barW} height={8} rx={4} fill={accent} />
-      <text x={274} y={192} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="end">
+      <circle cx={tokenX2} cy={128} r={5.5} fill="#059669" />
+
+      <rect x={210} y={166} width={180} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={210} y={166} width={barW} height={8} rx={4} fill={accent} />
+      <text x={274} y={191} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="end">
         المجموع
       </text>
-      <text x={282} y={192} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#059669" textAnchor="start">
+      <text x={282} y={191} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#059669" textAnchor="start">
         12%
       </text>
     </svg>

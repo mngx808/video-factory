@@ -23,54 +23,54 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 
 const SecuritiesTreeSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 20], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 22], [300, 100], CLAMP);
-  const tokenY = interpolate(frame, [fps * 2, fps * 22], [86, 130], CLAMP);
-  const barW = interpolate(frame, [fps * 5, fps * 25], [0, 220], CLAMP);
+  const tokenX = interpolate(frame, [fps * 2, fps * 22], [282, 148], CLAMP);
+  const tokenY = interpolate(frame, [fps * 2, fps * 22], [80, 114], CLAMP);
+  const barW = interpolate(frame, [fps * 5, fps * 25], [0, 180], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={212} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         الورقة المالية: صك قانوني بحق مالي
       </text>
-      <circle cx={300} cy={62} r={24} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={300} y={66} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
+      <rect x={252} y={34} width={96} height={34} rx={17} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={300} y={55} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill={accent} textAnchor="middle">
         الورقة
       </text>
-      <path d="M 300 86 L 100 130" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 300 86 L 100 130" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <path d="M 300 86 L 500 130" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 300 86 L 500 130" stroke="#059669" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={100} cy={130} r={20} fill="#FFFFFF" stroke="#0284C7" strokeWidth={2.5} />
-      <text x={100} y={134} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <path d="M 272 68 L 136 112" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 272 68 L 136 112" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 328 68 L 464 112" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 328 68 L 464 112" stroke="#059669" strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <rect x={54} y={108} width={104} height={30} rx={15} fill="#FFFFFF" stroke="#0284C7" strokeWidth={2.2} />
+      <text x={106} y={127} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0284C7" textAnchor="middle">
         مديونية
       </text>
-      <circle cx={500} cy={130} r={20} fill="#FFFFFF" stroke="#059669" strokeWidth={2.5} />
-      <text x={500} y={134} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#059669" textAnchor="middle">
+      <rect x={442} y={108} width={104} height={30} rx={15} fill="#FFFFFF" stroke="#059669" strokeWidth={2.2} />
+      <text x={494} y={127} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">
         ملكية
       </text>
-      <text x={100} y={154} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={106} y={154} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         صفتك: دائن ومقرض
       </text>
-      <text x={500} y={154} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={494} y={154} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         صفتك: شريك ومالك
       </text>
-      <text x={100} y={171} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <text x={106} y={170} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
         عائد محدد وأولوية بالتصفية
       </text>
-      <text x={100} y={186} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <text x={106} y={185} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
         أذون الخزانة · السندات
       </text>
-      <text x={500} y={171} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#059669" textAnchor="middle">
+      <text x={494} y={170} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#059669" textAnchor="middle">
         مشاركة بالربح وتبيع بالسوق
       </text>
-      <text x={500} y={186} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#059669" textAnchor="middle">
+      <text x={494} y={185} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#059669" textAnchor="middle">
         الأسهم العادية · الممتازة
       </text>
-      <circle cx={tokenX} cy={tokenY} r={7} fill={accent} />
-      <rect x={190} y={166} width={220} height={8} rx={4} fill="#E2E8F0" />
-      <rect x={190} y={166} width={barW} height={8} rx={4} fill={accent} />
-      <text x={300} y={191} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#334155" textAnchor="middle">
+      <circle cx={tokenX} cy={tokenY} r={5.5} fill={accent} />
+      <rect x={210} y={158} width={180} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={210} y={158} width={barW} height={8} rx={4} fill={accent} />
+      <text x={300} y={185} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#334155" textAnchor="middle">
         خمس مسائل عملية قادمة
       </text>
     </svg>
@@ -169,65 +169,70 @@ export const Scene01SecuritiesTree = ({ from, duration, totalFrames, fps: fpsPro
 
 const TreasuryBridgeSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 20], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 22], [100, 500], CLAMP);
-  const tokenY = interpolate(frame, [fps * 2, fps * 22], [78, 102], CLAMP);
-  const barW = interpolate(frame, [fps * 5, fps * 25], [0, 220], CLAMP);
+  const tokenX = interpolate(frame, [fps * 2, fps * 22], [178, 422], CLAMP);
+  const barW = interpolate(frame, [fps * 5, fps * 25], [0, 200], CLAMP);
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={182} style={{ display: "block", direction: "ltr" }}>
-      <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+    <svg viewBox="0 0 600 185" width="100%" height={154} style={{ display: "block", direction: "ltr" }}>
+      <rect x={2} y={2} width={596} height={178} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         أذون الخزانة: البيع بخصم ومسألتي الشهور والأيام
       </text>
-      <circle cx={100} cy={78} r={22} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={100} y={82} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
+      <rect x={44} y={36} width={126} height={42} rx={10} fill="#FFFFFF" stroke={accent} strokeWidth={2.2} />
+      <text x={107} y={53} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         ثمن الشراء
       </text>
-      <text x={82} y={96} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
+      <text x={88} y={70} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill={accent} textAnchor="middle">
         97
       </text>
-      <text x={115} y={96} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
+      <text x={122} y={70} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill={accent} textAnchor="middle">
         مليون
       </text>
-      <path d="M 100 102 L 500 102" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 100 102 L 500 102" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={500} cy={78} r={22} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
-      <text x={500} y={82} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+
+      <path d="M 174 57 L 426 57" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 174 57 L 426 57" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <circle cx={tokenX} cy={57} r={5.5} fill={accent} />
+
+      <rect x={430} y={36} width={126} height={42} rx={10} fill={badgeBg} stroke={accent} strokeWidth={2.2} />
+      <text x={493} y={53} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
         القيمة الاسمية
       </text>
-      <text x={480} y={96} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={472} y={70} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill="#0F172A" textAnchor="middle">
         100
       </text>
-      <text x={516} y={96} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={510} y={70} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         مليون
       </text>
-      <circle cx={tokenX} cy={tokenY} r={6} fill={accent} />
-      <rect x={210} y={136} width={220} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={136} width={barW} height={10} rx={5} fill={accent} />
-      <text x={300} y={150} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
+
+      <text x={300} y={96} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
         الفجوة بين الشراء والاستحقاق
       </text>
-      <text x={300} y={164} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">
+      <rect x={200} y={104} width={200} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={200} y={104} width={barW} height={8} rx={4} fill={accent} />
+      <text x={300} y={128} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#059669" textAnchor="middle">
         ربح ثلاثة ملايين بدون فائدة دورية
       </text>
-      <rect x={20} y={174} width={128} height={18} rx={6} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.5} />
-      <text x={46} y={187} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+
+      <rect x={20} y={146} width={132} height={22} rx={6} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.5} />
+      <text x={46} y={161} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0284C7" textAnchor="middle">
         12%
       </text>
-      <text x={102} y={187} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <text x={106} y={161} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0284C7" textAnchor="middle">
         لثلاثة شهور
       </text>
-      <rect x={452} y={174} width={128} height={18} rx={6} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.5} />
-      <text x={480} y={187} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+
+      <rect x={448} y={146} width={132} height={22} rx={6} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.5} />
+      <text x={478} y={161} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0284C7" textAnchor="middle">
         11.86%
       </text>
-      <text x={540} y={187} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <text x={540} y={161} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0284C7" textAnchor="middle">
         سنة تجارية
       </text>
-      <text x={260} y={193} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#64748B" textAnchor="middle">
+
+      <text x={260} y={161} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#64748B" textAnchor="middle">
         91 · 182 · 273 · 364
       </text>
-      <text x={352} y={193} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#64748B" textAnchor="middle">
+      <text x={352} y={161} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#64748B" textAnchor="middle">
         يوماً
       </text>
     </svg>
@@ -248,7 +253,7 @@ export const Scene02TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
   const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 40.0 });
 
   const whiteboardRows = [
-    { enterSec: 19.75, content: <>قانون نسبة العائد السنوي: ((القيمة الاسمية <Ltr>−</Ltr> ثمن الشراء) <Ltr>÷</Ltr> القيمة الاسمية) <Ltr>×</Ltr> (<Ltr>12</Ltr> أو <Ltr>360</Ltr> <Ltr>÷</Ltr> المدة)</> },
+    { enterSec: 19.75, content: <>قانون نسبة العائد السنوي: ((القيمة الاسمية <Ltr>−</Ltr> ثمن الشراء) <Ltr>÷</Ltr> الاسمية) <Ltr>×</Ltr> (<Ltr>12</Ltr> أو <Ltr>360</Ltr> <Ltr>÷</Ltr> المدة)</> },
     { enterSec: 46.07, content: <>الخصم (<Ltr>100</Ltr> مليون اسمية، <Ltr>97</Ltr> شراء): (<Ltr>100</Ltr> <Ltr>−</Ltr> <Ltr>97</Ltr>) <Ltr>÷</Ltr> <Ltr>100</Ltr> = <Ltr>0.03</Ltr> (<Ltr>3</Ltr> مليون ربح)</> },
     { enterSec: 68.01, content: <>حالة <Ltr>3</Ltr> شهور: <Ltr>0.03</Ltr> <Ltr>×</Ltr> (<Ltr>12</Ltr> <Ltr>÷</Ltr> <Ltr>3</Ltr>) = <Ltr>0.03</Ltr> <Ltr>×</Ltr> <Ltr>4</Ltr> = <Ltr>12%</Ltr> سنوياً</> },
     { enterSec: 83.37, content: <>حالة <Ltr>91</Ltr> يوماً: <Ltr>0.03</Ltr> <Ltr>×</Ltr> (<Ltr>360</Ltr> <Ltr>÷</Ltr> <Ltr>91</Ltr>) = <Ltr>0.03</Ltr> <Ltr>×</Ltr> <Ltr>3.95604</Ltr> = <Ltr>11.86%</Ltr> (المنهج <Ltr>360</Ltr>، البنوك <Ltr>365</Ltr>)</> },
@@ -289,22 +294,22 @@ export const Scene02TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
           <div style={{ flex: 1, minWidth: 0 }}>
             <HeroHeader badge="صكوك المديونية الحكومية" title="أذون الخزانة: البيع بخصم ومسألتي الشهور والأيام" subtitle={null} mood="concept_thinking" accent={palette.accent} badgeBg={palette.badgeBg} />
           </div>
-          <AnimatedSticker name="coin" size={40} loop={false} delay={4} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
+          <AnimatedSticker name="coin" size={38} loop={false} delay={4} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
         </div>
       </CueMotionBox>
 
-      <CueMotionBox state={svgState} style={{ marginTop: 8 }}>
-        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="8px 10px">
+      <CueMotionBox state={svgState} style={{ marginTop: 5 }}>
+        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="6px 10px">
           <TreasuryBridgeSvg frame={frame} fps={fps} accent={palette.accent} badgeBg={palette.badgeBg} />
         </SurfaceCard>
       </CueMotionBox>
 
-      <CueMotionBox state={wbState} style={{ marginTop: 8 }}>
-        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="8px 12px" style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+      <CueMotionBox state={wbState} style={{ marginTop: 5 }}>
+        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="6px 10px" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {whiteboardRows.map((row) => {
             const rowOp = interpolate(frame, [row.enterSec * fps - 6, row.enterSec * fps + 10], [0.22, 1], CLAMP);
             return (
-              <div key={row.enterSec} style={{ padding: "4px 8px", borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", opacity: rowOp, fontFamily: FONT_AR, fontSize: 12.2, fontWeight: 700, color: "#0F172A", direction: "rtl" }}>
+              <div key={row.enterSec} style={{ padding: "3px 8px", borderRadius: 7, background: "#F8FAFC", border: "1px solid #E2E8F0", opacity: rowOp, fontFamily: FONT_AR, fontSize: 11.6, fontWeight: 700, color: "#0F172A", direction: "rtl" }}>
                 {row.content}
               </div>
             );
@@ -312,16 +317,16 @@ export const Scene02TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
         </SurfaceCard>
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 5 }}>
         {cards.map((card, idx) => {
           const state = cardStates[idx] || { opacity: 1, scale: 1, translateY: 0, isActive: false };
           return (
             <CueMotionBox key={card.id} state={state} style={{ marginTop: 0 }}>
-              <SurfaceCard borderAccent={state.isActive ? palette.accent : "#CBD5E1"} bg="#FFFFFF" padding="9px 11px" style={{ display: "flex", alignItems: "center", gap: 8, direction: "rtl", height: "100%", minHeight: 74, boxSizing: "border-box" }}>
-                <AnimatedSticker name={card.sticker} size={24} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
+              <SurfaceCard borderAccent={state.isActive ? palette.accent : "#CBD5E1"} bg="#FFFFFF" padding="7px 10px" style={{ display: "flex", alignItems: "center", gap: 8, direction: "rtl", height: "100%", minHeight: 64, boxSizing: "border-box" }}>
+                <AnimatedSticker name={card.sticker} size={22} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 13, fontWeight: 800, color: "#0F172A" }}>{card.title}</div>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 11.6, color: "#475569", marginTop: 2, lineHeight: 1.38 }}>{card.body}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 12.5, fontWeight: 800, color: "#0F172A" }}>{card.title}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 11.2, color: "#475569", marginTop: 2, lineHeight: 1.32 }}>{card.body}</div>
                 </div>
               </SurfaceCard>
             </CueMotionBox>
@@ -331,12 +336,12 @@ export const Scene02TreasuryBills = ({ from, duration, totalFrames, fps: fpsProp
 
       <CueCalloutBanner
         state={calloutState}
-        icon=""
+        icon="💡"
         title="أذون الخزانة لا تمنح فائدة دورية بل تُباع بخصم، والمنهج يحسب السنة ثلاثمئة وستين يوماً"
         pill={<CalmBadge label="صح وخطأ" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
-        style={{ marginTop: 8 }}
+        style={{ marginTop: 5 }}
       />
     </V3SceneShell>
   );

@@ -26,66 +26,60 @@ const SCENE_SVG_H_WB = 182;
 
 const BondSeesawSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 22], [0, 1], CLAMP);
-  const leftY = interpolate(frame, [fps * 2, fps * 20], [110, 150], CLAMP);
-  const rightY = interpolate(frame, [fps * 2, fps * 20], [150, 110], CLAMP);
-  const tokenX = interpolate(frame, [fps * 3, fps * 24], [120, 480], CLAMP);
-  const barW = interpolate(frame, [fps * 5, fps * 30], [0, 220], CLAMP);
+  const leftY = interpolate(frame, [fps * 2, fps * 20], [108, 134], CLAMP);
+  const rightY = interpolate(frame, [fps * 2, fps * 20], [134, 96], CLAMP);
+  const tokenX = interpolate(frame, [fps * 3, fps * 24], [116, 232], CLAMP);
   const dcfProg = interpolate(frame, [fps * 10, fps * 28], [0, 1], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE_SVG_H} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         مخاطر سعر الفائدة والخصم
       </text>
-      <line x1={120} y1={130} x2={480} y2={130} stroke="#CBD5E1" strokeWidth={6} />
-      <line x1={120} y1={130} x2={480} y2={130} stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <rect x={80} y={leftY} width={80} height={40} rx={8} fill="#DC2626" stroke="#B91C1C" strokeWidth={2} />
-      <text x={120} y={leftY + 14} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
+
+      {/* Left half: Seesaw */}
+      <line x1={52} y1={118} x2={294} y2={118} stroke="#CBD5E1" strokeWidth={5} />
+      <line x1={52} y1={118} x2={294} y2={118} stroke={accent} strokeWidth={3.5} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <rect x={28} y={leftY} width={84} height={38} rx={8} fill="#DC2626" stroke="#B91C1C" strokeWidth={2} />
+      <text x={70} y={leftY + 14} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
         السند القديم
       </text>
-      <text x={120} y={leftY + 28} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
+      <text x={70} y={leftY + 28} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
         10%
       </text>
-      <rect x={440} y={rightY} width={80} height={40} rx={8} fill="#059669" stroke="#047857" strokeWidth={2} />
-      <text x={480} y={rightY + 14} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
+      <rect x={236} y={rightY} width={84} height={38} rx={8} fill="#059669" stroke="#047857" strokeWidth={2} />
+      <text x={278} y={rightY + 14} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
         فائدة السوق
       </text>
-      <text x={480} y={rightY + 28} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
+      <text x={278} y={rightY + 28} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
         12%
       </text>
-      <circle cx={tokenX} cy={130} r={7} fill={accent} />
-      <rect x={210} y={136} width={220} height={10} rx={5} fill="#E2E8F0" />
-      <rect x={210} y={136} width={barW} height={10} rx={5} fill={accent} />
-      <text x={300} y={166} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
+      <circle cx={tokenX} cy={118} r={6} fill={accent} />
+      <text x={174} y={186} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
         علاقة عكسية بين الفائدة وسعر السند
       </text>
-      <line x1={500} y1={100} x2={500} y2={160} stroke="#CBD5E1" strokeWidth={2} strokeDasharray="6 4" />
-      <circle cx={500} cy={100} r={5} fill={accent} />
-      <text x={500} y={90} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
-        السنوات
+
+      {/* Divider */}
+      <line x1={336} y1={40} x2={336} y2={188} stroke="#E2E8F0" strokeWidth={1.5} />
+
+      {/* Right half: DCF breakdown */}
+      <rect x={356} y={42} width={220} height={30} rx={7} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+      <text x={466} y={61} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
+        السنوات المتبقية للخصم
       </text>
-      <text x={500} y={170} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
-        المتبقية
-      </text>
-      <path d="M 500 100 Q 540 100 540 120" stroke={accent} strokeWidth={2} fill="none" strokeDasharray="20" strokeDashoffset={20 * (1 - dcfProg)} />
-      <circle cx={540} cy={120} r={5} fill={accent} />
-      <text x={540} y={110} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
-        الكوبون
-      </text>
-      <text x={540} y={130} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
-        1/(1+r)^t
-      </text>
-      <path d="M 540 120 Q 580 120 580 150" stroke={accent} strokeWidth={2} fill="none" strokeDasharray="20" strokeDashoffset={20 * (1 - dcfProg)} />
-      <circle cx={580} cy={150} r={5} fill={accent} />
-      <text x={580} y={140} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
-        الاسمية
-      </text>
-      <text x={580} y={160} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
-        1/(1+r)^n
-      </text>
-      <rect x={420} y={176} width={160} height={14} rx={4} fill={badgeBg} stroke={accent} strokeWidth={1} />
-      <text x={500} y={188} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">
+
+      <rect x={356} y={80} width={220} height={34} rx={7} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+      <text x={516} y={101} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">الكوبون</text>
+      <text x={418} y={101} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill={accent} textAnchor="middle">÷ (1+r)^t</text>
+
+      <rect x={356} y={122} width={220} height={34} rx={7} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+      <text x={516} y={143} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">الاسمية</text>
+      <text x={418} y={143} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="700" fill={accent} textAnchor="middle">÷ (1+r)^n</text>
+
+      <path d="M 466 158 L 466 170" stroke={accent} strokeWidth={2.5} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - dcfProg)} fill="none" />
+      <rect x={376} y={170} width={180} height={22} rx={6} fill={badgeBg} stroke={accent} strokeWidth={1.5} />
+      <text x={466} y={185} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         السعر العادل
       </text>
     </svg>
@@ -152,51 +146,39 @@ const FractionWaterfallSvg = ({ frame, fps, accent, badgeBg }) => {
 };
 
 const VictoryStaircaseSvg = ({ frame, fps, accent, badgeBg }) => {
-  const drawProg = interpolate(frame, [fps * 1, fps * 22], [0, 1], CLAMP);
-  const step1X = interpolate(frame, [fps * 2, fps * 10], [520, 480], CLAMP);
-  const step2X = interpolate(frame, [fps * 5, fps * 13], [520, 360], CLAMP);
-  const step3X = interpolate(frame, [fps * 8, fps * 16], [520, 240], CLAMP);
-  const step4X = interpolate(frame, [fps * 11, fps * 19], [520, 120], CLAMP);
-  const tokenX = interpolate(frame, [fps * 3, fps * 20], [520, 120], CLAMP);
+  const step1X = interpolate(frame, [fps * 2, fps * 10], [492, 456], CLAMP);
+  const step2X = interpolate(frame, [fps * 5, fps * 13], [492, 326], CLAMP);
+  const step3X = interpolate(frame, [fps * 8, fps * 16], [492, 196], CLAMP);
+  const step4X = interpolate(frame, [fps * 11, fps * 19], [492, 66], CLAMP);
+  const tokenX = interpolate(frame, [fps * 3, fps * 20], [500, 120], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE_SVG_H} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         الروشتة الرباعية للإجابة
       </text>
-      <rect x={step1X} y={110} width={100} height={40} rx={8} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={2} />
-      <text x={step1X + 50} y={124} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
-        1
-      </text>
-      <text x={step1X + 50} y={138} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#334155" textAnchor="middle">
-        القانون لفظياً
-      </text>
-      <rect x={step2X} y={130} width={100} height={40} rx={8} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={2} />
-      <text x={step2X + 50} y={144} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
-        2
-      </text>
-      <text x={step2X + 50} y={158} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#334155" textAnchor="middle">
-        القانون بالرموز
-      </text>
-      <rect x={step3X} y={150} width={100} height={40} rx={8} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={2} />
-      <text x={step3X + 50} y={164} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
-        3
-      </text>
-      <text x={step3X + 50} y={178} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#334155" textAnchor="middle">
-        المعطيات الوسيطة
-      </text>
-      <rect x={step4X} y={156} width={100} height={40} rx={8} fill={accent} stroke="#7C3AED" strokeWidth={2} />
-      <text x={step4X + 50} y={170} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
-        4
-      </text>
-      <text x={step4X + 50} y={184} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
-        التفسير اللفظي
-      </text>
-      <circle cx={tokenX} cy={150} r={7} fill={accent} />
-      <text x={300} y={170} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="middle">
+      <text x={300} y={42} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill={accent} textAnchor="middle">
         تدرج الفوز حتى الخطوة الرابعة
       </text>
+
+      <rect x={step1X} y={76} width={114} height={42} rx={8} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={2} />
+      <text x={step1X + 57} y={93} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">1</text>
+      <text x={step1X + 57} y={109} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#334155" textAnchor="middle">القانون لفظياً</text>
+
+      <rect x={step2X} y={98} width={114} height={42} rx={8} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={2} />
+      <text x={step2X + 57} y={115} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">2</text>
+      <text x={step2X + 57} y={131} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#334155" textAnchor="middle">القانون بالرموز</text>
+
+      <rect x={step3X} y={120} width={114} height={42} rx={8} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={2} />
+      <text x={step3X + 57} y={137} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">3</text>
+      <text x={step3X + 57} y={153} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#334155" textAnchor="middle">المعطيات الوسيطة</text>
+
+      <rect x={step4X} y={142} width={114} height={42} rx={8} fill={accent} stroke="#7C3AED" strokeWidth={2} />
+      <text x={step4X + 57} y={159} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#FFFFFF" textAnchor="middle">4</text>
+      <text x={step4X + 57} y={175} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#FFFFFF" textAnchor="middle">التفسير اللفظي</text>
+
+      <circle cx={tokenX} cy={60} r={5.5} fill={accent} />
     </svg>
   );
 };
@@ -222,7 +204,7 @@ export const Scene05InterestRateRisk = ({ from, duration, totalFrames, fps: fpsP
     <V3SceneShell
       mood="warning_pitfall"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="5 · مخاطر سعر الفائدة وخصم التدفقات"
+      sectionTitle="5 · مخاطر الفائدة وخصم التدفقات"
       footerLabel={footerLabel}
       sceneNum={5}
       totalScenes={TOTAL_SCENES}
@@ -307,7 +289,7 @@ export const Scene06InterestRateWorked = ({ from, duration, totalFrames, fps: fp
     <V3SceneShell
       mood="aha_surprised"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="6 · حل مسألتي سعر الفائدة كسراً بكسر"
+      sectionTitle="6 · حل مسألتي الفائدة كسراً بكسر"
       footerLabel={footerLabel}
       sceneNum={6}
       totalScenes={TOTAL_SCENES}
@@ -399,7 +381,7 @@ export const Scene07FinalExamRecipe = ({ from, duration, totalFrames, fps: fpsPr
     <V3SceneShell
       mood="hook_excited"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="7 · الروشتة الذهبية للإجابة النموذجية"
+      sectionTitle="7 · الروشتة الذهبية للامتحان"
       footerLabel={footerLabel}
       sceneNum={7}
       totalScenes={TOTAL_SCENES}

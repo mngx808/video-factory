@@ -25,7 +25,7 @@ const SCENE_SVG_H = 212;
 
 const RiskTaxonomySvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 0.5, fps * 12], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 13, fps * 22], [490, 110], CLAMP);
+  const tokenX = interpolate(frame, [fps * 13, fps * 22], [430, 170], CLAMP);
   const sysProg = interpolate(frame, [fps * 23, fps * 30], [0, 1], CLAMP);
 
   return (
@@ -36,13 +36,13 @@ const RiskTaxonomySvg = ({ frame, fps, accent, badgeBg }) => {
         انحراف العائد الفعلي عن المتوقع
       </text>
 
-      <path d="M 490 78 L 110 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 490 78 L 110 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 436 66 L 164 66" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 436 66 L 164 66" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
-      <circle cx={490} cy={66} r={20} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <rect x={440} y={48} width={100} height={36} rx={18} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
       <text x={490} y={70} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill={accent} textAnchor="middle">المتوقع</text>
 
-      <circle cx={110} cy={66} r={20} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
+      <rect x={60} y={48} width={100} height={36} rx={18} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
       <text x={110} y={70} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">الفعلي</text>
 
       <circle cx={tokenX} cy={66} r={6} fill={accent} />
@@ -163,48 +163,48 @@ export const Scene01RiskTaxonomy = ({ from, duration, totalFrames, fps: fpsProp,
 
 const MgmtVsMarketSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 0.5, fps * 12], [0, 1], CLAMP);
-  const waveY = interpolate(frame, [fps * 13, fps * 30], [140, 100], CLAMP);
+  const waveY = interpolate(frame, [fps * 13, fps * 30], [116, 94], CLAMP);
   const gridProg = interpolate(frame, [fps * 13, fps * 20], [0, 1], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE_SVG_H} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="800" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="800" fill="#0F172A" textAnchor="middle">
         مخاطر الإدارة مقابل مخاطر السوق
       </text>
 
-      <line x1={300} y1={50} x2={300} y2={180} stroke="#CBD5E1" strokeWidth={2} />
+      <line x1={300} y1={38} x2={300} y2={176} stroke="#CBD5E1" strokeWidth={2} />
 
-      <text x={150} y={50} fontFamily={FONT_AR} fontSize={12} fontWeight="800" fill="#065F46" textAnchor="middle">مخاطر الإدارة (غير منتظمة)</text>
-      <text x={450} y={50} fontFamily={FONT_AR} fontSize={12} fontWeight="800" fill="#7F1D1D" textAnchor="middle">مخاطر السوق (منتظمة)</text>
+      <text x={150} y={48} fontFamily={FONT_AR} fontSize={11.5} fontWeight="800" fill="#065F46" textAnchor="middle">مخاطر الإدارة (غير منتظمة)</text>
+      <text x={450} y={48} fontFamily={FONT_AR} fontSize={11.5} fontWeight="800" fill="#7F1D1D" textAnchor="middle">مخاطر السوق (منتظمة)</text>
 
-      <circle cx={150} cy={90} r={12} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
-      <text x={150} y={94} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">1</text>
-      <text x={210} y={94} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#7F1D1D" textAnchor="start">حرائق/استقالة بلا بديل</text>
+      <circle cx={182} cy={78} r={11} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
+      <text x={182} y={82} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">1</text>
+      <text x={96} y={82} fontFamily={FONT_AR} fontSize={9.8} fontWeight="700" fill="#7F1D1D" textAnchor="middle">حرائق/استقالة بلا بديل</text>
 
-      <circle cx={150} cy={115} r={12} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
-      <text x={150} y={119} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">2</text>
-      <text x={210} y={119} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#7F1D1D" textAnchor="start">تقادم المنتجات</text>
+      <circle cx={182} cy={112} r={11} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
+      <text x={182} y={116} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">2</text>
+      <text x={96} y={116} fontFamily={FONT_AR} fontSize={9.8} fontWeight="700" fill="#7F1D1D" textAnchor="middle">تقادم المنتجات</text>
 
-      <circle cx={150} cy={140} r={12} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
-      <text x={150} y={144} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">3</text>
-      <text x={210} y={144} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#7F1D1D" textAnchor="start">عميل أو مورد واحد</text>
+      <circle cx={182} cy={146} r={11} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
+      <text x={182} y={150} fontFamily={FONT_MONO} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">3</text>
+      <text x={96} y={150} fontFamily={FONT_AR} fontSize={9.8} fontWeight="700" fill="#7F1D1D" textAnchor="middle">عميل أو مورد واحد</text>
 
-      <rect x={210} y={70} width={80} height={100} rx={8} fill="#D1FAE5" stroke="#059669" strokeWidth={2} opacity={gridProg} />
-      <text x={250} y={124} fontFamily={FONT_AR} fontSize={10.5} fontWeight="800" fill="#065F46" textAnchor="middle">التنويع</text>
+      <rect x={212} y={66} width={74} height={96} rx={8} fill="#D1FAE5" stroke="#059669" strokeWidth={2} opacity={gridProg} />
+      <text x={249} y={118} fontFamily={FONT_AR} fontSize={11} fontWeight="800" fill="#065F46" textAnchor="middle">التنويع</text>
 
-      <path d="M 300 140 Q 400 100 500 140 T 600 140" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 300 140 Q 400 100 500 140 T 600 140" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 316 116 Q 400 82 460 116 T 582 116" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 316 116 Q 400 82 460 116 T 582 116" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
-      <circle cx={450} cy={waveY} r={10} fill="#34D399" />
-      <circle cx={500} cy={waveY + 20} r={10} fill="#FB7185" />
+      <circle cx={510} cy={waveY} r={8.5} fill="#34D399" />
+      <circle cx={380} cy={waveY + 20} r={8.5} fill="#FB7185" />
 
-      <text x={450} y={176} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#065F46" textAnchor="middle">سياحة وعملة وتصنيع</text>
-      <text x={500} y={176} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#7F1D1D" textAnchor="middle">الكساد وضعف الإنتاج</text>
+      <text x={516} y={162} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#065F46" textAnchor="middle">سياحة وعملة وتصنيع</text>
+      <text x={374} y={162} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#7F1D1D" textAnchor="middle">الكساد وضعف الإنتاج</text>
 
-      <rect x={210} y={186} width={180} height={8} rx={4} fill="#E2E8F0" />
-      <rect x={210} y={186} width={180 * drawProg} height={8} rx={4} fill={accent} />
+      <rect x={210} y={184} width={180} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={210} y={184} width={180 * drawProg} height={8} rx={4} fill={accent} />
     </svg>
   );
 };

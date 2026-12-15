@@ -31,67 +31,64 @@ const StockReturnFunnelSvg = ({ frame, fps, accent, badgeBg }) => {
     <svg viewBox="0 0 600 205" width="100%" height={212} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         مصدرا عائد السهم
       </text>
 
-      <path d="M 60 78 L 290 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 60 78 L 290 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={60} cy={78} r={20} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={60} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
+      <path d="M 80 56 L 280 56" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 80 56 L 280 56" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <circle cx={60} cy={56} r={18} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={60} y={60} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         1
       </text>
-      <text x={175} y={102} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
+      <text x={175} y={76} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
         التغير السعري
       </text>
-      <text x={175} y={118} fontFamily={FONT_AR} fontSize={10} fill="#64748B" textAnchor="middle">
+      <text x={175} y={91} fontFamily={FONT_AR} fontSize={9.5} fill="#64748B" textAnchor="middle">
         سعر البيع ناقص سعر الشراء
       </text>
 
-      <path d="M 540 78 L 310 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 540 78 L 310 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
-      <circle cx={540} cy={78} r={20} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
-      <text x={540} y={82} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
+      <path d="M 520 56 L 320 56" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 520 56 L 320 56" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <circle cx={540} cy={56} r={18} fill="#FFFFFF" stroke={accent} strokeWidth={2.5} />
+      <text x={540} y={60} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill={accent} textAnchor="middle">
         2
       </text>
-      <text x={425} y={102} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
+      <text x={425} y={76} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">
         التوزيعات النقدية
       </text>
-      <text x={425} y={118} fontFamily={FONT_AR} fontSize={10} fill="#64748B" textAnchor="middle">
+      <text x={425} y={91} fontFamily={FONT_AR} fontSize={9.5} fill="#64748B" textAnchor="middle">
         ممتازة ثابتة عادية متغيرة
       </text>
 
-      <circle cx={tokenX} cy={78} r={7} fill={accent} />
+      <circle cx={tokenX} cy={56} r={6} fill={accent} />
 
-      <g transform={`translate(300, 150) scale(${badgeScale})`}>
-        <rect x={-30} y={-20} width={60} height={40} rx={8} fill={badgeBg} stroke={accent} strokeWidth={2} />
-        <text x={0} y={6} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
-          إجمالي
-        </text>
-        <text x={0} y={20} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
-          عائد السهم
+      <g transform={`translate(300, 118) scale(${badgeScale})`}>
+        <rect x={-72} y={-14} width={144} height={28} rx={10} fill={badgeBg} stroke={accent} strokeWidth={2} />
+        <text x={0} y={4} fontFamily={FONT_AR} fontSize={11} fontWeight="800" fill="#0F172A" textAnchor="middle">
+          إجمالي عائد السهم
         </text>
       </g>
 
-      <path d="M 40 160 L 560 160" stroke="#CBD5E1" strokeWidth={2} fill="none" />
-      <path d="M 40 160 L 560 160" stroke={accent} strokeWidth={2} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - trackProg)} fill="none" />
+      <path d="M 40 156 L 560 156" stroke="#CBD5E1" strokeWidth={2} fill="none" />
+      <path d="M 40 156 L 560 156" stroke={accent} strokeWidth={2} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - trackProg)} fill="none" />
       {[0, 1, 2, 3, 4].map((i) => {
         const cx = 40 + (i * 130);
         const nodeProg = interpolate(frame, [fps * (12 + i * 2), fps * (16 + i * 2)], [0, 1], CLAMP);
         return (
           <g key={i}>
-            <circle cx={cx} cy={160} r={9} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-            <text x={cx} y={164} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle" opacity={nodeProg}>
+            <circle cx={cx} cy={156} r={9} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
+            <text x={cx} y={160} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill={accent} textAnchor="middle" opacity={nodeProg}>
               {i + 1}
             </text>
-            <text x={cx} y={180} fontFamily={FONT_AR} fontSize={9} fill="#64748B" textAnchor="middle" opacity={nodeProg}>
+            <text x={cx} y={176} fontFamily={FONT_AR} fontSize={9} fill="#64748B" textAnchor="middle" opacity={nodeProg}>
               مسألة
             </text>
           </g>
         );
       })}
 
-      <text x={300} y={194} fontFamily={FONT_AR} fontSize={10} fill="#64748B" textAnchor="middle">
+      <text x={300} y={192} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#64748B" textAnchor="middle">
         تسع مسائل قادمة
       </text>
     </svg>
@@ -186,78 +183,48 @@ const PortfolioStackingSvg = ({ frame, fps, accent, badgeBg }) => {
   return (
     <svg viewBox="0 0 600 205" width="100%" height={182} style={{ display: "block", direction: "ltr" }}>
       <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
-      <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={300} y={22} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         عائد المحفظة بدون تجزئة
       </text>
 
-      <text x={60} y={62} fontFamily={FONT_AR} fontSize={11} fill="#334155">
-        المسألة
-      </text>
-      <text x={90} y={62} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="start">
-        1
-      </text>
-      <text x={60} y={76} fontFamily={FONT_AR} fontSize={10} fill="#64748B">
-        البداية
-      </text>
-      <text x={100} y={76} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="start">
-        50,000
-      </text>
-      <rect x={60} y={90} width={120} height={20} rx={4} fill="#E2E8F0" />
-      <rect x={60} y={90} width={bar1W} height={20} rx={4} fill={accent} />
-      <text x={60 + bar1W} y={104} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="start">
-        60,000
-      </text>
-      <rect x={180} y={90} width={40} height={12} rx={4} fill="#34D399" />
-      <text x={200} y={102} fontFamily={FONT_MONO} fontSize={9} fontWeight="700" fill="#0F172A" textAnchor="start">
-        +10,000
-      </text>
-      <text x={220} y={90} fontFamily={FONT_AR} fontSize={10} fill="#64748B">
-        رأسمالي
-      </text>
-      <circle cx={token1X} cy={100} r={6} fill={accent} />
+      <text x={44} y={54} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">المسألة</text>
+      <text x={78} y={54} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill={accent} textAnchor="middle">1</text>
+      <text x={122} y={54} fontFamily={FONT_AR} fontSize={10} fill="#64748B" textAnchor="middle">البداية</text>
+      <text x={166} y={54} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">50,000</text>
+      <text x={286} y={54} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#059669" textAnchor="middle">مكسب رأسمالي</text>
 
-      <g transform={`translate(460, 100) scale(${badge1Scale})`}>
-        <rect x={-22} y={-14} width={44} height={28} rx={6} fill={badgeBg} stroke={accent} strokeWidth={2} />
-        <text x={0} y={6} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
-          30%
-        </text>
+      <rect x={36} y={64} width={140} height={22} rx={5} fill="#E2E8F0" />
+      <rect x={36} y={64} width={Math.min(140, bar1W * 1.15)} height={22} rx={5} fill={accent} />
+      <text x={106} y={79} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="800" fill="#FFFFFF" textAnchor="middle">60,000</text>
+      <rect x={186} y={64} width={66} height={22} rx={5} fill="#34D399" />
+      <text x={219} y={79} fontFamily={FONT_MONO} fontSize={10} fontWeight="800" fill="#0F172A" textAnchor="middle">+10,000</text>
+      <circle cx={token1X + 90} cy={75} r={5} fill={accent} />
+
+      <g transform={`translate(510, 75) scale(${badge1Scale})`}>
+        <rect x={-32} y={-14} width={64} height={28} rx={6} fill={badgeBg} stroke={accent} strokeWidth={2} />
+        <text x={0} y={5} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill="#0F172A" textAnchor="middle">30%</text>
       </g>
 
-      <text x={60} y={122} fontFamily={FONT_AR} fontSize={11} fill="#334155">
-        المسألة
-      </text>
-      <text x={90} y={122} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#334155" textAnchor="start">
-        2
-      </text>
-      <text x={60} y={136} fontFamily={FONT_AR} fontSize={10} fill="#64748B">
-        البداية
-      </text>
-      <text x={100} y={136} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="start">
-        200,000
-      </text>
-      <rect x={60} y={150} width={160} height={20} rx={4} fill="#E2E8F0" />
-      <rect x={60} y={150} width={bar2W} height={20} rx={4} fill={accent} />
-      <text x={60 + bar2W} y={164} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="start">
-        250,000
-      </text>
-      <rect x={220} y={150} width={50} height={12} rx={4} fill="#34D399" />
-      <text x={245} y={162} fontFamily={FONT_MONO} fontSize={9} fontWeight="700" fill="#0F172A" textAnchor="start">
-        +50,000
-      </text>
-      <text x={270} y={150} fontFamily={FONT_AR} fontSize={10} fill="#64748B">
-        رأسمالي
-      </text>
-      <circle cx={token2X} cy={160} r={6} fill={accent} />
+      <text x={44} y={114} fontFamily={FONT_AR} fontSize={11} fontWeight="700" fill="#334155" textAnchor="middle">المسألة</text>
+      <text x={78} y={114} fontFamily={FONT_MONO} fontSize={11} fontWeight="800" fill={accent} textAnchor="middle">2</text>
+      <text x={122} y={114} fontFamily={FONT_AR} fontSize={10} fill="#64748B" textAnchor="middle">البداية</text>
+      <text x={166} y={114} fontFamily={FONT_MONO} fontSize={10} fontWeight="700" fill="#0F172A" textAnchor="middle">200,000</text>
+      <text x={324} y={114} fontFamily={FONT_AR} fontSize={10} fontWeight="700" fill="#059669" textAnchor="middle">مكسب رأسمالي</text>
 
-      <g transform={`translate(460, 160) scale(${badge2Scale})`}>
-        <rect x={-22} y={-14} width={44} height={28} rx={6} fill={badgeBg} stroke={accent} strokeWidth={2} />
-        <text x={0} y={6} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
-          45%
-        </text>
+      <rect x={36} y={124} width={170} height={22} rx={5} fill="#E2E8F0" />
+      <rect x={36} y={124} width={Math.min(170, bar2W * 1.06)} height={22} rx={5} fill={accent} />
+      <text x={121} y={139} fontFamily={FONT_MONO} fontSize={10.5} fontWeight="800" fill="#FFFFFF" textAnchor="middle">250,000</text>
+      <rect x={216} y={124} width={66} height={22} rx={5} fill="#34D399" />
+      <text x={249} y={139} fontFamily={FONT_MONO} fontSize={10} fontWeight="800" fill="#0F172A" textAnchor="middle">+50,000</text>
+      <circle cx={token2X - 110} cy={135} r={5} fill={accent} />
+
+      <g transform={`translate(510, 135) scale(${badge2Scale})`}>
+        <rect x={-32} y={-14} width={64} height={28} rx={6} fill={badgeBg} stroke={accent} strokeWidth={2} />
+        <text x={0} y={5} fontFamily={FONT_MONO} fontSize={11.5} fontWeight="800" fill="#0F172A" textAnchor="middle">45%</text>
       </g>
 
-      <rect x={2} y={176} width={596} height={2} stroke="#E2E8F0" strokeWidth={1} fill="none" />
-      <text x={300} y={191} fontFamily={FONT_AR} fontSize={10} fill="#0F172A" textAnchor="middle">
+      <line x1={30} y1={168} x2={570} y2={168} stroke="#E2E8F0" strokeWidth={1} />
+      <text x={300} y={187} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
         القانون: (النهاية ناقص البداية زائد التوزيعات) مقسوماً على البداية
       </text>
     </svg>

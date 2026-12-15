@@ -61,8 +61,11 @@ const BondSplitSvg = ({ frame, fps, accent, badgeBg }) => {
       <circle cx={300} cy={85} r={10} fill="#FFFFFF" stroke="#FBBF24" strokeWidth={2} opacity={pulseAlpha} />
 
       <rect x={30} y={142} width={260} height={44} rx={8} fill="#FFFFFF" stroke="#E2E8F0" strokeWidth={1.5} opacity={ind1} />
-      <text x={160} y={162} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle" opacity={ind1}>
+      <text x={160} y={158} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle" opacity={ind1}>
         العائد الجاري
+      </text>
+      <text x={160} y={175} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle" opacity={ind1}>
+        الكوبون ÷ السعر السوقي
       </text>
 
       <rect x={310} y={142} width={260} height={44} rx={8} fill="#FFFFFF" stroke="#E2E8F0" strokeWidth={1.5} opacity={ind2} />
@@ -107,7 +110,7 @@ export const Scene01BondFoundations = ({ from, duration, totalFrames, fps: fpsPr
     <V3SceneShell
       mood="hook_excited"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="1 · وصية المذكرة وأساسيات تقييم السندات"
+      sectionTitle="1 · وصية المذكرة وأساسيات السند"
       footerLabel={footerLabel}
       sceneNum={1}
       totalScenes={TOTAL_SCENES}
@@ -282,7 +285,7 @@ export const Scene02CurrentYield = ({ from, duration, totalFrames, fps: fpsProp,
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="2 · العائد السنوي الجاري (3 تمارين كاملة)"
+      sectionTitle="2 · العائد السنوي الجاري (3 تمارين)"
       footerLabel={footerLabel}
       sceneNum={2}
       totalScenes={TOTAL_SCENES}

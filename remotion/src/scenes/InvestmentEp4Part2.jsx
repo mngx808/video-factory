@@ -25,10 +25,8 @@ const SCENE_SVG_H = 186;
 
 const StockSplitSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 18], [0, 1], CLAMP);
-  const tokenX = interpolate(frame, [fps * 2, fps * 25], [490, 110], CLAMP);
-  const barW = interpolate(frame, [fps * 5, fps * 30], [0, 180], CLAMP);
-  const sheetTokenX = interpolate(frame, [fps * 28, fps * 42], [490, 110], CLAMP);
-  const sheetBarW = interpolate(frame, [fps * 31, fps * 46], [0, 180], CLAMP);
+  const tokenX = interpolate(frame, [fps * 2, fps * 25], [374, 166], CLAMP);
+  const sheetTokenX = interpolate(frame, [fps * 28, fps * 42], [374, 166], CLAMP);
 
   return (
     <svg viewBox="0 0 600 205" width="100%" height={SCENE_SVG_H} style={{ display: "block", direction: "ltr" }}>
@@ -40,70 +38,70 @@ const StockSplitSvg = ({ frame, fps, accent, badgeBg }) => {
 
       {/* Track 1: Cairo Co. */}
       <rect x={40} y={56} width={120} height={44} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={100} y={78} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={100} y={76} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
         2,000
       </text>
-      <text x={100} y={94} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
+      <text x={100} y={93} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
         سهم
       </text>
 
-      <path d="M 160 78 L 200 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 160 78 L 200 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 160 78 L 210 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 160 78 L 210 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
       <rect x={210} y={56} width={120} height={44} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={270} y={78} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={270} y={82} fontFamily={FONT_MONO} fontSize={12.5} fontWeight="800" fill="#0F172A" textAnchor="middle">
         × 3
       </text>
 
-      <path d="M 330 78 L 370 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 330 78 L 370 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 330 78 L 380 78" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 330 78 L 380 78" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
       <rect x={380} y={56} width={120} height={44} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={440} y={78} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={440} y={76} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
         6,000
       </text>
-      <text x={440} y={94} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
+      <text x={440} y={93} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
         سهم
       </text>
 
-      <circle cx={tokenX} cy={78} r={6} fill={accent} />
+      <circle cx={tokenX} cy={46} r={5} fill={accent} />
 
-      <text x={282} y={122} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="end">
+      <text x={282} y={120} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="end">
         القيمة ثابتة، العدد
       </text>
-      <text x={294} y={122} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill={accent} textAnchor="start">
+      <text x={294} y={120} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill={accent} textAnchor="start">
         × 3
       </text>
 
       {/* Track 2: Sheet Co. */}
       <rect x={40} y={132} width={120} height={44} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={100} y={154} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={100} y={152} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
         3,000
       </text>
-      <text x={100} y={170} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
+      <text x={100} y={169} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
         سهم
       </text>
 
-      <path d="M 160 154 L 200 154" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 160 154 L 200 154" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 160 154 L 210 154" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 160 154 L 210 154" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
       <rect x={210} y={132} width={120} height={44} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={270} y={154} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={270} y={158} fontFamily={FONT_MONO} fontSize={12.5} fontWeight="800" fill="#0F172A" textAnchor="middle">
         × 4
       </text>
 
-      <path d="M 330 154 L 370 154" stroke="#CBD5E1" strokeWidth={4} fill="none" />
-      <path d="M 330 154 L 370 154" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 330 154 L 380 154" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 330 154 L 380 154" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
       <rect x={380} y={132} width={120} height={44} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={440} y={154} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <text x={440} y={152} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0F172A" textAnchor="middle">
         12,000
       </text>
-      <text x={440} y={170} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
+      <text x={440} y={169} fontFamily={FONT_AR} fontSize={11} fill="#334155" textAnchor="middle">
         سهم
       </text>
 
-      <circle cx={sheetTokenX} cy={154} r={6} fill={accent} />
+      <circle cx={sheetTokenX} cy={126} r={5} fill={accent} />
 
       <text x={246} y={193} fontFamily={FONT_AR} fontSize={12} fontWeight="700" fill="#334155" textAnchor="end">
         النهاية

@@ -88,7 +88,7 @@ export const Scene03CorporateBonds = ({ from, duration, totalFrames, fps: fpsPro
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="3 · السندات غير الحكومية: المضمونة مقابل غير المضمونة"
+      sectionTitle="3 · السندات المضمونة وغير المضمونة"
       footerLabel={footerLabel}
       sceneNum={3}
       totalScenes={TOTAL_SCENES}
@@ -146,10 +146,8 @@ export const Scene03CorporateBonds = ({ from, duration, totalFrames, fps: fpsPro
 
 const HybridBridgeSvg = ({ frame, fps, accent, badgeBg }) => {
   const drawProg = interpolate(frame, [fps * 1, fps * 18], [0, 1], CLAMP);
-  const leftArrowX = interpolate(frame, [fps * 2, fps * 20], [120, 220], CLAMP);
-  const rightArrowX = interpolate(frame, [fps * 2, fps * 20], [480, 380], CLAMP);
-  const glow = interpolate(frame, [fps * 3, fps * 25], [0, 1], CLAMP);
-  const tokenY = interpolate(frame, [fps * 4, fps * 24], [150, 150], CLAMP);
+  const leftTokenX = interpolate(frame, [fps * 2, fps * 20], [166, 224], CLAMP);
+  const rightTokenX = interpolate(frame, [fps * 2, fps * 20], [434, 376], CLAMP);
   const gaugeProg = interpolate(frame, [fps * 5, fps * 26], [0, 1], CLAMP);
 
   return (
@@ -158,30 +156,34 @@ const HybridBridgeSvg = ({ frame, fps, accent, badgeBg }) => {
       <text x={300} y={24} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#0F172A" textAnchor="middle">
         الجسر الهجين: السهم العادي مقابل الممتاز
       </text>
-      <rect x={40} y={70} width={120} height={90} rx={10} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
-      <rect x={440} y={70} width={120} height={90} rx={10} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
-      <rect x={240} y={70} width={120} height={90} rx={10} fill="#ECFDF5" stroke={accent} strokeWidth={2} />
-      <text x={100} y={88} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle">السهم العادي</text>
-      <text x={100} y={108} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">حق التصويت</text>
-      <text x={100} y={124} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">عائد متغير</text>
-      <text x={100} y={140} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">آخر بالتصفية</text>
-      <text x={500} y={88} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle">صكوك الدين</text>
-      <text x={500} y={108} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">عائد محدد</text>
-      <text x={500} y={124} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">أولوية السداد</text>
-      <text x={300} y={88} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#059669" textAnchor="middle">السهم الممتاز</text>
-      <text x={300} y={108} fontFamily={FONT_AR} fontSize={10} fill="#059669" textAnchor="middle">الورقة المختلطة</text>
-      <text x={300} y={124} fontFamily={FONT_AR} fontSize={10} fill="#059669" textAnchor="middle">عائد ثابت بدون إفلاس</text>
-      <text x={300} y={140} fontFamily={FONT_AR} fontSize={10} fill="#059669" textAnchor="middle">ملكية بدون تصويت</text>
-      <path d={`M ${leftArrowX} 150 L 220 150`} stroke={accent} strokeWidth={3} fill="none" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} markerEnd="url(#arrow)" />
-      <path d={`M ${rightArrowX} 150 L 380 150`} stroke={accent} strokeWidth={3} fill="none" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} markerEnd="url(#arrow)" />
+      <rect x={36} y={54} width={124} height={96} rx={10} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+      <rect x={440} y={54} width={124} height={96} rx={10} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.5} />
+      <rect x={232} y={54} width={136} height={96} rx={10} fill="#ECFDF5" stroke={accent} strokeWidth={2} />
+      <text x={98} y={76} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle">السهم العادي</text>
+      <text x={98} y={96} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">حق التصويت</text>
+      <text x={98} y={114} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">عائد متغير</text>
+      <text x={98} y={132} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">آخر بالتصفية</text>
+      <text x={502} y={76} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle">صكوك الدين</text>
+      <text x={502} y={96} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">عائد محدد</text>
+      <text x={502} y={114} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">أولوية السداد</text>
+      <text x={300} y={76} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#059669" textAnchor="middle">السهم الممتاز</text>
+      <text x={300} y={96} fontFamily={FONT_AR} fontSize={10} fill="#059669" textAnchor="middle">الورقة المختلطة</text>
+      <text x={300} y={114} fontFamily={FONT_AR} fontSize={10} fill="#059669" textAnchor="middle">عائد ثابت بدون إفلاس</text>
+      <text x={300} y={132} fontFamily={FONT_AR} fontSize={10} fill="#059669" textAnchor="middle">ملكية بدون تصويت</text>
+      <path d="M 164 102 L 226 102" stroke={accent} strokeWidth={3} fill="none" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} markerEnd="url(#arrow)" />
+      <path d="M 436 102 L 374 102" stroke={accent} strokeWidth={3} fill="none" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} markerEnd="url(#arrow)" />
+      <circle cx={leftTokenX} cy={102} r={4.5} fill={accent} />
+      <circle cx={rightTokenX} cy={102} r={4.5} fill={accent} />
       <defs>
         <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <polygon points="0,0 0,8 8,4 0,0" fill={accent} />
         </marker>
       </defs>
-      <circle cx={300} cy={150} r={10 + glow * 4} fill="none" stroke={accent} strokeWidth={2} opacity={0.6} />
-      <circle cx={300} cy={tokenY} r={6} fill={accent} />
-      <rect x={20} y={170} width={200 * gaugeProg} height={10} rx={4} fill={badgeBg} />
+      <rect x={180} y={170} width={240} height={8} rx={4} fill="#E2E8F0" />
+      <rect x={180} y={170} width={240 * gaugeProg} height={8} rx={4} fill={accent} />
+      <text x={300} y={191} fontFamily={FONT_AR} fontSize={10.5} fontWeight="700" fill="#059669" textAnchor="middle">
+        يجمع خصائص السندات والأسهم في صك واحد
+      </text>
     </svg>
   );
 };
@@ -217,7 +219,7 @@ export const Scene04CommonVsPreferred = ({ from, duration, totalFrames, fps: fps
     <V3SceneShell
       mood="aha_surprised"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="4 · الأسهم العادية والممتازة (الورقة المختلطة)"
+      sectionTitle="4 · الأسهم العادية والممتازة"
       footerLabel={footerLabel}
       sceneNum={4}
       totalScenes={TOTAL_SCENES}
