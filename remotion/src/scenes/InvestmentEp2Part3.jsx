@@ -30,10 +30,10 @@ const FamaRingsSvg = ({ frame, fps, accent, badgeBg }) => {
   const ringDash = interpolate(frame, [fps * 52, fps * 70], [0, 1], CLAMP);
 
   const cx = 445;
-  const cy = 100;
-  const rOuter = 60;
-  const rMid = 42;
-  const rInner = 25;
+  const cy = 104;
+  const rOuter = 54;
+  const rMid = 38;
+  const rInner = 24;
 
   const famaProg = interpolate(frame, [fps * 45, fps * 82], [0, 1], CLAMP);
   const famaDash = interpolate(frame, [fps * 45, fps * 82], [0, 1], CLAMP);
@@ -64,7 +64,7 @@ const FamaRingsSvg = ({ frame, fps, accent, badgeBg }) => {
       <circle cx={cx} cy={cy} r={rMid} fill="none" stroke="#CBD5E1" strokeWidth={2} />
       <circle cx={cx} cy={cy} r={rInner} fill="none" stroke={accent} strokeWidth={3} />
 
-      <path d={`M ${cx} ${cy - rOuter} A ${rOuter} ${rOuter} 0 1 1 ${cx} ${cy - rOuter + 0.01}`} stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d={`M ${cx} ${cy - rOuter} A ${rOuter} ${rOuter} 0 1 1 ${cx} ${cy + rOuter} A ${rOuter} ${rOuter} 0 1 1 ${cx} ${cy - rOuter}`} stroke={accent} strokeWidth={3} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
 
       <g transform={`translate(${cx}, ${cy}) scale(${pulseScale}) translate(${-cx}, ${-cy})`}>
         <circle cx={cx} cy={cy} r={rInner} fill={badgeBg} stroke={accent} strokeWidth={2.5} />
@@ -75,25 +75,25 @@ const FamaRingsSvg = ({ frame, fps, accent, badgeBg }) => {
       </text>
 
       {/* 5 Perimeter Requirement Nodes safely inside y=34..172 and x=365..580 */}
-      <circle cx={cx} cy={cy - rOuter} r={tokenR * 0.45} fill={accent} />
-      <circle cx={cx + rOuter} cy={cy - 18} r={tokenR * 0.45} fill={accent} />
-      <circle cx={cx + 42} cy={cy + 44} r={tokenR * 0.45} fill={accent} />
-      <circle cx={cx - 42} cy={cy + 44} r={tokenR * 0.45} fill={accent} />
-      <circle cx={cx - rOuter} cy={cy - 18} r={tokenR * 0.45} fill={accent} />
+      <circle cx={cx} cy={cy - rOuter} r={Math.min(5, tokenR * 0.36)} fill={accent} />
+      <circle cx={cx + rOuter} cy={cy - 14} r={Math.min(5, tokenR * 0.36)} fill={accent} />
+      <circle cx={cx + 38} cy={cy + 38} r={Math.min(5, tokenR * 0.36)} fill={accent} />
+      <circle cx={cx - 38} cy={cy + 38} r={Math.min(5, tokenR * 0.36)} fill={accent} />
+      <circle cx={cx - rOuter} cy={cy - 14} r={Math.min(5, tokenR * 0.36)} fill={accent} />
 
-      <text x={cx} y={36} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
+      <text x={cx} y={39} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
         معلومات مجانية
       </text>
-      <text x={cx + rOuter + 44} y={cy - 14} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
+      <text x={cx + rOuter + 44} y={cy - 10} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
         انتشار متساوٍ
       </text>
-      <text x={cx + 68} y={168} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
+      <text x={cx + 60} y={168} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
         محللون
       </text>
-      <text x={cx - 68} y={168} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
+      <text x={cx - 60} y={168} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
         بائعون ومشترون
       </text>
-      <text x={cx - rOuter - 40} y={cy - 14} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
+      <text x={cx - rOuter - 42} y={cy - 10} fontFamily={FONT_AR} fontSize={9.5} fontWeight="700" fill="#334155" textAnchor="middle">
         عدم احتكار
       </text>
 

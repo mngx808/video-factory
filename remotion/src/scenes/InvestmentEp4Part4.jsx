@@ -134,7 +134,7 @@ export const Scene07GordonModel = ({ from, duration, totalFrames, fps: fpsProp, 
           {whiteboardRows.map((row) => {
             const rowOp = interpolate(frame, [row.enterSec * fps - 6, row.enterSec * fps + 10], [0.22, 1], CLAMP);
             return (
-              <div key={row.enterSec} style={{ padding: "4px 8px", borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", opacity: rowOp, fontFamily: FONT_AR, fontSize: 12.2, fontWeight: 700, color: "#0F172A", direction: "rtl", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <div key={row.enterSec} style={{ padding: "4px 8px", borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", opacity: rowOp, fontFamily: FONT_AR, fontSize: 11.8, lineHeight: 1.38, fontWeight: 700, color: "#0F172A", direction: "rtl" }}>
                 {row.content}
               </div>
             );
@@ -280,7 +280,7 @@ export const Scene08GordonTrapAndEgx = ({ from, duration, totalFrames, fps: fpsP
           {whiteboardRows.map((row) => {
             const rowOp = interpolate(frame, [row.enterSec * fps - 6, row.enterSec * fps + 10], [0.22, 1], CLAMP);
             return (
-              <div key={row.enterSec} style={{ padding: "4px 8px", borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", opacity: rowOp, fontFamily: FONT_AR, fontSize: 12.2, fontWeight: 700, color: "#0F172A", direction: "rtl", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <div key={row.enterSec} style={{ padding: "4px 8px", borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", opacity: rowOp, fontFamily: FONT_AR, fontSize: 11.8, lineHeight: 1.38, fontWeight: 700, color: "#0F172A", direction: "rtl" }}>
                 {row.content}
               </div>
             );

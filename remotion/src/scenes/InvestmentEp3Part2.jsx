@@ -88,7 +88,7 @@ export const Scene03CorporateBonds = ({ from, duration, totalFrames, fps: fpsPro
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="3 · السندات المضمونة وغير المضمونة"
+      sectionTitle="3 · مقارنة نوعي السندات"
       footerLabel={footerLabel}
       sceneNum={3}
       totalScenes={TOTAL_SCENES}

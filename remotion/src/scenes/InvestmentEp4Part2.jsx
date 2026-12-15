@@ -237,38 +237,38 @@ const PreferredReturnSvg = ({ frame, fps, accent, badgeBg }) => {
       </text>
 
       {/* Left bar: market price drops to 2,700 (red) */}
-      <rect x={60} y={120} width={100} height={40} rx={6} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
-      <text x={110} y={142} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#DC2626" textAnchor="middle">
+      <rect x={60} y={104} width={100} height={46} rx={6} fill="#FEE2E2" stroke="#DC2626" strokeWidth={2} />
+      <text x={110} y={124} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#DC2626" textAnchor="middle">
         2,700
       </text>
-      <text x={110} y={158} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">
+      <text x={110} y={142} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">
         السوق يهبط
       </text>
 
       {/* Right bar: market price rises to 3,500 (blue) */}
-      <rect x={440} y={60} width={100} height={100} rx={6} fill="#E0F2FE" stroke="#0284C7" strokeWidth={2} />
-      <text x={490} y={82} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0284C7" textAnchor="middle">
+      <rect x={440} y={50} width={100} height={100} rx={6} fill="#E0F2FE" stroke="#0284C7" strokeWidth={2} />
+      <text x={490} y={72} fontFamily={FONT_MONO} fontSize={12} fontWeight="700" fill="#0284C7" textAnchor="middle">
         3,500
       </text>
-      <text x={490} y={158} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">
+      <text x={490} y={142} fontFamily={FONT_AR} fontSize={10} fill="#334155" textAnchor="middle">
         السوق يصعد
       </text>
 
       {/* Return gauge track */}
-      <rect x={200} y={160} width={200} height={12} rx={6} fill="#E2E8F0" />
-      <rect x={200} y={160} width={200 * gaugeFill} height={12} rx={6} fill={accent} />
+      <rect x={200} y={156} width={200} height={10} rx={5} fill="#E2E8F0" />
+      <rect x={200} y={156} width={200 * gaugeFill} height={10} rx={5} fill={accent} />
 
       {/* Gauge labels */}
-      <text x={200} y={176} fontFamily={FONT_MONO} fontSize={11} fill="#334155" textAnchor="start">
+      <text x={200} y={184} fontFamily={FONT_MONO} fontSize={11} fill="#334155" textAnchor="start">
         12.86%
       </text>
-      <text x={400} y={176} fontFamily={FONT_MONO} fontSize={11} fill="#334155" textAnchor="end">
+      <text x={400} y={184} fontFamily={FONT_MONO} fontSize={11} fill="#334155" textAnchor="end">
         16.67%
       </text>
 
       {/* Quick example badge */}
-      <rect x={20} y={160} width={160} height={30} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
-      <text x={100} y={176} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
+      <rect x={20} y={162} width={160} height={28} rx={8} fill="#FFFFFF" stroke={accent} strokeWidth={2} />
+      <text x={100} y={180} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#0F172A" textAnchor="middle">
         10 ÷ 110 = 9.09%
       </text>
     </svg>
@@ -304,7 +304,7 @@ export const Scene04PreferredReturn = ({ from, duration, totalFrames, fps: fpsPr
     <V3SceneShell
       mood="concept_thinking"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="4 · عائد السهم الممتاز والعلاقة العكسية"
+      sectionTitle="4 · عائد السهم الممتاز"
       footerLabel={footerLabel}
       sceneNum={4}
       totalScenes={TOTAL_SCENES}
