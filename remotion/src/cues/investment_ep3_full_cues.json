@@ -1,0 +1,524 @@
+{
+  "lessonId": "investment_ep3",
+  "fps": 30,
+  "totalFrames": 24448,
+  "totalDurationSec": 814.93,
+  "alignmentSource": "Omni Audio Listener (nvidia/nemotron-3-nano-omni-30b-a3b-reasoning on 16kHz WAVs, CI run 49389184693, 30fps, pad=0.55s, T=10f)",
+  "scenes": {
+    "scene1": {
+      "globalStartFrame": 0,
+      "durationFrames": 2537,
+      "audioDurationSec": 84.013,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 35.29
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 10.08,
+            "highlights": [
+              {
+                "startSec": 10.0,
+                "endSec": 42.42
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 26.88,
+            "highlights": [
+              {
+                "startSec": 42.42,
+                "endSec": 72.25
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 52.09,
+          "highlights": [
+            {
+              "startSec": 65.53,
+              "endSec": 84.01
+            }
+          ]
+        }
+      }
+    },
+    "scene2": {
+      "globalStartFrame": 2537,
+      "durationFrames": 3308,
+      "audioDurationSec": 109.696,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 46.07
+            }
+          ]
+        },
+        "mathWhiteboardCard": {
+          "enterSec": 15.36,
+          "highlights": [
+            {
+              "startSec": 27.42,
+              "endSec": 85.56
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 13.16,
+            "highlights": [
+              {
+                "startSec": 16.45,
+                "endSec": 55.39
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 35.1,
+            "highlights": [
+              {
+                "startSec": 55.39,
+                "endSec": 94.34
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 68.01,
+          "highlights": [
+            {
+              "startSec": 85.56,
+              "endSec": 109.7
+            }
+          ]
+        }
+      }
+    },
+    "scene3": {
+      "globalStartFrame": 5845,
+      "durationFrames": 2470,
+      "audioDurationSec": 81.773,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 34.34
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 9.81,
+            "highlights": [
+              {
+                "startSec": 10.0,
+                "endSec": 41.3
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 26.17,
+            "highlights": [
+              {
+                "startSec": 41.3,
+                "endSec": 70.32
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 50.7,
+          "highlights": [
+            {
+              "startSec": 63.78,
+              "endSec": 81.77
+            }
+          ]
+        }
+      }
+    },
+    "scene4": {
+      "globalStartFrame": 8315,
+      "durationFrames": 2632,
+      "audioDurationSec": 87.17,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 36.61
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 10.46,
+            "highlights": [
+              {
+                "startSec": 10.5,
+                "endSec": 44.02
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 27.89,
+            "highlights": [
+              {
+                "startSec": 45.0,
+                "endSec": 74.97
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 54.05,
+          "highlights": [
+            {
+              "startSec": 67.99,
+              "endSec": 87.17
+            }
+          ]
+        }
+      }
+    },
+    "scene5": {
+      "globalStartFrame": 10947,
+      "durationFrames": 2626,
+      "audioDurationSec": 86.978,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 36.53
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 10.44,
+            "highlights": [
+              {
+                "startSec": 12.0,
+                "endSec": 33.63
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 19.14,
+            "highlights": [
+              {
+                "startSec": 33.63,
+                "endSec": 54.22
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "enterSec": 27.83,
+            "highlights": [
+              {
+                "startSec": 55.0,
+                "endSec": 74.8
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 53.93,
+          "highlights": [
+            {
+              "startSec": 67.84,
+              "endSec": 86.98
+            }
+          ]
+        }
+      }
+    },
+    "scene6": {
+      "globalStartFrame": 13573,
+      "durationFrames": 2408,
+      "audioDurationSec": 79.699,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 33.47
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 9.56,
+            "highlights": [
+              {
+                "startSec": 10.5,
+                "endSec": 40.25
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 25.5,
+            "highlights": [
+              {
+                "startSec": 40.25,
+                "endSec": 68.54
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 49.41,
+          "highlights": [
+            {
+              "startSec": 62.17,
+              "endSec": 79.7
+            }
+          ]
+        }
+      }
+    },
+    "scene7": {
+      "globalStartFrame": 15981,
+      "durationFrames": 2942,
+      "audioDurationSec": 97.49,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 40.95
+            }
+          ]
+        },
+        "mathWhiteboardCard": {
+          "enterSec": 13.65,
+          "highlights": [
+            {
+              "startSec": 24.37,
+              "endSec": 76.04
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 11.7,
+            "highlights": [
+              {
+                "startSec": 14.62,
+                "endSec": 49.23
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 31.2,
+            "highlights": [
+              {
+                "startSec": 49.23,
+                "endSec": 83.84
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 60.44,
+          "highlights": [
+            {
+              "startSec": 76.04,
+              "endSec": 97.49
+            }
+          ]
+        }
+      }
+    },
+    "scene8": {
+      "globalStartFrame": 18923,
+      "durationFrames": 2703,
+      "audioDurationSec": 89.517,
+      "elements": {
+        "header": {
+          "enterSec": 0.0,
+          "highlights": []
+        },
+        "svgCard": {
+          "enterSec": 0.4,
+          "highlights": [
+            {
+              "startSec": 0.5,
+              "endSec": 37.6
+            }
+          ]
+        },
+        "mathWhiteboardCard": {
+          "enterSec": 12.53,
+          "highlights": [
+            {
+              "startSec": 22.38,
+              "endSec": 69.82
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "enterSec": 10.74,
+            "highlights": [
+              {
+                "startSec": 13.43,
+                "endSec": 45.2
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "enterSec": 28.65,
+            "highlights": [
+              {
+                "startSec": 45.2,
+                "endSec": 76.98
+              }
+            ]
+          }
+        ],
+        "summaryCallout": {
+          "enterSec": 55.5,
+          "highlights": [
+            {
+              "startSec": 69.82,
+              "endSec": 89.52
+            }
+          ]
+        }
+      }
+    },
+    "quizIntro": {
+      "globalStartFrame": 21626,
+      "durationFrames": 237,
+      "audioDurationSec": 7.439,
+      "elements": {
+        "countBadge": {
+          "enterSec": 0.2
+        },
+        "catDebt": {
+          "enterSec": 0.8
+        },
+        "catEquity": {
+          "enterSec": 1.4
+        },
+        "catOptions": {
+          "enterSec": 2.0
+        },
+        "timerBanner": {
+          "enterSec": 2.6
+        },
+        "readyCta": {
+          "enterSec": 3.8
+        }
+      }
+    },
+    "quizQ1": {
+      "audioDurationSec": 6.333,
+      "durationFrames": 201,
+      "cdFrames": 120
+    },
+    "quizA1": {
+      "audioDurationSec": 6.749,
+      "durationFrames": 219
+    },
+    "quizQ2": {
+      "audioDurationSec": 4.627,
+      "durationFrames": 150,
+      "cdFrames": 120
+    },
+    "quizA2": {
+      "audioDurationSec": 5.651,
+      "durationFrames": 187
+    },
+    "quizQ3": {
+      "audioDurationSec": 5.195,
+      "durationFrames": 167,
+      "cdFrames": 120
+    },
+    "quizA3": {
+      "audioDurationSec": 4.791,
+      "durationFrames": 161
+    },
+    "quizQ4": {
+      "audioDurationSec": 5.537,
+      "durationFrames": 177,
+      "cdFrames": 120
+    },
+    "quizA4": {
+      "audioDurationSec": 6.122,
+      "durationFrames": 201
+    },
+    "quizQ5": {
+      "audioDurationSec": 5.005,
+      "durationFrames": 161,
+      "cdFrames": 120
+    },
+    "quizA5": {
+      "audioDurationSec": 11.451,
+      "durationFrames": 361
+    }
+  }
+}

@@ -21,101 +21,91 @@ const LESSON_LABEL = "مبادئ الاستثمار · الحلقة 1";
 const TOTAL_SCENES = 6;
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 
-const ApartmentVsSharesSvg = ({ frame, fps, accent, badgeBg }) => {
-  const seconds = frame / fps;
-
-  // Draw-on connecting segments cleanly flanking circle at cx=256, r=24 [4.5s..12s]
-  const seg1Prog = interpolate(seconds, [4.5, 8.0], [0, 1], CLAMP);
-  const seg2Prog = interpolate(seconds, [8.0, 12.0], [0, 1], CLAMP);
-  const circleOpacity = interpolate(seconds, [4.0, 5.5], [0, 1], CLAMP);
-
-  // Animated splitting block [16.5s..22s] + liquidity bars [20s..38s]
-  const splitProgress = interpolate(seconds, [16.5, 22.0], [0, 1], CLAMP);
-  const unifiedOpacity = interpolate(splitProgress, [0, 1], [1, 0], CLAMP);
-  const tileOpacity = interpolate(splitProgress, [0.15, 1], [0, 1], CLAMP);
-  const pulseWidth = interpolate(seconds, [20.0, 38.0], [0, 94], CLAMP);
+const DualAssetSvg = ({ frame, fps, accent, badgeBg }) => {
+  const drawProg = interpolate(frame, [fps * 0.5, fps * 12], [0, 1], CLAMP);
+  const tokenX = interpolate(frame, [fps * 13, fps * 22], [110, 490], CLAMP);
+  const tile1Prog = interpolate(frame, [fps * 20, fps * 28], [0, 1], CLAMP);
+  const tile2Prog = interpolate(frame, [fps * 26, fps * 36], [0, 1], CLAMP);
+  const tile3Prog = interpolate(frame, [fps * 32, fps * 45], [0, 1], CLAMP);
+  const tile4Prog = interpolate(frame, [fps * 38, fps * 55], [0, 1], CLAMP);
 
   return (
-    <svg viewBox="0 0 600 205" width="100%" height={238} style={{ display: "block", direction: "ltr" }}>
-      {/* Outer canvas */}
-      <rect x={1} y={1} width={598} height={203} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
+    <svg viewBox="0 0 600 205" width="100%" height={208} style={{ display: "block", direction: "ltr" }}>
+      <rect x={2} y={2} width={596} height={196} rx={14} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.5} />
 
-      {/* LEFT: Physical Assets */}
-      <g>
-        <text x={104} y={24} fontFamily={FONT_AR} fontSize={14.5} fontWeight="700" fill="#0F172A" textAnchor="middle">العقارات والآلات</text>
-        <rect x={34} y={44} width={140} height={96} rx={6} fill="#64748B" />
-        {/* Roof */}
-        <path d="M34,44 L104,34 L174,44 Z" fill="#475569" />
-        {/* Door */}
-        <rect x={93} y={108} width={22} height={32} rx={3} fill="#94A3B8" />
-        {/* 6 windows */}
-        <rect x={46} y={62} width={14} height={14} rx={2} fill="#CBD5E1" />
-        <rect x={148} y={62} width={14} height={14} rx={2} fill="#CBD5E1" />
-        <rect x={46} y={88} width={14} height={14} rx={2} fill="#CBD5E1" />
-        <rect x={148} y={88} width={14} height={14} rx={2} fill="#CBD5E1" />
-        <rect x={76} y={74} width={14} height={14} rx={2} fill="#CBD5E1" />
-        <rect x={118} y={74} width={14} height={14} rx={2} fill="#CBD5E1" />
-        {/* Dashed divider slash */}
-        <path d="M104,44 L104,140" stroke="#F8FAFC" strokeWidth={2} strokeDasharray="5,4" opacity={0.85} />
-        <text x={104} y={181} fontFamily={FONT_AR} fontSize={12.5} fill="#475569" fontWeight="600" textAnchor="middle">لا تتجزأ · بيعها يستغرق شهوراً</text>
+      {/* Left: Physical Assets */}
+      <text x={104} y={24} fontFamily={FONT_AR} fontSize={12.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
+        الأصول المادية
+      </text>
+
+      {/* Apartment building */}
+      <path d="M 34 144 L 104 44 L 174 144 Z" fill="#FFFFFF" stroke="#DC2626" strokeWidth={2} />
+      <rect x={74} y={114} width={32} height={30} rx={4} fill="#FFFFFF" stroke="#DC2626" strokeWidth={2} />
+      <rect x={46} y={74} width={24} height={24} rx={2} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1} />
+      <rect x={82} y={74} width={24} height={24} rx={2} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1} />
+      <rect x={118} y={74} width={24} height={24} rx={2} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1} />
+      <rect x={46} y={104} width={24} height={24} rx={2} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1} />
+      <rect x={82} y={104} width={24} height={24} rx={2} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1} />
+      <rect x={118} y={104} width={24} height={24} rx={2} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1} />
+
+      <path d="M 34 144 L 174 44" stroke="#DC2626" strokeWidth={3} strokeDasharray={200} strokeDashoffset={200 * (1 - drawProg)} fill="none" />
+      <text x={104} y={156} fontFamily={FONT_AR} fontSize={11} fill="#DC2626" textAnchor="middle">
+        شقة بمليون
+      </text>
+      <text x={104} y={170} fontFamily={FONT_MONO} fontSize={11} fontWeight="700" fill="#DC2626" textAnchor="middle">
+        1,000,000
+      </text>
+      <text x={104} y={185} fontFamily={FONT_AR} fontSize={11} fill="#DC2626" textAnchor="middle">
+        لا تتجزأ لخمسين ألفاً
+      </text>
+
+      {/* Center connector */}
+      <path d="M 180 95 L 430 95" stroke="#CBD5E1" strokeWidth={4} fill="none" />
+      <path d="M 180 95 L 430 95" stroke={accent} strokeWidth={4} pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - drawProg)} fill="none" />
+      <path d="M 424 88 L 430 95 L 424 102 Z" fill={accent} />
+      <circle cx={tokenX} cy={95} r={7} fill={accent} />
+
+      {/* Right: Financial Assets */}
+      <text x={510} y={24} fontFamily={FONT_AR} fontSize={12.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
+        الأصول المالية
+      </text>
+
+      {/* 2x2 tile grid */}
+      <g opacity={tile1Prog} style={{ transform: `translateY(${20 * (1 - tile1Prog)}px)` }}>
+        <rect x={338} y={42} width={116} height={56} rx={8} fill="#FFFFFF" stroke="#059669" strokeWidth={1.5} />
+        <text x={396} y={58} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill="#059669" textAnchor="middle">10</text>
+        <text x={396} y={74} fontFamily={FONT_AR} fontSize={11} fill="#059669" textAnchor="middle">أسهم</text>
+        <rect x={346} y={86} width={100} height={6} rx={3} fill="#E2E8F0" />
+        <rect x={346} y={86} width={100 * tile1Prog} height={6} rx={3} fill="#059669" />
       </g>
 
-      {/* CENTER: مقابل (non-crossing segments around circle) */}
-      <g>
-        <path d="M 180 96 L 230 96" stroke={accent} strokeWidth={3} pathLength={50} strokeDasharray={50} strokeDashoffset={50 * (1 - seg1Prog)} fill="none" />
-        <circle cx={256} cy={96} r={24} fill="#FFFFFF" stroke={accent} strokeWidth={2} opacity={circleOpacity} />
-        <text x={256} y={101} fontFamily={FONT_AR} fontSize={13.5} fontWeight="700" fill={accent} textAnchor="middle" opacity={circleOpacity}>مقابل</text>
-        <path d="M 282 96 L 326 96" stroke={accent} strokeWidth={3} pathLength={44} strokeDasharray={44} strokeDashoffset={44 * (1 - seg2Prog)} fill="none" />
-        <path d="M 334 96 L 324 90 L 324 102 Z" fill={accent} opacity={seg2Prog > 0.2 ? 1 : 0} />
+      <g opacity={tile2Prog} style={{ transform: `translateY(${20 * (1 - tile2Prog)}px)` }}>
+        <rect x={462} y={42} width={116} height={56} rx={8} fill="#FFFFFF" stroke="#059669" strokeWidth={1.5} />
+        <text x={520} y={58} fontFamily={FONT_MONO} fontSize={13} fontWeight="800" fill="#059669" textAnchor="middle">100</text>
+        <text x={520} y={74} fontFamily={FONT_AR} fontSize={11} fill="#059669" textAnchor="middle">سهم</text>
+        <rect x={470} y={86} width={100} height={6} rx={3} fill="#E2E8F0" />
+        <rect x={470} y={86} width={100 * tile2Prog} height={6} rx={3} fill="#059669" />
       </g>
 
-      {/* RIGHT: Financial Assets */}
-      <g>
-        <text x={456} y={24} fontFamily={FONT_AR} fontSize={14.5} fontWeight="700" fill="#0F172A" textAnchor="middle">الأصول المالية</text>
-
-        {/* Unified block before split */}
-        <g opacity={unifiedOpacity}>
-          <rect x={340} y={44} width={232} height={108} rx={10} fill="#E2E8F0" stroke="#CBD5E1" strokeWidth={1.5} />
-          <text x={456} y={102} fontFamily={FONT_AR} fontSize={14} fontWeight="700" fill="#475569" textAnchor="middle">أصل مالي قابل للتجزئة الفورية</text>
-        </g>
-
-        {/* Tile 1: 10 أسهم */}
-        <g opacity={tileOpacity}>
-          <rect x={340} y={44} width={110} height={50} rx={8} fill="#4F46E5" />
-          <text x={395} y={60} fontFamily={FONT_MONO} fontSize={15} fontWeight="700" fill="#FFFFFF" textAnchor="middle">10</text>
-          <text x={395} y={76} fontFamily={FONT_AR} fontSize={12} fill="#FFFFFF" textAnchor="middle">أسهم</text>
-          <rect x={348} y={84} width={94} height={4} rx={2} fill="#FFFFFF" opacity={0.28} />
-          <rect x={348} y={84} width={pulseWidth} height={4} rx={2} fill="#34D399" />
-        </g>
-
-        {/* Tile 2: 100 سهم */}
-        <g opacity={tileOpacity}>
-          <rect x={462} y={44} width={110} height={50} rx={8} fill="#0284C7" />
-          <text x={517} y={60} fontFamily={FONT_MONO} fontSize={15} fontWeight="700" fill="#FFFFFF" textAnchor="middle">100</text>
-          <text x={517} y={76} fontFamily={FONT_AR} fontSize={12} fill="#FFFFFF" textAnchor="middle">سهم</text>
-          <rect x={470} y={84} width={94} height={4} rx={2} fill="#FFFFFF" opacity={0.28} />
-          <rect x={470} y={84} width={pulseWidth} height={4} rx={2} fill="#34D399" />
-        </g>
-
-        {/* Tile 3: السندات */}
-        <g opacity={tileOpacity}>
-          <rect x={340} y={102} width={110} height={50} rx={8} fill="#059669" />
-          <text x={395} y={124} fontFamily={FONT_AR} fontSize={13} fontWeight="700" fill="#FFFFFF" textAnchor="middle">السندات</text>
-          <rect x={348} y={142} width={94} height={4} rx={2} fill="#FFFFFF" opacity={0.28} />
-          <rect x={348} y={142} width={pulseWidth} height={4} rx={2} fill="#34D399" />
-        </g>
-
-        {/* Tile 4: أذون الخزانة */}
-        <g opacity={tileOpacity}>
-          <rect x={462} y={102} width={110} height={50} rx={8} fill="#7C3AED" />
-          <text x={517} y={124} fontFamily={FONT_AR} fontSize={12.5} fontWeight="700" fill="#FFFFFF" textAnchor="middle">أذون الخزانة</text>
-          <rect x={470} y={142} width={94} height={4} rx={2} fill="#FFFFFF" opacity={0.28} />
-          <rect x={470} y={142} width={pulseWidth} height={4} rx={2} fill="#34D399" />
-        </g>
-
-        <rect x={344} y={164} width={224} height={26} rx={13} fill={badgeBg} stroke={accent} strokeWidth={1.2} />
-        <text x={456} y={181} fontFamily={FONT_AR} fontSize={12} fill="#065F46" fontWeight="700" textAnchor="middle">سهولة التجزئة · بيع في ثوانٍ</text>
+      <g opacity={tile3Prog} style={{ transform: `translateY(${20 * (1 - tile3Prog)}px)` }}>
+        <rect x={338} y={100} width={116} height={56} rx={8} fill="#FFFFFF" stroke="#059669" strokeWidth={1.5} />
+        <text x={396} y={116} fontFamily={FONT_AR} fontSize={11} fill="#059669" textAnchor="middle">السندات</text>
+        <rect x={346} y={130} width={100} height={6} rx={3} fill="#E2E8F0" />
+        <rect x={346} y={130} width={100 * tile3Prog} height={6} rx={3} fill="#059669" />
       </g>
+
+      <g opacity={tile4Prog} style={{ transform: `translateY(${20 * (1 - tile4Prog)}px)` }}>
+        <rect x={462} y={100} width={116} height={56} rx={8} fill="#FFFFFF" stroke="#059669" strokeWidth={1.5} />
+        <text x={520} y={116} fontFamily={FONT_AR} fontSize={11} fill="#059669" textAnchor="middle">أذون الخزانة</text>
+        <rect x={470} y={130} width={100} height={6} rx={3} fill="#E2E8F0" />
+        <rect x={470} y={130} width={100 * tile4Prog} height={6} rx={3} fill="#059669" />
+      </g>
+
+      {/* Bottom status pill */}
+      <rect x={338} y={158} width={240} height={36} rx={8} fill={badgeBg} stroke={accent} strokeWidth={1.5} />
+      <text x={458} y={180} fontFamily={FONT_AR} fontSize={11.5} fontWeight="700" fill="#0F172A" textAnchor="middle">
+        أصول مالية مرنة وسريعة التسييل
+      </text>
     </svg>
   );
 };
@@ -128,34 +118,34 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
   const cues = fullCues.scenes?.scene5?.elements || {};
 
   const headerState = getCueElementState(frame, fps, duration, cues.header || { enterSec: 0 }, { distance: 14 });
-  const svgState = getCueElementState(frame, fps, duration, cues.assetsSvgCard || { enterSec: 0.5 });
-  const kpiStates = getGroupCueStates(frame, fps, duration, cues.kpiCards || [], { activeScale: 1.02, dimOpacity: 0.78 });
-  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 40.0 });
+  const svgState = getCueElementState(frame, fps, duration, cues.svgCard || { enterSec: 0.4 });
+  const cardStates = getGroupCueStates(frame, fps, duration, cues.cards || [], { activeScale: 1.02, dimOpacity: 0.78 });
+  const calloutState = getCueElementState(frame, fps, duration, cues.summaryCallout || { enterSec: 57.9 });
 
-  const kpis = [
+  const cards = [
     {
-      id: "k1",
+      id: "c1",
       sticker: "scissors",
-      title: <><Ltr>1</Ltr> · سهولة التجزئة</>,
-      body: <>لا تبيع غرفة من شقة، لكن تشتري أو تبيع <Ltr>10</Ltr> أو <Ltr>100</Ltr> سهم فقط.</>,
+      title: "سهولة التجزئة",
+      body: <>لا تبيع شرفة من شقة بمليون؛ لكن تبيع <Ltr>10</Ltr> أو <Ltr>100</Ltr> سهم حسب حاجتك لـ <Ltr>50,000</Ltr>.</>,
     },
     {
-      id: "k2",
+      id: "c2",
       sticker: "hourglass",
-      title: <><Ltr>2</Ltr> · قصر فترة الاحتفاظ</>,
-      body: "فترة الاحتفاظ بها أقصر مقارنة بالعقار الذي يحتاج سنوات لتقليبه.",
+      title: "قصر فترة الاحتفاظ",
+      body: "فترة الاحتفاظ أقصر بكثير من العقار الذي يحتاج عدة سنوات لتقليبه.",
     },
     {
-      id: "k3",
+      id: "c3",
       sticker: "zap",
-      title: <><Ltr>3</Ltr> · سرعة الرواج والسيولة</>,
-      body: "السهم في البورصة يُباع بضغطة زر في ثوانٍ مقابل شهور للعقار.",
+      title: "سرعة الرواج والسيولة",
+      body: "السهم في البورصة يُباع بضغطة زر خلال ثوانٍ مقابل شهور طويلة للعقار.",
     },
     {
-      id: "k4",
+      id: "c4",
       sticker: "magnifying_glass",
-      title: <><Ltr>4</Ltr> · وفرة المعلومات</>,
-      body: "أسعار الأسهم والقوائم المالية للشركات منشورة وواضحة للجميع يومياً.",
+      title: "وفرة المعلومات بشفافية",
+      body: "الأسعار اليومية وأحجام التداول والقوائم المالية منشورة للجميع.",
     },
   ];
 
@@ -163,7 +153,7 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
     <V3SceneShell
       mood="aha_surprised"
       lessonLabel={LESSON_LABEL}
-      sectionTitle="5 · الأصول المالية والمادية"
+      sectionTitle="5 · الأصول المالية مقابل المادية"
       footerLabel={footerLabel}
       sceneNum={5}
       totalScenes={TOTAL_SCENES}
@@ -175,45 +165,30 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
       enterSfx="whoosh_soft"
     >
       <CueMotionBox state={headerState}>
-        <HeroHeader
-          badge="أنواع الأصول"
-          title="الأصول المالية مقابل الأصول المادية"
-          subtitle="لماذا تتفوق الأسهم والسندات وأذون الخزانة على العقارات والآلات؟"
-          mood="aha_surprised"
-          accent={palette.accent}
-          badgeBg={palette.badgeBg}
-        />
+        <div dir="rtl" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <HeroHeader badge="ختام الفصل الأول" title="لماذا تتفوق الأصول المالية على العقارات؟" subtitle={null} mood="aha_surprised" accent={palette.accent} badgeBg={palette.badgeBg} />
+          </div>
+          <AnimatedSticker name="gem" size={40} loop={false} delay={4} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
+        </div>
       </CueMotionBox>
 
-      <CueMotionBox state={svgState} style={{ marginTop: 10, marginBottom: 10 }}>
-        <SurfaceCard borderAccent={palette.accent} padding="10px 12px" bg="#FFFFFF">
-          <ApartmentVsSharesSvg frame={frame} fps={fps} accent={palette.accent} badgeBg={palette.badgeBg} />
+      <CueMotionBox state={svgState} style={{ marginTop: 8 }}>
+        <SurfaceCard borderAccent={palette.accent} bg="#FFFFFF" padding="8px 10px">
+          <DualAssetSvg frame={frame} fps={fps} accent={palette.accent} badgeBg={palette.badgeBg} />
         </SurfaceCard>
       </CueMotionBox>
 
-      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-        {kpis.map((k, i) => {
-          const state = kpiStates[i] || { opacity: 0, scale: 1, translateY: 20 };
+      <div dir="rtl" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
+        {cards.map((card, idx) => {
+          const state = cardStates[idx] || { opacity: 1, scale: 1, translateY: 0, isActive: false };
           return (
-            <CueMotionBox key={k.id} state={state} style={{ marginBottom: 0 }}>
-              <SurfaceCard
-                padding="12px 13px"
-                borderAccent={state?.isActive ? palette.accent : "#CBD5E1"}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 9,
-                  direction: "rtl",
-                  height: "100%",
-                  minHeight: 96,
-                  boxSizing: "border-box",
-                  boxShadow: state?.isActive ? "0 10px 22px -6px rgba(5, 150, 105, 0.22)" : undefined,
-                }}
-              >
-                <AnimatedSticker name={k.sticker} size={24} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
+            <CueMotionBox key={card.id} state={state} style={{ marginTop: 0 }}>
+              <SurfaceCard borderAccent={state.isActive ? palette.accent : "#CBD5E1"} bg="#FFFFFF" padding="9px 11px" style={{ display: "flex", alignItems: "center", gap: 8, direction: "rtl", height: "100%", minHeight: 74, boxSizing: "border-box" }}>
+                <AnimatedSticker name={card.sticker} size={24} loop={false} delay={2} exitFrame={Math.max(12, duration - 11)} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 13.5, fontWeight: "700", color: "#0F172A" }}>{k.title}</div>
-                  <div style={{ fontFamily: FONT_AR, fontSize: 12.2, color: "#334155", marginTop: 3, lineHeight: 1.48 }}>{k.body}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 13, fontWeight: 800, color: "#0F172A" }}>{card.title}</div>
+                  <div style={{ fontFamily: FONT_AR, fontSize: 11.6, color: "#475569", marginTop: 2, lineHeight: 1.38 }}>{card.body}</div>
                 </div>
               </SurfaceCard>
             </CueMotionBox>
@@ -223,12 +198,12 @@ export const Scene05FinancialVsPhysical = ({ from, duration, totalFrames, fps: f
 
       <CueCalloutBanner
         state={calloutState}
-        icon="✨"
-        title="الأصول المالية تجمع بين التجزئة والسيولة السريعة ووضوح المعلومات يومياً"
-        pill={<CalmBadge label={<><Ltr>4</Ltr> مزايا</>} accent={palette.accent} bg={palette.badgeBg} />}
+        icon="⚠️"
+        title="التجزئة وقصر المدة والسيولة الفورية ووفرة المعلومات هي قوة الأصول المالية"
+        pill={<CalmBadge label="4 مزايا" accent={palette.accent} bg={palette.badgeBg} />}
         accent={palette.accent}
         bg={palette.badgeBg}
-        style={{ marginTop: 4 }}
+        style={{ marginTop: 8 }}
       />
     </V3SceneShell>
   );

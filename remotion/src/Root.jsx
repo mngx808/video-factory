@@ -21,6 +21,11 @@ import { PyListVsTuple1MinLight } from "./scenes/PyListVsTuple1MinLight";
 import { PySetVsList1MinLight } from "./scenes/PySetVsList1MinLight";
 import { InvPrinciplesLight } from "./scenes/InvPrinciplesLight";
 import { InvestmentEp1Light } from "./scenes/InvestmentEp1Light";
+import { InvestmentEp2Light } from "./scenes/InvestmentEp2Light";
+import { InvestmentEp3Light } from "./scenes/InvestmentEp3Light";
+import { InvestmentEp4Light } from "./scenes/InvestmentEp4Light";
+import { InvestmentEp5Light } from "./scenes/InvestmentEp5Light";
+import { InvestmentEp6Light } from "./scenes/InvestmentEp6Light";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -239,7 +244,47 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp1Light4x5"
         component={InvestmentEp1Light}
-        durationInFrames={timings.totalFrames || 10877}
+        durationInFrames={timings.totalFrames || 17019}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentEp2Light4x5"
+        component={InvestmentEp2Light}
+        durationInFrames={timings.totalFrames || 19213}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentEp3Light4x5"
+        component={InvestmentEp3Light}
+        durationInFrames={timings.totalFrames || 24448}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentEp4Light4x5"
+        component={InvestmentEp4Light}
+        durationInFrames={timings.totalFrames || 25129}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentEp5Light4x5"
+        component={InvestmentEp5Light}
+        durationInFrames={timings.totalFrames || 23674}
+        fps={timings.fps || 30}
+        width={timings.width || 720}
+        height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentEp6Light4x5"
+        component={InvestmentEp6Light}
+        durationInFrames={timings.totalFrames || 21561}
         fps={timings.fps || 30}
         width={timings.width || 720}
         height={timings.height || 900}
