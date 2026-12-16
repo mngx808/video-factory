@@ -1,7 +1,7 @@
 [
   {
     "lesson_id": "investment_ep1",
-    "composition_id": "InvestmentEp1Light4x5",
+    "composition_id": "InvestmentEp1New",
     "mobile_filename": "investment_ep1_mobile.mp4",
     "title": "Ch1: المفاهيم الأساسية",
     "fps": 30,
@@ -11,7 +11,7 @@
   },
   {
     "lesson_id": "investment_ep2",
-    "composition_id": "InvestmentEp2Light4x5",
+    "composition_id": "InvestmentEp2New",
     "mobile_filename": "investment_ep2_mobile.mp4",
     "title": "Ch2: الأسواق المالية وكفاءتها",
     "fps": 30,
@@ -21,7 +21,7 @@
   },
   {
     "lesson_id": "investment_ep3",
-    "composition_id": "InvestmentEp3Light4x5",
+    "composition_id": "InvestmentEp3New",
     "mobile_filename": "investment_ep3_mobile.mp4",
     "title": "Ch3: الأوراق والأدوات وعقود الخيارات",
     "fps": 30,
@@ -31,7 +31,7 @@
   },
   {
     "lesson_id": "investment_ep4",
-    "composition_id": "InvestmentEp4Light4x5",
+    "composition_id": "InvestmentEp4New",
     "mobile_filename": "investment_ep4_mobile.mp4",
     "title": "Ch4: عائد الأسهم والتجزئة وجوردون",
     "fps": 30,
@@ -41,7 +41,7 @@
   },
   {
     "lesson_id": "investment_ep5",
-    "composition_id": "InvestmentEp5Light4x5",
+    "composition_id": "InvestmentEp5New",
     "mobile_filename": "investment_ep5_mobile.mp4",
     "title": "Ch5: تقييم السندات والعائد حتى الاستحقاق",
     "fps": 30,
@@ -51,7 +51,7 @@
   },
   {
     "lesson_id": "investment_ep6",
-    "composition_id": "InvestmentEp6Light4x5",
+    "composition_id": "InvestmentEp6New",
     "mobile_filename": "investment_ep6_mobile.mp4",
     "title": "Ch6: مخاطر الاستثمار والامتحان النهائي",
     "fps": 30,
