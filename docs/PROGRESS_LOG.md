@@ -38,3 +38,7 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Fixed `scripts/ci_generate_tts.py`: max-silence scales with clip length (0.6s / 0.9s >30s / 1.2s >50s); bad TTS responses now count as a retryable attempt instead of crashing.
 - Run 49839726890: TTS succeeded, all 24 clips generated + cached, but step 12 (`audio_qc_gate.py --max-silence 0.6` on all clips) failed on 2 long clips (0.75s, 0.73s).
 - Fixed workflow step 12 to validate each clip with the same duration-scaled threshold. Pushed to `main` and re-dispatched chunked render for `investment_ep1`.
+
+## 2026-12-16 16:35 — Ep1 render running
+- Run 49842119097 (commit `51ada92`): TTS cache hit, step 12 QC passed, bundle OK, chunked render step in progress.
+- Next: wait for finish, verify `investment_ep1_mobile.mp4` on release `investment-full-course`, then wire Ep2–Ep6.
