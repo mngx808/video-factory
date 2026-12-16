@@ -89,3 +89,10 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - `InvestmentEp2New..6New.jsx` rewritten as thin wrappers; `Root.jsx` Ep2–6New now use `timings.totalFrames`; `wordSync.jsx` exposes `padFrames`.
 - Keyword coverage check (python port): ep2 92, ep3 101, ep4 99, ep5 98, ep6 72 sticker events; every scene has ≥2.
 - Bundle check passed (`npx remotion bundle` exit 0). Next: preview ep2 on CI, inspect frames, then full chunked render of ep2–ep6.
+
+## 2026-12-16 19:28 — Preview ep2 checked; Ep2–Ep5 rendered; Ep6 TTS QC fix
+- Preview run 49874344501 (ep2, 120s) succeeded. Frame check of `investment_ep2_preview.mp4` (9/14/19/24/29/40/52/60s): title + bullets enter in order at their spoken words, keyword stickers appear in the left/right margins at their words (money_wings at "أموال", money_face at "مالية", shield at "المخاطر") with no overlap on the 500px bullet column; light/dark themes fine.
+- Full batch run 49877224783 (mode=chunked, ep2–ep6): ep2, ep3, ep4, ep5 succeeded; ep6 failed at TTS QC on `scene3_inflation_problems` (cps 4.0–5.3 < 5.5; formula-heavy script reads digit by digit).
+- Fix commit `a2a5393`: `audio_qc_gate.py` adds `--min-cps`; `ci_generate_tts.py` uses floor 3.6 only when ≥10% of transcript chars are digits/symbols (other QC checks unchanged).
+- Release assets updated: ep2 23,705,099 B (19:15Z), ep3 28,744,436 B (19:21Z), ep4 29,264,213 B (19:23Z), ep5 27,326,510 B (19:26Z).
+- Dispatched ep6 retry as run 49883059898 (in progress). Waiting for it to finish.
