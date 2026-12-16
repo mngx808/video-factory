@@ -123,3 +123,13 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 ## 2026-12-16 21:22 — In progress: Ep2–Ep6 chunked re-render (sticker v3)
 - Run 49903527388 dispatched (mode=chunked, ep2–ep6, crf 20, concurrency 2). All 5 episode jobs are in the chunked render/concat/compress step.
 - Waiting for completion, then will verify release asset sizes/durations.
+
+## 2026-12-16 21:35 — Ep2–Ep6 re-rendered with sticker v3; all live on release
+- Run 49903527388 succeeded for all 5 episodes. Release `investment-full-course` assets updated:
+  - ep2 24,359,628 B (21:18Z)
+  - ep3 29,412,073 B (21:22Z)
+  - ep4 30,297,696 B (21:23Z)
+  - ep5 28,000,030 B (21:19Z)
+  - ep6 24,840,505 B (21:19Z)
+- Sticker v3 (big sticker under the spoken sentence, word aligned and highlighted) is now in all Ep2–Ep6 videos. Ep1 unchanged.
+- Design skill updated with the approved sticker style. Next: wait for user feedback.
