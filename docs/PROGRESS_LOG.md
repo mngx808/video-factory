@@ -42,3 +42,7 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 ## 2026-12-16 16:35 — Ep1 render running
 - Run 49842119097 (commit `51ada92`): TTS cache hit, step 12 QC passed, bundle OK, chunked render step in progress.
 - Next: wait for finish, verify `investment_ep1_mobile.mp4` on release `investment-full-course`, then wire Ep2–Ep6.
+
+## 2026-12-16 16:45 — Ep1 done
+- Run 49842119097 succeeded. Release `investment-full-course` has `investment_ep1_mobile.mp4` (20.5 MB, 720x900, 702.74s, 21080 frames, 3 chunks).
+- Next: wire Ep2–Ep6 content components + timings the same way as Ep1, then render each episode.
