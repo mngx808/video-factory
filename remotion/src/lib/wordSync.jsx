@@ -60,7 +60,7 @@ export const SyncProvider = ({
       }
       return Math.max(minFrame, Math.min(maxFrame, frame));
     };
-    return { at, dur, fps, text };
+    return { at, dur, fps, text, padFrames };
   }, [text, dur, padFrames, fps]);
 
   return <SyncCtx.Provider value={value}>{children}</SyncCtx.Provider>;
@@ -74,6 +74,7 @@ export const useSync = () => {
       dur: 600,
       fps: 30,
       text: "",
+      padFrames: 16,
     };
   }
   return ctx;

@@ -315,7 +315,7 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp2New"
         component={InvestmentEp2New}
-        durationInFrames={16200}
+        durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}
         height={900}
@@ -323,7 +323,7 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp3New"
         component={InvestmentEp3New}
-        durationInFrames={16200}
+        durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}
         height={900}
@@ -331,7 +331,7 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp4New"
         component={InvestmentEp4New}
-        durationInFrames={16200}
+        durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}
         height={900}
@@ -339,7 +339,7 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp5New"
         component={InvestmentEp5New}
-        durationInFrames={16200}
+        durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}
         height={900}
@@ -347,7 +347,7 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp6New"
         component={InvestmentEp6New}
-        durationInFrames={16200}
+        durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}
         height={900}

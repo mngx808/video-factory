@@ -80,3 +80,12 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Release asset updated: `investment_ep1_mobile.mp4` 22,401,730 bytes, duration 702.741s (~11:42), updated 2026-12-16T17:51:56Z.
 - URL: https://github.com/mngx808/video-factory/releases/download/investment-full-course/investment_ep1_mobile.mp4
 - Next: wire Ep2–Ep6 (`InvestmentEp2New..6New`) with content components, `SyncProvider`, `StickerLayer`, timings; render each via CI.
+
+## 2026-12-16 18:20 — Word-tied stickers + auto decks for Ep2–Ep6
+- User approved Ep1 and asked: animated stickers next to each related spoken word (appear/disappear with speech), and start Ep2–Ep6 (old shape acceptable).
+- New `remotion/src/lib/keywordStickers.jsx`: `KEYWORD_STICKERS` dictionary (Arabic keyword → Lottie/Twemoji sticker), `findKeywordEvents()` maps keyword char position to speech frame, `WordStickers` renders each sticker at its word with pop-in, burst ring, bob, and slide/fade exit (~2.8s life), alternating left/right lanes (x=-14 / 604, size 54–64) so they do not cover the 500px bullet column.
+- New `scripts/build_ep_decks.py` → `remotion/src/decks/investment_ep{2..6}.json`: per-clip Arabic titles, narration-derived bullets with key phrase + occurrence for word sync, quiz Q/A from quiz clips.
+- New `remotion/src/scenes/InvestmentAutoContent.jsx` (`AutoScene`, `AutoQuizDeck`) and `InvestmentAutoEpisode.jsx` (`makeInvestmentEpisode` factory, same look as Ep1, AdIntro, quiz, timings/audio per clip).
+- `InvestmentEp2New..6New.jsx` rewritten as thin wrappers; `Root.jsx` Ep2–6New now use `timings.totalFrames`; `wordSync.jsx` exposes `padFrames`.
+- Keyword coverage check (python port): ep2 92, ep3 101, ep4 99, ep5 98, ep6 72 sticker events; every scene has ≥2.
+- Bundle check passed (`npx remotion bundle` exit 0). Next: preview ep2 on CI, inspect frames, then full chunked render of ep2–ep6.
