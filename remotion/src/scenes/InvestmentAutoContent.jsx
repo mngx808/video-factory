@@ -1,18 +1,60 @@
 import React from "react";
 import { interpolate } from "remotion";
 import { Num, Pill, Enter, Words, SceneTitle, AR, clamp, cycleFor } from "../lib/InvestmentStyleBaseFull";
-import { useSync } from "../lib/wordSync";
+import { useSync, normalizeAr } from "../lib/wordSync";
+import { attachEventsToBullets, BulletStickerSlot, activeEventAt } from "../lib/keywordStickers";
 
 const wrap = { display: "flex", flexDirection: "column", gap: 22, alignItems: "center" };
 
-/** Auto scene: title + narration-derived bullets, each bullet enters at its spoken words. */
-export const AutoScene = ({ scene, f, theme }) => {
-  const { at } = useSync();
+/** Split bullet text into tokens, highlighting the active spoken keyword. */
+const BulletText = ({ text, activeWord, theme }) => {
+  const parts = String(text).split(" ");
+  return (
+    <>
+      {parts.map((tok, j) => {
+        const on = activeWord && normalizeAr(tok) === activeWord;
+        return (
+          <span
+            key={j}
+            style={
+              on
+                ? {
+                    background: theme.accent,
+                    color: "#111111",
+                    borderRadius: 6,
+                    padding: "0 5px",
+                  }
+                : undefined
+            }
+          >
+            {tok}
+            {j < parts.length - 1 ? " " : ""}
+          </span>
+        );
+      })}
+    </>
+  );
+};
+
+/** Auto scene: title + narration-derived bullets, each bullet enters at its spoken words.
+ * Big keyword stickers appear under the sentence that contains the spoken word. */
+export const AutoScene = ({ scene, f, text = "", dur = 600, theme }) => {
+  const { at, fps, padFrames } = useSync();
   const bullets = scene.bullets || [];
   const totalChars = bullets.reduce((n, b) => n + b.text.length, 0);
   const fontSize = totalChars <= 420 ? 16.5 : totalChars <= 560 ? 15.5 : totalChars <= 680 ? 14.5 : 13.5;
   const gap = totalChars > 600 ? 7 : 9;
   const pad = totalChars > 600 ? "8px 12px" : "10px 14px";
+
+  const entryFrames = bullets.map((b, i) => at(b.key, 10 + i * 20, { occurrence: b.occ || 0 }));
+  const eventsByBullet = attachEventsToBullets({
+    text,
+    dur,
+    padFrames,
+    fps,
+    bullets,
+    entryFrames,
+  });
 
   return (
     <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -23,38 +65,48 @@ export const AutoScene = ({ scene, f, theme }) => {
         style={{ color: theme.ink, paddingLeft: 150, width: "100%" }}
       />
       <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap, width: 500, margin: "0 auto" }}>
-        {bullets.map((b, i) => (
-          <Enter key={i} f={f} at={at(b.key, 10 + i * 20, { occurrence: b.occ || 0 })} y={14} scale={0.98}>
-            <div
-              style={{
-                fontFamily: AR,
-                fontSize,
-                fontWeight: 700,
-                lineHeight: 1.45,
-                color: "#151515",
-                background: "#FFFFFF",
-                border: `2px solid ${theme.accent}`,
-                borderRadius: 10,
-                padding: pad,
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 9,
-              }}
-            >
-              <span
-                style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: "50%",
-                  background: theme.accent,
-                  flexShrink: 0,
-                  marginTop: fontSize * 0.55,
-                }}
-              />
-              <span>{b.text}</span>
-            </div>
-          </Enter>
-        ))}
+        {bullets.map((b, i) => {
+          const events = eventsByBullet[i];
+          const active = activeEventAt(events, f);
+          return (
+            <Enter key={i} f={f} at={entryFrames[i]} y={14} scale={0.98}>
+              <div style={{ display: "flex", flexDirection: "column", width: 500 }}>
+                <div
+                  style={{
+                    fontFamily: AR,
+                    fontSize,
+                    fontWeight: 700,
+                    lineHeight: 1.45,
+                    color: "#151515",
+                    background: "#FFFFFF",
+                    border: `2px solid ${theme.accent}`,
+                    borderRadius: 10,
+                    padding: pad,
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 9,
+                    boxSizing: "border-box",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 9,
+                      height: 9,
+                      borderRadius: "50%",
+                      background: theme.accent,
+                      flexShrink: 0,
+                      marginTop: fontSize * 0.55,
+                    }}
+                  />
+                  <span>
+                    <BulletText text={b.text} activeWord={active ? active.word : null} theme={theme} />
+                  </span>
+                </div>
+                <BulletStickerSlot events={events} theme={theme} />
+              </div>
+            </Enter>
+          );
+        })}
       </div>
     </div>
   );

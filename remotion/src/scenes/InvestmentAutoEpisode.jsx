@@ -3,7 +3,6 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remo
 import timings from "../timings.json";
 import { T, Slide, AdIntro, SlideInner, W, H, FPS } from "../lib/InvestmentStyleBaseFull";
 import { SyncProvider } from "../lib/wordSync";
-import { WordStickers } from "../lib/keywordStickers";
 import { AutoScene, AutoQuizDeck } from "./InvestmentAutoContent";
 
 const SPEECH_PAD_FRAMES = 16;
@@ -118,8 +117,14 @@ export const makeInvestmentEpisode = ({ lessonId, deck, clips, seed = 0 }) => {
         >
           <Audio src={staticFile(`audio/${meta.id}.wav`)} />
           <SyncProvider text={text} dur={scene.dur} padFrames={SPEECH_PAD_FRAMES} fps={fps}>
-            <AutoScene scene={meta} f={frame - scene.from} theme={theme} />
-            <WordStickers text={text} dur={scene.dur} theme={theme} seed={seed * 11 + idx} />
+            <AutoScene
+              scene={meta}
+              f={frame - scene.from}
+              text={text}
+              dur={scene.dur}
+              seed={seed * 11 + idx}
+              theme={theme}
+            />
           </SyncProvider>
         </Slide>
       );

@@ -107,3 +107,11 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
   - ep5 27,326,510 B / 835.24s
   - ep6 24,036,048 B / 762.24s
 - All Ep2–Ep6 use the Full style of Ep1 (word-synced bullets + keyword stickers appearing/disappearing with the spoken word) via `InvestmentAutoEpisode` + decks + `WordStickers`.
+
+## 2026-12-16 20:20 — Sticker style v3: big stickers under the spoken sentence (user request)
+- User liked all videos; asked to: (1) save/update the design skill with what was learned from the course videos, (2) stop the old side-margin sticker mode and make animated stickers appear in sync with speech, big and clear, under the word or sentence that appeared.
+- Updated account skill `investment-video-style`: added word-synced content + approved word-tied sticker style + TTS QC lesson.
+- Rewrote `remotion/src/lib/keywordStickers.jsx`: removed margin/side lanes; `findKeywordEvents` now returns big stickers (Lottie 104px, SVG 92px, life 86f, gap 78f); new `attachEventsToBullets()` maps each event to the bullet that contains the word and computes its x position under the word; new `BulletStickerSlot` opens/closes a slot under the bullet card with spring; `activeEventAt()` for word highlight.
+- `remotion/src/scenes/InvestmentAutoContent.jsx`: `AutoScene` now takes `text` + `dur`, highlights the spoken word while its sticker is visible, renders `BulletStickerSlot` under each bullet card.
+- `remotion/src/scenes/InvestmentAutoEpisode.jsx`: passes narration text/dur to `AutoScene`, removed overlay `WordStickers`.
+- Bundle check passed. Next: preview ep2 on CI, inspect frames, then re-render ep2–ep6 to the release.

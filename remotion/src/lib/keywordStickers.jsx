@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import {
   Audio,
   Easing,
@@ -11,14 +11,15 @@ import {
   useVideoConfig,
 } from "remotion";
 import { AnimatedSticker } from "./CanvaMotionKit";
-import { normalizeAr, useSync } from "./wordSync";
+import { normalizeAr } from "./wordSync";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 
 /**
  * Keyword -> animated sticker dictionary.
- * A sticker pops next to the spoken word, stays for a short life, then leaves
- * with a slide/fade. Names prefixed with "regular:" are Twemoji SVG stickers;
+ * A big sticker pops directly under the sentence (bullet) that contains the
+ * spoken keyword, aligned with the word inside that sentence, then leaves when
+ * the speech moves on. Names prefixed with "regular:" are Twemoji SVG stickers;
  * the rest are Noto Lottie animated stickers.
  */
 export const KEYWORD_STICKERS = [
@@ -75,6 +76,10 @@ const stems = (token) => {
   return [...out];
 };
 
+const STICKER_LIFE = 86;
+const MIN_GAP = 78;
+export const STICKER_SLOT_HEIGHT = 112;
+
 /**
  * Find keyword events inside a narration clip.
  * Returns [{ frame, word, kind, name, size }] sorted by frame.
@@ -101,38 +106,102 @@ export const findKeywordEvents = (text, dur, padFrames, fps, maxEvents = 9) => {
     if (!hit) continue;
     const ratio = m.index / hay.length;
     const frame = Math.round(ratio * speech - 0.15 * fps);
-    if (frame < 34 || frame > dur - 64) continue;
-    if (frame - lastFrame < 56) continue;
+    if (frame < 34 || frame > dur - 70) continue;
+    if (frame - lastFrame < MIN_GAP) continue;
     const pick = hit.names[k % hit.names.length];
     const regular = pick.startsWith("regular:");
     const kind = regular ? "regular" : "lottie";
     const name = regular ? pick.slice(8) : pick;
-    events.push({ frame, word: tok, kind, name, size: regular ? 54 : 64 });
+    events.push({ frame, word: tok, kind, name, size: regular ? 92 : 104, life: STICKER_LIFE });
     lastFrame = frame;
     k++;
   }
   return events;
 };
 
-const WordSticker = ({ spec, theme }) => {
+/** Character range [start, end] of a normalized token inside normalized text. */
+const tokenRange = (norm, word) => {
+  const re = /\S+/g;
+  let m;
+  while ((m = re.exec(norm))) {
+    const tok = m[0];
+    if (tok === word || (tok.length > 3 && (tok.startsWith(word) || tok.endsWith(word)))) {
+      return [m.index, m.index + tok.length];
+    }
+  }
+  return null;
+};
+
+/**
+ * Map each keyword event to the bullet (sentence) that contains it and the
+ * ratio of the spoken word inside that bullet (used to center the sticker
+ * under the word).
+ */
+export const attachEventsToBullets = ({ text, dur, padFrames, fps, bullets, entryFrames, maxEvents = 9 }) => {
+  const events = findKeywordEvents(text, dur, padFrames, fps, maxEvents);
+  const normBullets = bullets.map((b) => normalizeAr(b.text || ""));
+  const out = bullets.map(() => []);
+  let placed = 0;
+  for (const ev of events) {
+    let best = -1;
+    for (let i = 0; i < normBullets.length; i++) {
+      const toks = normBullets[i].split(" ").filter(Boolean);
+      const stemsAll = stems(ev.word);
+      if (toks.some((t) => stemsAll.includes(t)) && ev.frame >= entryFrames[i] - 10) {
+        best = i;
+        break;
+      }
+    }
+    if (best < 0) {
+      for (let i = 0; i < normBullets.length; i++) {
+        const toks = normBullets[i].split(" ").filter(Boolean);
+        const stemsAll = stems(ev.word);
+        if (toks.some((t) => stemsAll.includes(t))) {
+          best = i;
+          break;
+        }
+      }
+    }
+    if (best < 0) {
+      for (let i = 0; i < entryFrames.length; i++) {
+        if (entryFrames[i] <= ev.frame) best = i;
+      }
+      if (best < 0) best = 0;
+    }
+    const norm = normBullets[best];
+    const range = tokenRange(norm, ev.word);
+    const center = range ? (range[0] + (range[1] - range[0]) / 2) / Math.max(1, norm.length) : 0.5;
+    // normalized text is read right-to-left, so invert the ratio for the x position
+    const xPct = Math.max(0.1, Math.min(0.9, 1 - center));
+    const same = out[best];
+    if (same.length && ev.frame - same[same.length - 1].frame < 70) continue;
+    same.push({
+      ...ev,
+      bulletIndex: best,
+      xPct,
+      sfx: placed % 3 === 0 ? "sfx/pop_bubble.mp3" : null,
+    });
+    placed++;
+  }
+  return out;
+};
+
+const WordSticker = ({ spec, theme, slotHeight }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const local = frame - spec.frame;
-  const life = spec.life ?? 84;
+  const life = spec.life ?? STICKER_LIFE;
   if (local < 0 || local > life) return null;
 
   const p = spring({ frame: local, fps, config: { damping: 11, stiffness: 190, mass: 0.65 } });
   const exitP = interpolate(local, [life - 18, life], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const dir = spec.side === "left" ? -1 : 1;
-  const baseRot = spec.side === "left" ? -9 : 9;
-  const rot = baseRot + (1 - p) * dir * 26 + Math.sin(local * 0.13) * 5 + exitP * dir * 30;
-  const bob = Math.sin(local * 0.085 + 1.1) * 5;
-  const tx = dir * exitP * 40;
-  const ty = bob - exitP * 30;
-  const sc = interpolate(p, [0, 1], [0.2, 1]) * (1 - 0.5 * exitP);
+  const rot = Math.sin(local * 0.13) * 4 + (1 - p) * 10;
+  const bob = Math.sin(local * 0.085 + 1.1) * 4;
+  const sc = interpolate(p, [0, 1], [0.25, 1]) * (1 - 0.45 * exitP);
   const op = Math.min(1, p * 1.7) * (1 - exitP);
   const size = spec.size;
-  const burst = local < 14 ? interpolate(local, [0, 14], [0, 1], clamp) : 1;
+  const burst = local < 16 ? interpolate(local, [0, 16], [0, 1], clamp) : 1;
+  const leftPct = Math.max(0.11, Math.min(0.89, spec.xPct ?? 0.5)) * 100;
 
   return (
     <>
@@ -144,43 +213,55 @@ const WordSticker = ({ spec, theme }) => {
       <div
         style={{
           position: "absolute",
-          left: spec.side === "left" ? -14 : 604,
-          top: spec.y,
+          left: `${leftPct}%`,
+          top: (slotHeight - size) / 2,
           width: size,
           height: size,
+          marginLeft: -size / 2,
           opacity: op,
-          transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc})`,
+          transform: `translateY(${bob}px) rotate(${rot}deg) scale(${sc})`,
           transformOrigin: "center center",
           pointerEvents: "none",
           zIndex: 9,
         }}
       >
-        {local < 14 && (
+        <div
+          style={{
+            position: "absolute",
+            inset: "-24%",
+            borderRadius: "50%",
+            background: `radial-gradient(circle, #FFFFFFE6 0%, ${theme.accent}55 52%, transparent 72%)`,
+            opacity: 0.9 * (1 - exitP),
+          }}
+        />
+        {local < 16 && (
           <div
             style={{
               position: "absolute",
-              inset: -14,
+              inset: -12,
               borderRadius: "50%",
-              border: `3px solid ${theme.accent}`,
+              border: `4px solid ${theme.accent}`,
               opacity: 1 - burst,
-              transform: `scale(${0.5 + burst * 0.9})`,
+              transform: `scale(${0.5 + burst * 0.95})`,
             }}
           />
         )}
         {spec.kind === "regular" ? (
           <Img
             src={staticFile(`stickers/regular/${spec.name}.svg`)}
-            style={{ width: size, height: size, filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.35))" }}
+            style={{ position: "relative", width: size, height: size, filter: "drop-shadow(0 8px 12px rgba(0,0,0,0.4))" }}
           />
         ) : (
-          <AnimatedSticker
-            name={spec.name}
-            size={size}
-            entrance="none"
-            loop
-            playbackRate={1.05}
-            style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.35))" }}
-          />
+          <div style={{ position: "relative", width: size, height: size }}>
+            <AnimatedSticker
+              name={spec.name}
+              size={size}
+              entrance="none"
+              loop
+              playbackRate={1.05}
+              style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,0.4))" }}
+            />
+          </div>
         )}
       </div>
     </>
@@ -188,41 +269,47 @@ const WordSticker = ({ spec, theme }) => {
 };
 
 /**
- * Renders keyword stickers inside a scene. Each sticker appears next to its
- * spoken word, then leaves before the speech moves far ahead.
+ * Sticker slot placed directly under a bullet card. The slot opens and closes
+ * smoothly with the spoken keyword, so the following bullets flow down while
+ * the sticker is on screen.
  */
-export const WordStickers = ({ text, dur, theme, seed = 0, maxEvents = 9, padFrames = 16 }) => {
-  const { fps } = useSync();
-  const events = useMemo(() => {
-    const evs = findKeywordEvents(text, dur, padFrames, fps, maxEvents);
-    const placed = [];
-    evs.forEach((ev, i) => {
-      let side = i % 2 === 0 ? "right" : "left";
-      if (i > 0 && ev.frame - evs[i - 1].frame < 92) {
-        side = placed[i - 1].side === "right" ? "left" : "right";
-      }
-      let y = 78 + ((i * 137 + seed * 59 + 41) % 520);
-      const near = placed.filter((p) => Math.abs(p.frame - ev.frame) < 92 && p.side === side);
-      if (near.length) {
-        y = Math.min(530, Math.max(70, near[0].y + 190));
-      }
-      placed.push({
-        ...ev,
-        side,
-        y,
-        rotateDeg: side === "left" ? -9 : 9,
-        sfx: i % 3 === 0 ? "sfx/pop_bubble.mp3" : null,
-      });
-    });
-    return placed;
-  }, [text, dur, padFrames, fps, maxEvents, seed]);
+export const BulletStickerSlot = ({ events, theme, slotHeight = STICKER_SLOT_HEIGHT }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (!events || !events.length) return null;
 
-  if (!events.length) return null;
+  const live = [];
+  let h = 0;
+  for (const ev of events) {
+    const life = ev.life ?? STICKER_LIFE;
+    const local = frame - ev.frame;
+    if (local < 0 || local > life) continue;
+    live.push(ev);
+    const grow = spring({ frame: local, fps, config: { damping: 14, stiffness: 180, mass: 0.7 } });
+    const exit = interpolate(local, [life - 16, life], [0, 1], clamp);
+    h = Math.max(h, slotHeight * grow * (1 - exit));
+  }
+  if (!live.length) return null;
+
   return (
-    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 9 }}>
-      {events.map((ev, i) => (
-        <WordSticker key={`${ev.name}-${i}`} spec={ev} theme={theme} />
+    <div style={{ position: "relative", width: "100%", height: Math.max(0, h) }}>
+      {live.map((ev, i) => (
+        <WordSticker key={`${ev.name}-${ev.frame}-${i}`} spec={ev} theme={theme} slotHeight={slotHeight} />
       ))}
     </div>
   );
 };
+
+/** Active keyword event for a bullet at the current frame (for word highlight). */
+export const activeEventAt = (events, frame) => {
+  if (!events || !events.length) return null;
+  let active = null;
+  for (const ev of events) {
+    const local = frame - ev.frame;
+    if (local >= 0 && local <= (ev.life ?? STICKER_LIFE)) active = ev;
+  }
+  return active;
+};
+
+/** Legacy overlay export kept for compatibility; renders nothing by default. */
+export const WordStickers = () => null;
