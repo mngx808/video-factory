@@ -115,3 +115,7 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - `remotion/src/scenes/InvestmentAutoContent.jsx`: `AutoScene` now takes `text` + `dur`, highlights the spoken word while its sticker is visible, renders `BulletStickerSlot` under each bullet card.
 - `remotion/src/scenes/InvestmentAutoEpisode.jsx`: passes narration text/dur to `AutoScene`, removed overlay `WordStickers`.
 - Bundle check passed. Next: preview ep2 on CI, inspect frames, then re-render ep2–ep6 to the release.
+
+## 2026-12-16 21:05 — Preview v3 (ep2) checked; starting full Ep2–Ep6 re-render
+- Preview run 49902129377 (ep2, 120s) succeeded. Frame check (`frames3/f_10..f_68`): stickers are big (Lottie ~104px / SVG ~92px) directly under the bullet card, centered under the spoken word, which is highlighted in accent while the sticker is visible; slot pushes following bullets down smoothly; 7-bullet scene still fits above the footer; no side-margin stickers.
+- Next: full chunked re-render of ep2–ep6 to release `investment-full-course`. Ep1 keeps its existing title-corner stickers (not changed).
