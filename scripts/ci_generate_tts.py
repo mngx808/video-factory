@@ -146,15 +146,24 @@ def run_audio_qc(wav_path: Path, transcript: str) -> tuple[bool, str]:
             max_silence = 0.9
     except Exception:
         pass
+    # Formula/percentage-heavy scripts read slower than prose (numbers are
+    # spoken digit by digit). Lower the speech-rate floor for those clips only;
+    # the other QC checks still catch silent or hallucinated audio.
+    no_space = "".join(transcript.split())
+    symbol_count = len(re.findall(r"[0-9\u0660-\u0669÷×=+\-−%/.٫٬]", transcript))
+    formula_dense = len(no_space) > 0 and (symbol_count / len(no_space)) >= 0.10
+    qc_args = [
+        sys.executable,
+        str(QC_SCRIPT),
+        str(wav_path),
+        "--mode", "raw_ref",
+        "--max-silence", f"{max_silence:.2f}",
+        "--transcript", transcript,
+    ]
+    if formula_dense:
+        qc_args += ["--min-cps", "3.6"]
     proc = subprocess.run(
-        [
-            sys.executable,
-            str(QC_SCRIPT),
-            str(wav_path),
-            "--mode", "raw_ref",
-            "--max-silence", f"{max_silence:.2f}",
-            "--transcript", transcript,
-        ],
+        qc_args,
         capture_output=True,
         text=True,
     )

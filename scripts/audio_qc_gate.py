@@ -296,12 +296,15 @@ def main():
     p.add_argument("--mode", choices=["raw_ref", "prod_clip"], default="raw_ref")
     p.add_argument("--transcript", default="", help="Optional transcript for single-file speech-rate check")
     p.add_argument("--max-silence", type=float, default=None, help="Override max_internal_silence_sec")
+    p.add_argument("--min-cps", type=float, default=None, help="Override min_chars_per_sec for formula-heavy clips")
     p.add_argument("--json-out", default="", help="Optional JSON report output path")
     args = p.parse_args()
 
     overrides = {}
     if args.max_silence is not None:
         overrides["max_internal_silence_sec"] = args.max_silence
+    if args.min_cps is not None:
+        overrides["min_chars_per_sec"] = args.min_cps
 
     results = []
     all_passed = True
