@@ -96,3 +96,14 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Fix commit `a2a5393`: `audio_qc_gate.py` adds `--min-cps`; `ci_generate_tts.py` uses floor 3.6 only when ≥10% of transcript chars are digits/symbols (other QC checks unchanged).
 - Release assets updated: ep2 23,705,099 B (19:15Z), ep3 28,744,436 B (19:21Z), ep4 29,264,213 B (19:23Z), ep5 27,326,510 B (19:26Z).
 - Dispatched ep6 retry as run 49883059898 (in progress). Waiting for it to finish.
+
+## 2026-12-16 19:50 — Ep6 rendered; all Ep2–Ep6 now live on release
+- Run 49883059898 (ep6 chunked) succeeded after the QC fix. Release asset `investment_ep6_mobile.mp4` updated: 24,036,048 B, 762.24s (~12:42), updated 2026-12-16T19:48:41Z.
+- Final release state (release `investment-full-course`):
+  - ep1 22,401,730 B / 702.74s
+  - ep2 23,705,099 B / 722.30s
+  - ep3 28,744,436 B / 885.82s
+  - ep4 29,264,213 B / 923.41s
+  - ep5 27,326,510 B / 835.24s
+  - ep6 24,036,048 B / 762.24s
+- All Ep2–Ep6 use the Full style of Ep1 (word-synced bullets + keyword stickers appearing/disappearing with the spoken word) via `InvestmentAutoEpisode` + decks + `WordStickers`.
