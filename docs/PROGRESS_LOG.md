@@ -66,3 +66,9 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
   2. Second sticker overlapped title text; added `paddingLeft: 126` to scene titles and moved second sticker to x=68.
   3. scene1_intro GoldenRule appeared before bullets 3-4; moved GoldenRule to "أخيراً لماذا يفضل".
 - Bundle test passed; re-pushing and re-rendering preview.
+
+## 2026-12-16 17:45 — Preview v2 ready (fixes verified)
+- Run 49858802976 (commit `2b8e660`) succeeded. Release asset updated: `investment_ep1_preview.mp4` 2,578,418 bytes, 90.05s, 720x900, 30fps, 2.5 MB, updated 2026-12-16T17:29:19Z.
+- Frame check v2: AdIntro title centered (no clip), scene1 bullets enter in order (GoldenRule now after bullets), pencil + graduation stickers sit left of title with no overlap.
+- Preview URL: https://github.com/mngx808/video-factory/releases/download/investment-full-course/investment_ep1_preview.mp4
+- Waiting for user approval on preview before re-rendering full Ep1 and wiring Ep2–Ep6 with the same sync + stickers.
