@@ -307,7 +307,7 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp1New"
         component={InvestmentEp1New}
-        durationInFrames={16200}
+        durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}
         height={900}
