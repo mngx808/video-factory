@@ -58,3 +58,11 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Workflow `batch_investment_course.yml`: added `mode=preview` + input `preview_seconds` (default 90): renders frames 0..fps*seconds, compresses to small MP4 (`<lesson>_preview.mp4`, crf 31, maxrate ~220k) and uploads to release `investment-full-course`; plan creates release for preview too. YAML validated.
 - All keyword phrases verified to exist in their clip scripts; all sticker names verified against catalogs.
 - Next: commit + push to main, dispatch mode=preview episodes=investment_ep1 preview_seconds=90, then share preview MP4 link with user before full Ep1 re-render / Ep2–Ep6 wiring.
+
+## 2026-12-16 17:35 — Preview v1 checked + fixes
+- Preview run 49855978511 succeeded: `investment_ep1_preview.mp4` (90.05s, 720x900, 30fps, 2.5 MB) on release `investment-full-course`.
+- Frame check (ffmpeg stills at 1/6/12/20/30/40/50/60/70/80/88s): word-synced entrances work (bullets, steps, exam tip appear one by one at their keywords), stickers appear (lightbulb, books, pencil, graduation). Two issues found:
+  1. AdIntro title clipped at top (absolute child inside Enter wrapper with transform). Fixed layout in `InvestmentStyleBaseFull.jsx` AdIntro.
+  2. Second sticker overlapped title text; added `paddingLeft: 126` to scene titles and moved second sticker to x=68.
+  3. scene1_intro GoldenRule appeared before bullets 3-4; moved GoldenRule to "أخيراً لماذا يفضل".
+- Bundle test passed; re-pushing and re-rendering preview.

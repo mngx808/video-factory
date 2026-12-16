@@ -287,12 +287,14 @@ const AdIntro = ({ f, t, dur = 120, audio, sfx, audioVolume = 1, sfxVolume = 1, 
       {beatFrames.map((bf, i) => (
         <div key={bf} style={{ position: "absolute", inset: 0, background: `linear-gradient(135deg, ${cyc[(seed + i) % 6]}AA, ${cyc[(seed + i + 3) % 6]}55)`, opacity: pop(f, bf + i * 2, FPS, 32, 380) * pop(f, bf + 10 + i * 2, FPS, 32, 380) }} />
       ))}
-      <Enter f={f} at={0} y={40} scale={0.9}>
-        <div dir="rtl" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", padding: 40 }}>
-          <div style={{ fontFamily: AR, fontSize: 48, fontWeight: 900, color: t.ink, marginBottom: 18, letterSpacing: -1, textShadow: `0 6px 32px ${cyc[0]}88` }}>مختبر الاستثمار</div>
-          <div style={{ fontFamily: AR, fontSize: 26, fontWeight: 700, color: t.sub, letterSpacing: 0.5 }}>أسلوب الشرح الجديد · الحركة · اللون · الصوت</div>
-        </div>
-      </Enter>
+      <div dir="rtl" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", padding: 40 }}>
+        <Enter f={f} at={0} y={40} scale={0.9}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div style={{ fontFamily: AR, fontSize: 48, fontWeight: 900, color: t.ink, marginBottom: 18, letterSpacing: -1, textShadow: `0 6px 32px ${cyc[0]}88` }}>مختبر الاستثمار</div>
+            <div style={{ fontFamily: AR, fontSize: 26, fontWeight: 700, color: t.sub, letterSpacing: 0.5 }}>أسلوب الشرح الجديد · الحركة · اللون · الصوت</div>
+          </div>
+        </Enter>
+      </div>
     </AbsoluteFill>
   );
 };

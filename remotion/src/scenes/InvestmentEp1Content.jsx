@@ -17,55 +17,55 @@ const wrap = { display: "flex", flexDirection: "column", gap: 22, alignItems: "c
 export const EP1_STICKERS = {
   scene1_intro: [
     { name: "lightbulb", phrase: "هدفنا في هذه السلسلة", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { name: "books", phrase: "أربع ركائز يقوم عليها", x: 62, y: -6, size: 54, rotateDeg: 6 },
+    { name: "books", phrase: "أربع ركائز يقوم عليها", x: 68, y: -6, size: 54, rotateDeg: 6 },
   ],
   scene1_methodology: [
     { name: "pencil", phrase: "لنبدأ بالمنهجية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "graduation", phrase: "الخطوة الرابعة", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "graduation", phrase: "الخطوة الرابعة", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene1_four_pillars: [
     { name: "money_wings", phrase: "أربع ركائز أساسية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "money_bag", phrase: "الركيزة الرابعة", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "money_bag", phrase: "الركيزة الرابعة", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene2_income_definition: [
     { name: "money_face", phrase: "راتبك الشهري", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { name: "coin", phrase: "المعادلة الأساسية", x: 64, y: -6, size: 52, rotateDeg: 5 },
+    { name: "coin", phrase: "المعادلة الأساسية", x: 68, y: -6, size: 52, rotateDeg: 5 },
   ],
   scene2_consumption_behavior: [
     { name: "chart_up", phrase: "علاقة طردية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { name: "cross_mark", phrase: "الإجابة القاطعة", x: 66, y: -6, size: 48, rotateDeg: 5 },
+    { name: "cross_mark", phrase: "الإجابة القاطعة", x: 68, y: -6, size: 48, rotateDeg: 5 },
   ],
   scene2_surplus_formula: [
     { name: "coin", phrase: "قانون فائض الدخل", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "receipt", phrase: "احفظ المعادلة", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "receipt", phrase: "احفظ المعادلة", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene2_surplus_importance: [
     { name: "warning", phrase: "لماذا الفائض مهم", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "shield", phrase: "بدون فائض دخل", x: 64, y: -6, size: 48, rotateDeg: 5 },
+    { kind: "regular", name: "shield", phrase: "بدون فائض دخل", x: 68, y: -6, size: 48, rotateDeg: 5 },
   ],
   scene3_saving_vs_investing_concept: [
     { name: "balance_scale", phrase: "ادخار أم استثمار", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "umbrella", phrase: "احتياطي أمان", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "umbrella", phrase: "احتياطي أمان", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene3_saving_vs_investing_dimensions: [
     { kind: "regular", name: "abacus", phrase: "ثمانية أوجه", x: -8, y: -16, size: 70, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { name: "check_mark", phrase: "قرار الامتحان:", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { name: "check_mark", phrase: "قرار الامتحان:", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene4_golden_rule: [
     { name: "target", phrase: "الهدف والمدة الزمنية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "calendar", phrase: "مثال أول", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "calendar", phrase: "مثال أول", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene4_decision_examples: [
     { name: "thinking", phrase: "لنطبّق القاعدة", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "compass", phrase: "اسأل نفسك", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "compass", phrase: "اسأل نفسك", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
   scene5_financial_vs_physical_assets: [
     { kind: "regular", name: "classical_building", phrase: "أصول مادية ملموسة", x: -8, y: -16, size: 70, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { name: "chart_up", phrase: "أربع مزايا عملية", x: 64, y: -6, size: 52, rotateDeg: 5 },
+    { name: "chart_up", phrase: "أربع مزايا عملية", x: 68, y: -6, size: 52, rotateDeg: 5 },
   ],
   scene5_asset_advantages_detail: [
     { name: "magnifying_glass", phrase: "دعنا نغوص", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
-    { kind: "regular", name: "graduation", phrase: "القلب النابض", x: 64, y: -6, size: 50, rotateDeg: 5 },
+    { kind: "regular", name: "graduation", phrase: "القلب النابض", x: 68, y: -6, size: 50, rotateDeg: 5 },
   ],
 };
 
@@ -73,7 +73,7 @@ const Scene1Intro = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="المدخل: خريطة الحلقة الأولى" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="المدخل: خريطة الحلقة الأولى" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <BulletList
         items={[
           "هدفنا: فهم عميق من الجذور وليس حفظاً مؤقتاً",
@@ -92,7 +92,7 @@ const Scene1Intro = ({ f, theme }) => {
       />
       <GoldenRule
         content="افهم الفكرة، ثم القانون، ثم حل المسائل رقماً برقماً، ثم تريكة الامتحان."
-        f={f} at={at("أولاً فهم الفكرة")}
+        f={f} at={at("أخيراً لماذا يفضل")}
         accent={theme.accent}
       />
     </div>
@@ -103,7 +103,7 @@ const Scene1Methodology = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="المنهجية: أربع خطوات ثابتة" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="المنهجية: أربع خطوات ثابتة" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <TimelineStep
         step="1"
         title="فهم الفكرة بمثال حياتي"
@@ -150,7 +150,7 @@ const Scene1FourPillars = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="الركائز الأربع للاستثمار" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="الركائز الأربع للاستثمار" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <ComparisonTable
         headers={["الركيزة", "التعريف", "الرمز", "الدور"]}
         rows={[
@@ -185,7 +185,7 @@ const Scene2IncomeDefinition = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="تعريف الدخل: مثال الراتب" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="تعريف الدخل: مثال الراتب" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <HighlightNumber
         label="مثال عملي: راتب شهري"
         value="10,000"
@@ -221,7 +221,7 @@ const Scene2ConsumptionBehavior = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="سلوك الاستهلاك: التريكة الأساسية" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="سلوك الاستهلاك: التريكة الأساسية" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <TrapAlert
         title="علاقة طردية لكن بسرعات مختلفة"
         content="كلما زاد الدخل زاد الاستهلاك، لكن الاستهلاك لا يزيد بنفس سرعة زيادة الدخل. بعد حد الكفاية يهدأ معدل نمو الاستهلاك."
@@ -254,7 +254,7 @@ const Scene2SurplusFormula = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="قانون فائض الدخل" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="قانون فائض الدخل" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <FormulaBox formula="فائض الدخل = الدخل − إجمالي النفقات والالتزامات" f={f} at={at("قانون فائض الدخل")} />
       <HighlightNumber label="الدخل" value="10,000" unit="جنيه" f={f} at={at("بالتطبيق على مثالنا")} accent={theme.accent} />
       <HighlightNumber label="إجمالي النفقات" value="7,000" unit="جنيه" f={f} at={at("إجمالي النفقات والالتزامات", 0, { occurrence: 1 })} accent={theme.alt} />
@@ -274,7 +274,7 @@ const Scene2SurplusImportance = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="لماذا الفائض مهم؟" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="لماذا الفائض مهم؟" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <TrapAlert
         title="بدون فائض لا يوجد ادخار ولا استثمار"
         content="الفائض هو الفجوة بين ما تكسبه وما تنفقه بالضرورة."
@@ -311,7 +311,7 @@ const Scene3SavingVsInvestingConcept = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="ادخار أم استثمار؟ الفرق الجوهري" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="ادخار أم استثمار؟ الفرق الجوهري" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <TwoColumn
         left="الادخار: احتفاظ بجزء من الدخل وعدم إنفاقه للاحتفاظ بقيمته مستقبلاً. الهدف: احتياطي أمان للطوارئ والأهداف القريبة."
         right="الاستثمار: توظيف الأموال وتشغيلها في أصول مالية أو مشروعات إنتاجية لزيادة رأس المال وتنميته. الهدف: بناء ثروة طويلة الأجل."
@@ -333,7 +333,7 @@ const Scene3Dimensions = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="الأوجه الثمانية للفرق" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="الأوجه الثمانية للفرق" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <ComparisonTable
         headers={["الوجه", "الادخار", "الاستثمار", "مفتاح الامتحان"]}
         rows={[
@@ -368,7 +368,7 @@ const Scene4GoldenRule = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="القاعدة الذهبية: الهدف والمدة" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="القاعدة الذهبية: الهدف والمدة" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <GoldenRule
         content="قرارك المالي يحدده الهدف والمدة الزمنية: طوارئ أو احتياج ≤ 3 سنوات = ادخار. بناء ثروة > 3 سنوات = استثمار."
         f={f}
@@ -401,7 +401,7 @@ const Scene4DecisionExamples = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="حالات امتحانية شائعة" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="حالات امتحانية شائعة" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <ComparisonTable
         headers={["الحالة", "القرار", "السبب"]}
         rows={[
@@ -435,7 +435,7 @@ const Scene5FinancialVsPhysical = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="أصول مالية vs أصول مادية" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="أصول مالية vs أصول مادية" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <TwoColumn
         left="أصول مادية ملموسة: عقارات، شقق، أراضي، آلات."
         right="أصول مالية: أسهم، سندات، أذون خزانة."
@@ -475,7 +475,7 @@ const Scene5AssetAdvantagesDetail = ({ f, theme }) => {
   const { at } = useSync();
   return (
     <div dir="rtl" style={wrap}>
-      <SceneTitle text="تفصيل المزايا الأربع للامتحان" f={f} at={4} style={{ color: theme.ink }} />
+      <SceneTitle text="تفصيل المزايا الأربع للامتحان" f={f} at={4} style={{ color: theme.ink, paddingLeft: 126 }} />
       <BulletList
         items={[
           "التجزئة: الأصل المالي قابل للقسمة لوحدات صغيرة جداً، والمادي لا يتجزأ.",
@@ -575,7 +575,7 @@ export const Ep1QuizDeck = ({ f, theme, quiz }) => {
   if (f < introFrames) {
     return (
       <div dir="rtl" style={{ ...wrap, justifyContent: "center", minHeight: 640 }}>
-        <SceneTitle text="اختبر فهمك: 5 أسئلة سريعة" f={f} at={0} style={{ color: theme.ink }} />
+        <SceneTitle text="اختبر فهمك: 5 أسئلة سريعة" f={f} at={0} style={{ color: theme.ink, paddingLeft: 126 }} />
         <Pill color={theme.bg} bg={theme.accent} style={{ fontSize: 20, padding: "10px 22px" }}>
           <Num>4</Num> ثوانٍ لكل سؤال
         </Pill>
@@ -707,7 +707,7 @@ export const Ep1QuizDeck = ({ f, theme, quiz }) => {
 
 export const Ep1QuizOutro = ({ f, theme, quiz }) => (
   <div dir="rtl" style={wrap}>
-    <SceneTitle text="أحسنت! انتهى الفصل الأول" f={f} at={0} style={{ color: theme.ink }} />
+    <SceneTitle text="أحسنت! انتهى الفصل الأول" f={f} at={0} style={{ color: theme.ink, paddingLeft: 126 }} />
     <GoldenRule
       content="نلتقي في الحلقة الثانية: الأسواق المالية، أدواتها، وكفاءتها!"
       f={f}
