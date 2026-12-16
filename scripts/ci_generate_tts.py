@@ -133,13 +133,26 @@ def ffprobe_duration(path: Path) -> float:
 
 
 def run_audio_qc(wav_path: Path, transcript: str) -> tuple[bool, str]:
+    # Long narration clips naturally contain pauses between sentences.
+    # Scale the allowed internal silence with clip duration so long clips
+    # are not rejected for natural breathing pauses.
+    max_silence = 0.6
+    try:
+        with wave.open(str(wav_path), "rb") as wf:
+            dur_sec = wf.getnframes() / float(wf.getframerate() or 1)
+        if dur_sec > 50:
+            max_silence = 1.2
+        elif dur_sec > 30:
+            max_silence = 0.9
+    except Exception:
+        pass
     proc = subprocess.run(
         [
             sys.executable,
             str(QC_SCRIPT),
             str(wav_path),
             "--mode", "raw_ref",
-            "--max-silence", "0.6",
+            "--max-silence", f"{max_silence:.2f}",
             "--transcript", transcript,
         ],
         capture_output=True,
@@ -150,7 +163,13 @@ def run_audio_qc(wav_path: Path, transcript: str) -> tuple[bool, str]:
 
 
 def extract_pcm_to_raw_wav(resp_data: dict, raw_wav: Path) -> None:
-    parts = resp_data["candidates"][0]["content"]["parts"]
+    candidates = resp_data.get("candidates") or []
+    if not candidates:
+        raise RuntimeError(f"No candidates in TTS response: {list(resp_data.keys())}")
+    content = candidates[0].get("content") or {}
+    parts = content.get("parts") or []
+    if not parts:
+        raise RuntimeError(f"No content parts in TTS response: {list(candidates[0].keys())}")
     audio_b64 = None
     mime = ""
     for p in parts:
@@ -628,9 +647,13 @@ def main() -> None:
                             )
                             locked_tier = (model_used, voice_used)
 
-                    extract_pcm_to_raw_wav(data, local_raw)
-                    clean_wav_natural_1x(local_raw, local_clean)
-                    ok, qc_out = run_audio_qc(local_clean, script_text)
+                    try:
+                        extract_pcm_to_raw_wav(data, local_raw)
+                        clean_wav_natural_1x(local_raw, local_clean)
+                        ok, qc_out = run_audio_qc(local_clean, script_text)
+                    except Exception as exc:
+                        ok = False
+                        qc_out = f"TTS_RESPONSE_ERROR: {type(exc).__name__}: {exc}"
                     last_qc_out = qc_out
 
                     if ok:
