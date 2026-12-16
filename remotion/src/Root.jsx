@@ -26,6 +26,13 @@ import { InvestmentEp3Light } from "./scenes/InvestmentEp3Light";
 import { InvestmentEp4Light } from "./scenes/InvestmentEp4Light";
 import { InvestmentEp5Light } from "./scenes/InvestmentEp5Light";
 import { InvestmentEp6Light } from "./scenes/InvestmentEp6Light";
+import { InvestmentStyleDemo } from "./scenes/InvestmentStyleDemo";
+import { InvestmentEp1New } from "./scenes/InvestmentEp1New";
+import { InvestmentEp2New } from "./scenes/InvestmentEp2New";
+import { InvestmentEp3New } from "./scenes/InvestmentEp3New";
+import { InvestmentEp4New } from "./scenes/InvestmentEp4New";
+import { InvestmentEp5New } from "./scenes/InvestmentEp5New";
+import { InvestmentEp6New } from "./scenes/InvestmentEp6New";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -288,6 +295,62 @@ export const RemotionRoot = () => {
         fps={timings.fps || 30}
         width={timings.width || 720}
         height={timings.height || 900}
+      />
+      <Composition
+        id="InvestmentStyleDemo"
+        component={InvestmentStyleDemo}
+        durationInFrames={3600}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="InvestmentEp1New"
+        component={InvestmentEp1New}
+        durationInFrames={16200}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="InvestmentEp2New"
+        component={InvestmentEp2New}
+        durationInFrames={16200}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="InvestmentEp3New"
+        component={InvestmentEp3New}
+        durationInFrames={16200}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="InvestmentEp4New"
+        component={InvestmentEp4New}
+        durationInFrames={16200}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="InvestmentEp5New"
+        component={InvestmentEp5New}
+        durationInFrames={16200}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="InvestmentEp6New"
+        component={InvestmentEp6New}
+        durationInFrames={16200}
+        fps={30}
+        width={720}
+        height={900}
       />
     </>
   );
