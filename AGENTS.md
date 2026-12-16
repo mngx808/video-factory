@@ -27,6 +27,15 @@ Read this file first. Read other docs ONLY when the task needs them.
 6. **Heavy work runs in GitHub Actions only.** `npm install` and Chromium rendering
    never run locally (Termux). Dispatch `render_video.yml` / `batch_render_9.yml`.
 
+## Progress logging (all projects)
+
+7. **Progress log every 15 minutes.** Write a short progress comment to the user
+   (done / in progress / next / blockers) and append a timestamped entry to
+   `docs/PROGRESS_LOG.md` (done items, changed files, push/commit status, render
+   status, next step). Append before and after every long or risky step (CI
+   dispatch, big renders, large edits) so an interruption is always understandable.
+   On resume, read `docs/PROGRESS_LOG.md` first. Never put secrets in the log.
+
 ## Skills index (`.agents/skills/`)
 
 | Skill | Read when |
