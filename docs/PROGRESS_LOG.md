@@ -119,3 +119,7 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 ## 2026-12-16 21:05 — Preview v3 (ep2) checked; starting full Ep2–Ep6 re-render
 - Preview run 49902129377 (ep2, 120s) succeeded. Frame check (`frames3/f_10..f_68`): stickers are big (Lottie ~104px / SVG ~92px) directly under the bullet card, centered under the spoken word, which is highlighted in accent while the sticker is visible; slot pushes following bullets down smoothly; 7-bullet scene still fits above the footer; no side-margin stickers.
 - Next: full chunked re-render of ep2–ep6 to release `investment-full-course`. Ep1 keeps its existing title-corner stickers (not changed).
+
+## 2026-12-16 21:22 — In progress: Ep2–Ep6 chunked re-render (sticker v3)
+- Run 49903527388 dispatched (mode=chunked, ep2–ep6, crf 20, concurrency 2). All 5 episode jobs are in the chunked render/concat/compress step.
+- Waiting for completion, then will verify release asset sizes/durations.
