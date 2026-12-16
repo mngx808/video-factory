@@ -15,3 +15,10 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Known gap before a CI render of Ep1: `InvestmentEp1New.jsx` still plays the OLD audio names (`audio/scene1..5.wav`, quiz files) with hard-coded durations. CI TTS from the new `lessons/investment_ep1.json` generates new clip WAVs (`scene1_intro.wav`, `scene1_methodology.wav`, ...). The component must read timings/clip ids (like `InvestmentEp1Light.jsx`) before rendering, otherwise audio is missing/mismatched.
 - Ep2–Ep6 New components are skeleton layout only (no rich content components yet).
 - Next: wire Ep1New to the new clip ids + timings, push remaining files via GitHub integration (or a working git credential), then dispatch `batch_investment_course.yml` (episodes=investment_ep1, mode=chunked) and verify the release asset.
+
+## 2026-12-16 14:38 — Rule saved
+- Saved global rule: account skill `progress-logging-rule` + updated skill `investment-video-style` (Progress Logging section).
+- Repo `AGENTS.md` updated with rule 7 (progress log every 15 minutes) and pushed to main (`65691009`).
+- `docs/PROGRESS_LOG.md` added to main (`752294e2`).
+- Git push still fails (token invalid). Remaining local files not yet on main; CI render not started.
+- Next: same as above — fix Ep1New audio wiring, push remaining JSX/lesson files, then dispatch TTS/render for ep1.
