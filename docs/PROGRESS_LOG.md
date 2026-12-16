@@ -46,3 +46,15 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 ## 2026-12-16 16:45 — Ep1 done
 - Run 49842119097 succeeded. Release `investment-full-course` has `investment_ep1_mobile.mp4` (20.5 MB, 720x900, 702.74s, 21080 frames, 3 chunks).
 - Next: wire Ep2–Ep6 content components + timings the same way as Ep1, then render each episode.
+
+## 2026-12-16 17:20 — Animated stickers + word-synced entrance + preview cut
+- User feedback: ep1 performance OK but elements appeared all at once, entrance not tied to speech; wants animated elements/stickers (from project or downloaded) and a 1–2 min preview cut of the first content, small file, shown first.
+- Added `remotion/src/lib/wordSync.jsx`: `SyncProvider` + `useSync().at(keyword, fallback)` maps an Arabic keyword position in the clip script to a frame inside the clip duration (char-ratio to speech duration, 16-frame pad, 0.25s lead). No word-timestamp API needed; deterministic in CI.
+- Added `remotion/src/lib/StickerSync.jsx`: `StickerLayer` + `RegularSticker` (spring pop, tilt, idle bob). Supports existing 177 Noto Lottie stickers (`AnimatedSticker`) and new regular SVG stickers (Twemoji, 20 finance/education icons in `remotion/public/stickers/regular/` + `catalog.json`, reproducibility script `scripts/fetch_extra_stickers.py`).
+- Added 2 stickers per scene in `EP1_STICKERS` (13 scenes), each entering at its keyword with optional soft sticker-slap SFX.
+- `InvestmentEp1Content.jsx`: all 13 scene components now use `useSync()`; every card/row/bullet exam tip enters at its own narration keyword (tables support `rowAts`, bullets accept array `at`).
+- `SlideContent.jsx`: `ComparisonTable` now uses `headers.length` columns (fixes 3-column tables rendered in 4-grid) and supports `rowAts`; `BulletList` accepts array `at`.
+- `InvestmentEp1New.jsx`: imports `lessons/investment_ep1.json` clip texts, wraps each scene in `SyncProvider` + renders `StickerLayer`. Bundle test passed locally (`npx remotion bundle` exit 0).
+- Workflow `batch_investment_course.yml`: added `mode=preview` + input `preview_seconds` (default 90): renders frames 0..fps*seconds, compresses to small MP4 (`<lesson>_preview.mp4`, crf 31, maxrate ~220k) and uploads to release `investment-full-course`; plan creates release for preview too. YAML validated.
+- All keyword phrases verified to exist in their clip scripts; all sticker names verified against catalogs.
+- Next: commit + push to main, dispatch mode=preview episodes=investment_ep1 preview_seconds=90, then share preview MP4 link with user before full Ep1 re-render / Ep2–Ep6 wiring.

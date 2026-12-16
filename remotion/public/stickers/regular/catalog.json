@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)",
+  "totalStickers": 20,
+  "stickers": [
+    {
+      "id": "bank",
+      "file": "regular/bank.svg",
+      "codepoint": "1f3e6",
+      "arabicHint": "بنك / مؤسسة مالية",
+      "bytes": 878,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "money_bag",
+      "file": "regular/money_bag.svg",
+      "codepoint": "1f4b0",
+      "arabicHint": "كيس نقود / ادخار",
+      "bytes": 1314,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "credit_card",
+      "file": "regular/credit_card.svg",
+      "codepoint": "1f4b3",
+      "arabicHint": "بطاقة / دفع",
+      "bytes": 1017,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "calendar",
+      "file": "regular/calendar.svg",
+      "codepoint": "1f4c6",
+      "arabicHint": "مدة زمنية / جدول",
+      "bytes": 1985,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "key",
+      "file": "regular/key.svg",
+      "codepoint": "1f511",
+      "arabicHint": "مفتاح القرار",
+      "bytes": 684,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "shield",
+      "file": "regular/shield.svg",
+      "codepoint": "1f6e1",
+      "arabicHint": "حماية وأمان",
+      "bytes": 433,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "receipt",
+      "file": "regular/receipt.svg",
+      "codepoint": "1f9fe",
+      "arabicHint": "نفقات وفاتورة",
+      "bytes": 704,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "abacus",
+      "file": "regular/abacus.svg",
+      "codepoint": "1f9ee",
+      "arabicHint": "حساب وأرقام",
+      "bytes": 2745,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "mobile_phone",
+      "file": "regular/mobile_phone.svg",
+      "codepoint": "1f4f1",
+      "arabicHint": "تطبيق وسيولة سريعة",
+      "bytes": 184,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "banknote",
+      "file": "regular/banknote.svg",
+      "codepoint": "1f4b5",
+      "arabicHint": "دخل ونقود",
+      "bytes": 1163,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "briefcase",
+      "file": "regular/briefcase.svg",
+      "codepoint": "1f4bc",
+      "arabicHint": "عمل ووظيفة",
+      "bytes": 651,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "classical_building",
+      "file": "regular/classical_building.svg",
+      "codepoint": "1f3db",
+      "arabicHint": "أصل مادي / عقار",
+      "bytes": 1490,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "stopwatch",
+      "file": "regular/stopwatch.svg",
+      "codepoint": "23f1",
+      "arabicHint": "سرعة ووقت",
+      "bytes": 1128,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "umbrella",
+      "file": "regular/umbrella.svg",
+      "codepoint": "2602",
+      "arabicHint": "احتياطي أمان",
+      "bytes": 575,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "compass",
+      "file": "regular/compass.svg",
+      "codepoint": "1f9ed",
+      "arabicHint": "قرار واتجاه",
+      "bytes": 636,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "money_mouth",
+      "file": "regular/money_mouth.svg",
+      "codepoint": "1f911",
+      "arabicHint": "أرباح وعائد",
+      "bytes": 2186,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "handshake",
+      "file": "regular/handshake.svg",
+      "codepoint": "1f91d",
+      "arabicHint": "تعاملات مالية",
+      "bytes": 2982,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "balance",
+      "file": "regular/balance.svg",
+      "codepoint": "2696",
+      "arabicHint": "مقارنة وتوازن",
+      "bytes": 1447,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "chart_increasing",
+      "file": "regular/chart_increasing.svg",
+      "codepoint": "1f4c8",
+      "arabicHint": "نمو وارتفاع",
+      "bytes": 993,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    },
+    {
+      "id": "graduation",
+      "file": "regular/graduation.svg",
+      "codepoint": "1f393",
+      "arabicHint": "تعلّم وامتحان",
+      "bytes": 958,
+      "license": "CC-BY 4.0 (Twemoji, jdecked/twemoji)"
+    }
+  ]
+}

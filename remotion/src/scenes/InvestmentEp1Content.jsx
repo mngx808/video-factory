@@ -4,6 +4,7 @@ import {
   Num, Pill, Enter, Words, SceneTitle,
   W, H, FPS, AR, MONO, clamp, lerp, pop, cycleFor
 } from "../lib/InvestmentStyleBaseFull";
+import { useSync } from "../lib/wordSync";
 import {
   FormulaBox, NumberStep, RuleBox, ComparisonTable, BulletList,
   HighlightNumber, TwoColumn, TimelineStep, TrapAlert, GoldenRule, ExamTip
@@ -11,360 +12,503 @@ import {
 
 const wrap = { display: "flex", flexDirection: "column", gap: 22, alignItems: "center" };
 
-const Scene1Intro = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="المدخل: خريطة الحلقة الأولى" f={f} at={0} style={{ color: theme.ink }} />
-    <BulletList
-      items={[
-        "هدفنا: فهم عميق من الجذور وليس حفظاً مؤقتاً",
-        "أربع خطوات ثابتة في كل حلقة",
-        "أربع ركائز: الدخل، الاستهلاك، الادخار، الاستثمار",
-        "القاعدة الذهبية للقرار المالي + لماذا الأصول المالية؟"
-      ]}
-      f={f} at={15}
-      accent={theme.accent}
-    />
-    <GoldenRule
-      content="افهم الفكرة، ثم القانون، ثم حل المسائل رقماً برقماً، ثم تريكة الامتحان."
-      f={f} at={55}
-      accent={theme.accent}
-    />
-  </div>
-);
+// Animated (Lottie) and regular (SVG) stickers per scene.
+// Each sticker enters when its keyword is spoken in the narration.
+export const EP1_STICKERS = {
+  scene1_intro: [
+    { name: "lightbulb", phrase: "هدفنا في هذه السلسلة", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { name: "books", phrase: "أربع ركائز يقوم عليها", x: 62, y: -6, size: 54, rotateDeg: 6 },
+  ],
+  scene1_methodology: [
+    { name: "pencil", phrase: "لنبدأ بالمنهجية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "graduation", phrase: "الخطوة الرابعة", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene1_four_pillars: [
+    { name: "money_wings", phrase: "أربع ركائز أساسية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "money_bag", phrase: "الركيزة الرابعة", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene2_income_definition: [
+    { name: "money_face", phrase: "راتبك الشهري", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { name: "coin", phrase: "المعادلة الأساسية", x: 64, y: -6, size: 52, rotateDeg: 5 },
+  ],
+  scene2_consumption_behavior: [
+    { name: "chart_up", phrase: "علاقة طردية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { name: "cross_mark", phrase: "الإجابة القاطعة", x: 66, y: -6, size: 48, rotateDeg: 5 },
+  ],
+  scene2_surplus_formula: [
+    { name: "coin", phrase: "قانون فائض الدخل", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "receipt", phrase: "احفظ المعادلة", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene2_surplus_importance: [
+    { name: "warning", phrase: "لماذا الفائض مهم", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "shield", phrase: "بدون فائض دخل", x: 64, y: -6, size: 48, rotateDeg: 5 },
+  ],
+  scene3_saving_vs_investing_concept: [
+    { name: "balance_scale", phrase: "ادخار أم استثمار", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "umbrella", phrase: "احتياطي أمان", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene3_saving_vs_investing_dimensions: [
+    { kind: "regular", name: "abacus", phrase: "ثمانية أوجه", x: -8, y: -16, size: 70, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { name: "check_mark", phrase: "قرار الامتحان:", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene4_golden_rule: [
+    { name: "target", phrase: "الهدف والمدة الزمنية", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "calendar", phrase: "مثال أول", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene4_decision_examples: [
+    { name: "thinking", phrase: "لنطبّق القاعدة", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "compass", phrase: "اسأل نفسك", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+  scene5_financial_vs_physical_assets: [
+    { kind: "regular", name: "classical_building", phrase: "أصول مادية ملموسة", x: -8, y: -16, size: 70, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { name: "chart_up", phrase: "أربع مزايا عملية", x: 64, y: -6, size: 52, rotateDeg: 5 },
+  ],
+  scene5_asset_advantages_detail: [
+    { name: "magnifying_glass", phrase: "دعنا نغوص", x: -8, y: -16, size: 76, rotateDeg: -8, sfx: "sfx/sticker_slap.mp3" },
+    { kind: "regular", name: "graduation", phrase: "القلب النابض", x: 64, y: -6, size: 50, rotateDeg: 5 },
+  ],
+};
 
-const Scene1Methodology = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="المنهجية: أربع خطوات ثابتة" f={f} at={0} style={{ color: theme.ink }} />
-    <TimelineStep
-      step="1"
-      title="فهم الفكرة بمثال حياتي"
-      desc="نبدأ بمثال واقعي واضح من حياتنا اليومية."
-      f={f} at={10}
-      accent={theme.accent}
-      totalSteps={4}
-    />
-    <TimelineStep
-      step="2"
-      title="القانون لفظياً وبالرموز"
-      desc="نكتب القانون بالعربي ثم بالرموز الرياضية المعتمدة في المحاضرة."
-      f={f} at={30}
-      accent={theme.accent}
-      totalSteps={4}
-    />
-    <TimelineStep
-      step="3"
-      title="حل المسائل رقماً برقماً"
-      desc="مسائل السكاشن والامتحان دون أي اختصار، وكل كسر على حدة."
-      f={f} at={55}
-      accent={theme.accent}
-      totalSteps={4}
-    />
-    <TimelineStep
-      step="4"
-      title="تريكة أو قاعدة ذهبية"
-      desc="قاعدة تنفعك في الصح والخطأ والاختيار من متعدد."
-      f={f} at={80}
-      accent={theme.accent}
-      totalSteps={4}
-    />
-    <ExamTip
-      title="لماذا هذه المنهجية؟"
-      content="تضمن الدرجة الكاملة في السؤال العملي والنظري معاً."
-      f={f} at={105}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene1Intro = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="المدخل: خريطة الحلقة الأولى" f={f} at={4} style={{ color: theme.ink }} />
+      <BulletList
+        items={[
+          "هدفنا: فهم عميق من الجذور وليس حفظاً مؤقتاً",
+          "أربع خطوات ثابتة في كل حلقة",
+          "أربع ركائز: الدخل، الاستهلاك، الادخار، الاستثمار",
+          "القاعدة الذهبية للقرار المالي + لماذا الأصول المالية؟"
+        ]}
+        f={f}
+        at={[
+          at("هدفنا في هذه السلسلة"),
+          at("أربع خطوات ثابتة"),
+          at("أربع ركائز يقوم عليها"),
+          at("القاعدة الذهبية للقرار المالي")
+        ]}
+        accent={theme.accent}
+      />
+      <GoldenRule
+        content="افهم الفكرة، ثم القانون، ثم حل المسائل رقماً برقماً، ثم تريكة الامتحان."
+        f={f} at={at("أولاً فهم الفكرة")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene1FourPillars = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="الركائز الأربع للاستثمار" f={f} at={0} style={{ color: theme.ink }} />
-    <ComparisonTable
-      headers={["الركيزة", "التعريف", "الرمز", "الدور"]}
-      rows={[
-        ["الدخل", "كل الموارد والتدفقات الاقتصادية", "Y", "الأساس"],
-        ["الاستهلاك", "تغطية الاحتياجات اليومية", "C", "الاستخدام الأول"],
-        ["الادخار", "احتفاظ بجزء من الدخل", "S", "الاحتياطي"],
-        ["الاستثمار", "توظيف الأموال لزيادة رأس المال", "I", "التنمية"]
-      ]}
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-    <FormulaBox formula="Y = C + S + I" f={f} at={55} />
-    <RuleBox
-      title="العلاقة الأساسية"
-      content="الدخل يساوي الاستهلاك زائد الادخار زائد الاستثمار. هذه البوابة الضرورية قبل دراسة الأدوات المالية."
-      f={f}
-      at={80}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene1Methodology = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="المنهجية: أربع خطوات ثابتة" f={f} at={4} style={{ color: theme.ink }} />
+      <TimelineStep
+        step="1"
+        title="فهم الفكرة بمثال حياتي"
+        desc="نبدأ بمثال واقعي واضح من حياتنا اليومية."
+        f={f} at={at("الخطوة الأولى")}
+        accent={theme.accent}
+        totalSteps={4}
+      />
+      <TimelineStep
+        step="2"
+        title="القانون لفظياً وبالرموز"
+        desc="نكتب القانون بالعربي ثم بالرموز الرياضية المعتمدة في المحاضرة."
+        f={f} at={at("الخطوة الثانية")}
+        accent={theme.accent}
+        totalSteps={4}
+      />
+      <TimelineStep
+        step="3"
+        title="حل المسائل رقماً برقماً"
+        desc="مسائل السكاشن والامتحان دون أي اختصار، وكل كسر على حدة."
+        f={f} at={at("الخطوة الثالثة")}
+        accent={theme.accent}
+        totalSteps={4}
+      />
+      <TimelineStep
+        step="4"
+        title="تريكة أو قاعدة ذهبية"
+        desc="قاعدة تنفعك في الصح والخطأ والاختيار من متعدد."
+        f={f} at={at("الخطوة الرابعة")}
+        accent={theme.accent}
+        totalSteps={4}
+      />
+      <ExamTip
+        title="لماذا هذه المنهجية؟"
+        content="تضمن الدرجة الكاملة في السؤال العملي والنظري معاً."
+        f={f} at={at("هذه المنهجية")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene2IncomeDefinition = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="تعريف الدخل: مثال الراتب" f={f} at={0} style={{ color: theme.ink }} />
-    <HighlightNumber
-      label="مثال عملي: راتب شهري"
-      value="10,000"
-      unit="جنيه"
-      f={f}
-      at={10}
-      accent={theme.accent}
-    />
-    <RuleBox
-      title="تعريف الدخل"
-      content="كل الموارد والنقود والتدفقات الاقتصادية التي يحصل عليها الفرد أو المنشأة خلال فترة زمنية محددة، من العمل أو النشاط التجاري أو عوائد الاستثمارات السابقة."
-      f={f}
-      at={35}
-      accent={theme.accent}
-    />
-    <NumberStep label="مصادر الدخل:" value="3 رئيسية" f={f} at={65} accent={theme.accent} />
-    <BulletList
-      items={["العمل والوظيفة (راتب، أجر)", "النشاط التجاري والمهني", "عوائد الاستثمارات (أرباح، فوائد، إيجارات)"]}
-      f={f}
-      at={80}
-      accent={theme.accent}
-    />
-    <FormulaBox formula="Y = C + S + I  →  Y = C + فائض الدخل" f={f} at={105} />
-  </div>
-);
+const Scene1FourPillars = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="الركائز الأربع للاستثمار" f={f} at={4} style={{ color: theme.ink }} />
+      <ComparisonTable
+        headers={["الركيزة", "التعريف", "الرمز", "الدور"]}
+        rows={[
+          ["الدخل", "كل الموارد والتدفقات الاقتصادية", "Y", "الأساس"],
+          ["الاستهلاك", "تغطية الاحتياجات اليومية", "C", "الاستخدام الأول"],
+          ["الادخار", "احتفاظ بجزء من الدخل", "S", "الاحتياطي"],
+          ["الاستثمار", "توظيف الأموال لزيادة رأس المال", "I", "التنمية"]
+        ]}
+        f={f}
+        at={at("أربع ركائز أساسية")}
+        rowAts={[
+          at("الركيزة الأولى"),
+          at("الركيزة الثانية"),
+          at("الركيزة الثالثة"),
+          at("الركيزة الرابعة")
+        ]}
+        accent={theme.accent}
+      />
+      <FormulaBox formula="Y = C + S + I" f={f} at={at("العلاقة بينهم")} />
+      <RuleBox
+        title="العلاقة الأساسية"
+        content="الدخل يساوي الاستهلاك زائد الادخار زائد الاستثمار. هذه البوابة الضرورية قبل دراسة الأدوات المالية."
+        f={f}
+        at={at("الدخل يساوي الاستهلاك")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene2ConsumptionBehavior = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="سلوك الاستهلاك: التريكة الأساسية" f={f} at={0} style={{ color: theme.ink }} />
-    <TrapAlert
-      title="علاقة طردية لكن بسرعات مختلفة"
-      content="كلما زاد الدخل زاد الاستهلاك، لكن الاستهلاك لا يزيد بنفس سرعة زيادة الدخل. بعد حد الكفاية يهدأ معدل نمو الاستهلاك."
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-    <ComparisonTable
-      headers={["الدخل", "الاستهلاك", "النسبة", "ملاحظة"]}
-      rows={[
-        ["10,000", "8,000", "80%", "بداية"],
-        ["20,000", "14,000", "70%", "معدل أبطأ"],
-        ["50,000", "25,000", "50%", "حد الكفاية"]
-      ]}
-      f={f}
-      at={45}
-      accent={theme.accent}
-    />
-    <GoldenRule
-      content="في الامتحان: العلاقة طردية لكن المعدل متناقص. الاستهلاك لا يزيد بنفس سرعة زيادة الدخل."
-      f={f}
-      at={85}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene2IncomeDefinition = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="تعريف الدخل: مثال الراتب" f={f} at={4} style={{ color: theme.ink }} />
+      <HighlightNumber
+        label="مثال عملي: راتب شهري"
+        value="10,000"
+        unit="جنيه"
+        f={f}
+        at={at("عشرة آلاف جنيه")}
+        accent={theme.accent}
+      />
+      <RuleBox
+        title="تعريف الدخل"
+        content="كل الموارد والنقود والتدفقات الاقتصادية التي يحصل عليها الفرد أو المنشأة خلال فترة زمنية محددة، من العمل أو النشاط التجاري أو عوائد الاستثمارات السابقة."
+        f={f}
+        at={at("والمقصود بالدخل")}
+        accent={theme.accent}
+      />
+      <NumberStep label="مصادر الدخل:" value="3 رئيسية" f={f} at={at("ثلاثة مسارات")} accent={theme.accent} />
+      <BulletList
+        items={["العمل والوظيفة (راتب، أجر)", "النشاط التجاري والمهني", "عوائد الاستثمارات (أرباح، فوائد، إيجارات)"]}
+        f={f}
+        at={[
+          at("العمل والوظيفة"),
+          at("النشاط التجاري"),
+          at("عوائد الاستثمارات السابقة")
+        ]}
+        accent={theme.accent}
+      />
+      <FormulaBox formula="Y = C + S + I  →  Y = C + فائض الدخل" f={f} at={at("المعادلة الأساسية")} />
+    </div>
+  );
+};
 
-const Scene2SurplusFormula = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="قانون فائض الدخل" f={f} at={0} style={{ color: theme.ink }} />
-    <FormulaBox formula="فائض الدخل = الدخل − إجمالي النفقات والالتزامات" f={f} at={10} />
-    <HighlightNumber label="الدخل" value="10,000" unit="جنيه" f={f} at={35} accent={theme.accent} />
-    <HighlightNumber label="إجمالي النفقات" value="7,000" unit="جنيه" f={f} at={50} accent={theme.alt} />
-    <HighlightNumber label="فائض الدخل (النتيجة)" value="3,000" unit="جنيه" f={f} at={65} accent={theme.accent} />
-    <ExamTip
-      title="في الامتحان"
-      content="احفظ المعادلة: الدخل ناقص النفقات يساوي الفائض. وهذا الفائض هو نقطة انطلاق رحلتك مع الادخار والاستثمار."
-      f={f}
-      at={85}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene2ConsumptionBehavior = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="سلوك الاستهلاك: التريكة الأساسية" f={f} at={4} style={{ color: theme.ink }} />
+      <TrapAlert
+        title="علاقة طردية لكن بسرعات مختلفة"
+        content="كلما زاد الدخل زاد الاستهلاك، لكن الاستهلاك لا يزيد بنفس سرعة زيادة الدخل. بعد حد الكفاية يهدأ معدل نمو الاستهلاك."
+        f={f}
+        at={at("التريكة الأساسية المتكررة")}
+        accent={theme.accent}
+      />
+      <ComparisonTable
+        headers={["الدخل", "الاستهلاك", "النسبة", "ملاحظة"]}
+        rows={[
+          ["10,000", "8,000", "80%", "بداية"],
+          ["20,000", "14,000", "70%", "معدل أبطأ"],
+          ["50,000", "25,000", "50%", "حد الكفاية"]
+        ]}
+        f={f}
+        at={at("لو تضاعف راتبك")}
+        accent={theme.accent}
+      />
+      <GoldenRule
+        content="في الامتحان: العلاقة طردية لكن المعدل متناقص. الاستهلاك لا يزيد بنفس سرعة زيادة الدخل."
+        f={f}
+        at={at("الاستهلاك لا يزيد بنفس سرعة زيادة الدخل")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene2SurplusImportance = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="لماذا الفائض مهم؟" f={f} at={0} style={{ color: theme.ink }} />
-    <TrapAlert
-      title="بدون فائض لا يوجد ادخار ولا استثمار"
-      content="الفائض هو الفجوة بين ما تكسبه وما تنفقه بالضرورة."
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-    <BulletList
-      items={[
-        "تقليل النفقات يزيد الفجوة",
-        "زيادة الدخل تزيد الفجوة",
-        "كلما زادت الفجوة زادت قدرتك على الاستثمار"
-      ]}
-      f={f}
-      at={45}
-      accent={theme.accent}
-    />
-    <ExamTip
-      title="في الامتحان"
-      content="أي مسألة عن فائض الدخل: اكتب القانون أولاً، ثم عوّض بالأرقام خطوة بخطوة."
-      f={f}
-      at={80}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene2SurplusFormula = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="قانون فائض الدخل" f={f} at={4} style={{ color: theme.ink }} />
+      <FormulaBox formula="فائض الدخل = الدخل − إجمالي النفقات والالتزامات" f={f} at={at("قانون فائض الدخل")} />
+      <HighlightNumber label="الدخل" value="10,000" unit="جنيه" f={f} at={at("بالتطبيق على مثالنا")} accent={theme.accent} />
+      <HighlightNumber label="إجمالي النفقات" value="7,000" unit="جنيه" f={f} at={at("إجمالي النفقات والالتزامات", 0, { occurrence: 1 })} accent={theme.alt} />
+      <HighlightNumber label="فائض الدخل (النتيجة)" value="3,000" unit="جنيه" f={f} at={at("هذا المبلغ")} accent={theme.accent} />
+      <ExamTip
+        title="في الامتحان"
+        content="احفظ المعادلة: الدخل ناقص النفقات يساوي الفائض. وهذا الفائض هو نقطة انطلاق رحلتك مع الادخار والاستثمار."
+        f={f}
+        at={at("احفظ المعادلة")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene3SavingVsInvestingConcept = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="ادخار أم استثمار؟ الفرق الجوهري" f={f} at={0} style={{ color: theme.ink }} />
-    <TwoColumn
-      left="الادخار: احتفاظ بجزء من الدخل وعدم إنفاقه للاحتفاظ بقيمته مستقبلاً. الهدف: احتياطي أمان للطوارئ والأهداف القريبة."
-      right="الاستثمار: توظيف الأموال وتشغيلها في أصول مالية أو مشروعات إنتاجية لزيادة رأس المال وتنميته. الهدف: بناء ثروة طويلة الأجل."
-      f={f}
-      at={20}
-      accent={theme.accent}
-    />
-    <GoldenRule
-      content="الادخار يحمي السيولة اليوم، والاستثمار ينمي المال غداً."
-      f={f}
-      at={75}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene2SurplusImportance = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="لماذا الفائض مهم؟" f={f} at={4} style={{ color: theme.ink }} />
+      <TrapAlert
+        title="بدون فائض لا يوجد ادخار ولا استثمار"
+        content="الفائض هو الفجوة بين ما تكسبه وما تنفقه بالضرورة."
+        f={f}
+        at={at("بدون فائض دخل")}
+        accent={theme.accent}
+      />
+      <BulletList
+        items={[
+          "تقليل النفقات يزيد الفجوة",
+          "زيادة الدخل تزيد الفجوة",
+          "كلما زادت الفجوة زادت قدرتك على الاستثمار"
+        ]}
+        f={f}
+        at={[
+          at("تقليل النفقات"),
+          at("زيادة الدخل"),
+          at("زادت قدرتك على الاستثمار")
+        ]}
+        accent={theme.accent}
+      />
+      <ExamTip
+        title="في الامتحان"
+        content="أي مسألة عن فائض الدخل: اكتب القانون أولاً، ثم عوّض بالأرقام خطوة بخطوة."
+        f={f}
+        at={at("في الامتحان")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene3Dimensions = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="الأوجه الثمانية للفرق" f={f} at={0} style={{ color: theme.ink }} />
-    <ComparisonTable
-      headers={["الوجه", "الادخار", "الاستثمار", "مفتاح الامتحان"]}
-      rows={[
-        ["المفهوم", "احتفاظ بالقيمة", "توظيف وتنمية", "احتفاظ vs تشغيل"],
-        ["الهدف", "طوارئ وأهداف قريبة", "ثروة طويلة الأجل", "متى تحتاج المال؟"],
-        ["المدة", "3 شهور - 3 سنوات", "أكثر من 3 سنوات", "≤3 ادخار، >3 استثمار"],
-        ["السيولة", "عالية وسحب فوري", "متفاوتة حسب الأصل", "سيولة فورية = ادخار"],
-        ["المخاطر", "قليلة جداً", "موجودة ومتفاوتة", "أمان = ادخار"],
-        ["العائد", "محدود", "متوقع أعلى", "نمو حقيقي = استثمار"],
-        ["التحوط الزمني", "يحمي السيولة الفورية", "يحمي الثروة عبر السنين", "الوقت يحدد القرار"],
-        ["قرار الامتحان", "طوارئ ≤ 3 سنوات", "ثروة > 3 سنوات", "اسأل: متى أحتاج المال؟"]
-      ]}
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene3SavingVsInvestingConcept = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="ادخار أم استثمار؟ الفرق الجوهري" f={f} at={4} style={{ color: theme.ink }} />
+      <TwoColumn
+        left="الادخار: احتفاظ بجزء من الدخل وعدم إنفاقه للاحتفاظ بقيمته مستقبلاً. الهدف: احتياطي أمان للطوارئ والأهداف القريبة."
+        right="الاستثمار: توظيف الأموال وتشغيلها في أصول مالية أو مشروعات إنتاجية لزيادة رأس المال وتنميته. الهدف: بناء ثروة طويلة الأجل."
+        f={f}
+        at={at("الادخار: احتفاظ بجزء")}
+        accent={theme.accent}
+      />
+      <GoldenRule
+        content="الادخار يحمي السيولة اليوم، والاستثمار ينمي المال غداً."
+        f={f}
+        at={at("الفرق الجوهري")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene4GoldenRule = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="القاعدة الذهبية: الهدف والمدة" f={f} at={0} style={{ color: theme.ink }} />
-    <GoldenRule
-      content="قرارك المالي يحدده الهدف والمدة الزمنية: طوارئ أو احتياج ≤ 3 سنوات = ادخار. بناء ثروة > 3 سنوات = استثمار."
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-    <TimelineStep
-      step="1"
-      title="3,000 جنيه شهرياً لمصاريف دراسية خلال 6 أشهر"
-      desc="مدة قصيرة + سيولة فورية + أمان كامل → ادخار 100%"
-      f={f}
-      at={55}
-      accent={theme.accent}
-      totalSteps={2}
-    />
-    <TimelineStep
-      step="2"
-      title="نفس المبلغ لمشروع بعد 5-10 سنوات"
-      desc="مدة طويلة + تتحمل تقلبات السوق قصيرة الأجل → استثمار"
-      f={f}
-      at={95}
-      accent={theme.accent}
-      totalSteps={2}
-    />
-  </div>
-);
+const Scene3Dimensions = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="الأوجه الثمانية للفرق" f={f} at={4} style={{ color: theme.ink }} />
+      <ComparisonTable
+        headers={["الوجه", "الادخار", "الاستثمار", "مفتاح الامتحان"]}
+        rows={[
+          ["المفهوم", "احتفاظ بالقيمة", "توظيف وتنمية", "احتفاظ vs تشغيل"],
+          ["الهدف", "طوارئ وأهداف قريبة", "ثروة طويلة الأجل", "متى تحتاج المال؟"],
+          ["المدة", "3 شهور - 3 سنوات", "أكثر من 3 سنوات", "≤3 ادخار، >3 استثمار"],
+          ["السيولة", "عالية وسحب فوري", "متفاوتة حسب الأصل", "سيولة فورية = ادخار"],
+          ["المخاطر", "قليلة جداً", "موجودة ومتفاوتة", "أمان = ادخار"],
+          ["العائد", "محدود", "متوقع أعلى", "نمو حقيقي = استثمار"],
+          ["التحوط الزمني", "يحمي السيولة الفورية", "يحمي الثروة عبر السنين", "الوقت يحدد القرار"],
+          ["قرار الامتحان", "طوارئ ≤ 3 سنوات", "ثروة > 3 سنوات", "اسأل: متى أحتاج المال؟"]
+        ]}
+        f={f}
+        at={at("ثمانية أوجه")}
+        rowAts={[
+          at("المفهوم:"),
+          at("الهدف:"),
+          at("المدة:"),
+          at("السيولة:"),
+          at("المخاطر:"),
+          at("العائد:"),
+          at("التحوط الزمني:"),
+          at("قرار الامتحان:")
+        ]}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene4DecisionExamples = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="حالات امتحانية شائعة" f={f} at={0} style={{ color: theme.ink }} />
-    <ComparisonTable
-      headers={["الحالة", "القرار", "السبب"]}
-      rows={[
-        ["شراء سيارة بعد سنة", "ادخار", "مدة قصيرة وهدف قريب"],
-        ["تقاعد مريح بعد 20 سنة", "استثمار", "مدة طويلة ونمو مطلوب"],
-        ["صندوق طوارئ للعائلة", "ادخار", "سيولة فورية وأمان"],
-        ["تعليم الأبناء بعد 10 سنوات", "استثمار", "نمو طويل الأجل"]
-      ]}
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-    <ExamTip
-      title="المفتاح دائماً"
-      content="اسأل نفسك: متى سأحتاج المال؟ وهل أتحمل خسارة مؤقتة؟"
-      f={f}
-      at={70}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene4GoldenRule = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="القاعدة الذهبية: الهدف والمدة" f={f} at={4} style={{ color: theme.ink }} />
+      <GoldenRule
+        content="قرارك المالي يحدده الهدف والمدة الزمنية: طوارئ أو احتياج ≤ 3 سنوات = ادخار. بناء ثروة > 3 سنوات = استثمار."
+        f={f}
+        at={at("الهدف والمدة الزمنية")}
+        accent={theme.accent}
+      />
+      <TimelineStep
+        step="1"
+        title="3,000 جنيه شهرياً لمصاريف دراسية خلال 6 أشهر"
+        desc="مدة قصيرة + سيولة فورية + أمان كامل → ادخار 100%"
+        f={f}
+        at={at("مثال أول")}
+        accent={theme.accent}
+        totalSteps={2}
+      />
+      <TimelineStep
+        step="2"
+        title="نفس المبلغ لمشروع بعد 5-10 سنوات"
+        desc="مدة طويلة + تتحمل تقلبات السوق قصيرة الأجل → استثمار"
+        f={f}
+        at={at("مثال ثاني")}
+        accent={theme.accent}
+        totalSteps={2}
+      />
+    </div>
+  );
+};
 
-const Scene5FinancialVsPhysical = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="أصول مالية vs أصول مادية" f={f} at={0} style={{ color: theme.ink }} />
-    <TwoColumn
-      left="أصول مادية ملموسة: عقارات، شقق، أراضي، آلات."
-      right="أصول مالية: أسهم، سندات، أذون خزانة."
-      f={f}
-      at={10}
-      accent={theme.accent}
-    />
-    <ComparisonTable
-      headers={["الميزة", "المادي (عقار)", "المالي (أسهم/سندات)"]}
-      rows={[
-        ["التجزئة", "لا تتجزأ (لا تبيع غرفة)", "قابل للقسمة لسهم واحد"],
-        ["فترة الاحتفاظ", "سنوات طويلة", "أيام إلى شهور"],
-        ["السيولة", "شهور للعثور على مشترٍ", "بورصة خلال ثوانٍ"],
-        ["المعلومات", "تقديرات وسطاء غير شفافة", "إفصاح إلزامي وأسعار لحظية"]
-      ]}
-      f={f}
-      at={35}
-      accent={theme.accent}
-    />
-    <GoldenRule
-      content="لماذا يتفوق المستثمرون في الأصول المالية؟ أربع مزايا: التجزئة، قصر الفترة، السيولة، المعلومات."
-      f={f}
-      at={85}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene4DecisionExamples = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="حالات امتحانية شائعة" f={f} at={4} style={{ color: theme.ink }} />
+      <ComparisonTable
+        headers={["الحالة", "القرار", "السبب"]}
+        rows={[
+          ["شراء سيارة بعد سنة", "ادخار", "مدة قصيرة وهدف قريب"],
+          ["تقاعد مريح بعد 20 سنة", "استثمار", "مدة طويلة ونمو مطلوب"],
+          ["صندوق طوارئ للعائلة", "ادخار", "سيولة فورية وأمان"],
+          ["تعليم الأبناء بعد 10 سنوات", "استثمار", "نمو طويل الأجل"]
+        ]}
+        f={f}
+        at={at("لنطبّق القاعدة")}
+        rowAts={[
+          at("شراء سيارة"),
+          at("تقاعد مريح"),
+          at("صندوق طوارئ"),
+          at("تعليم الأبناء")
+        ]}
+        accent={theme.accent}
+      />
+      <ExamTip
+        title="المفتاح دائماً"
+        content="اسأل نفسك: متى سأحتاج المال؟ وهل أتحمل خسارة مؤقتة؟"
+        f={f}
+        at={at("اسأل نفسك")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
-const Scene5AssetAdvantagesDetail = ({ f, theme }) => (
-  <div dir="rtl" style={wrap}>
-    <SceneTitle text="تفصيل المزايا الأربع للامتحان" f={f} at={0} style={{ color: theme.ink }} />
-    <BulletList
-      items={[
-        "التجزئة: الأصل المالي قابل للقسمة لوحدات صغيرة جداً، والمادي لا يتجزأ.",
-        "فترة الاحتفاظ: الأسهم بأيام لشهور، والعقارات بسنوات.",
-        "السيولة: البورصة سوق ثانوي منظم فوري، والعقار لا يملك سوقاً منظماً.",
-        "المعلومات: إفصاح إلزامي للشركات المدرجة، والعقار تقديرات وسطاء."
-      ]}
-      f={f}
-      at={15}
-      accent={theme.accent}
-    />
-    <RuleBox
-      title="الخلاصة"
-      content="هذه المزايا الأربع تجعل الأصول المالية القلب النابض للاستثمار الحديث."
-      f={f}
-      at={75}
-      accent={theme.accent}
-    />
-    <ExamTip
-      title="مثال سريع"
-      content="شقة بمليون جنيه لا تبيع غرفة منها، أما السهم فتبيع عشرة أسهم بالضبط."
-      f={f}
-      at={100}
-      accent={theme.accent}
-    />
-  </div>
-);
+const Scene5FinancialVsPhysical = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="أصول مالية vs أصول مادية" f={f} at={4} style={{ color: theme.ink }} />
+      <TwoColumn
+        left="أصول مادية ملموسة: عقارات، شقق، أراضي، آلات."
+        right="أصول مالية: أسهم، سندات، أذون خزانة."
+        f={f}
+        at={at("نوعين من الأصول")}
+        accent={theme.accent}
+      />
+      <ComparisonTable
+        headers={["الميزة", "المادي (عقار)", "المالي (أسهم/سندات)"]}
+        rows={[
+          ["التجزئة", "لا تتجزأ (لا تبيع غرفة)", "قابل للقسمة لسهم واحد"],
+          ["فترة الاحتفاظ", "سنوات طويلة", "أيام إلى شهور"],
+          ["السيولة", "شهور للعثور على مشترٍ", "بورصة خلال ثوانٍ"],
+          ["المعلومات", "تقديرات وسطاء غير شفافة", "إفصاح إلزامي وأسعار لحظية"]
+        ]}
+        f={f}
+        at={at("أربع مزايا عملية")}
+        rowAts={[
+          at("سهولة التجزئة"),
+          at("قصر فترة الاحتفاظ"),
+          at("سرعة السيولة"),
+          at("وفرة المعلومات")
+        ]}
+        accent={theme.accent}
+      />
+      <GoldenRule
+        content="لماذا يتفوق المستثمرون في الأصول المالية؟ أربع مزايا: التجزئة، قصر الفترة، السيولة، المعلومات."
+        f={f}
+        at={at("لماذا يتفوق المستثمرون")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
+
+const Scene5AssetAdvantagesDetail = ({ f, theme }) => {
+  const { at } = useSync();
+  return (
+    <div dir="rtl" style={wrap}>
+      <SceneTitle text="تفصيل المزايا الأربع للامتحان" f={f} at={4} style={{ color: theme.ink }} />
+      <BulletList
+        items={[
+          "التجزئة: الأصل المالي قابل للقسمة لوحدات صغيرة جداً، والمادي لا يتجزأ.",
+          "فترة الاحتفاظ: الأسهم بأيام لشهور، والعقارات بسنوات.",
+          "السيولة: البورصة سوق ثانوي منظم فوري، والعقار لا يملك سوقاً منظماً.",
+          "المعلومات: إفصاح إلزامي للشركات المدرجة، والعقار تقديرات وسطاء."
+        ]}
+        f={f}
+        at={[
+          at("التجزئة: الأصل المالي"),
+          at("فترة الاحتفاظ: الأسهم"),
+          at("السيولة: البورصة"),
+          at("المعلومات: الإفصاح")
+        ]}
+        accent={theme.accent}
+      />
+      <RuleBox
+        title="الخلاصة"
+        content="هذه المزايا الأربع تجعل الأصول المالية القلب النابض للاستثمار الحديث."
+        f={f}
+        at={at("هذه المزايا الأربع")}
+        accent={theme.accent}
+      />
+      <ExamTip
+        title="مثال سريع"
+        content="شقة بمليون جنيه لا تبيع غرفة منها، أما السهم فتبيع عشرة أسهم بالضبط."
+        f={f}
+        at={at("قابل للقسمة")}
+        accent={theme.accent}
+      />
+    </div>
+  );
+};
 
 export const EP1_SCENE_COMPONENTS = {
   scene1_intro: Scene1Intro,

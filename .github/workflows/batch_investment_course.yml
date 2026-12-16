@@ -4,14 +4,20 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Execution stage: tts_only (audio + 16kHz sync pack), still_preview (stills QA), or chunked (full MP4 release)"
+        description: "Execution stage: tts_only (audio + 16kHz sync pack), still_preview (stills QA), preview (short cut MP4), or chunked (full MP4 release)"
         required: true
         type: choice
         default: tts_only
         options:
           - tts_only
           - still_preview
+          - preview
           - chunked
+      preview_seconds:
+        description: "Length in seconds for mode=preview (short cut from frame 0)"
+        required: false
+        type: string
+        default: "90"
       episodes:
         description: "Episodes to run: all or comma-separated IDs (e.g. investment_ep1,investment_ep2)"
         required: true
@@ -135,7 +141,7 @@ jobs:
           print(f"episode_count={len(matrix_entries)}")
           PY
 
-          if [ "$MODE_INPUT" = "chunked" ]; then
+          if [ "$MODE_INPUT" = "chunked" ] || [ "$MODE_INPUT" = "preview" ]; then
             if ! gh release view "$TAG" >/dev/null 2>&1; then
               gh release create "$TAG" \
                 --title "مبادئ الاستثمار — السلسلة الكاملة (6 حلقات)" \
@@ -498,6 +504,45 @@ jobs:
             remotion/src/timings.json
           retention-days: 7
           if-no-files-found: error
+
+      - name: Render short preview cut & publish small MP4 (preview)
+        if: inputs.mode == 'preview'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LESSON_ID: ${{ matrix.lesson_id }}
+          COMPOSITION_ID: ${{ matrix.composition_id }}
+          TAG: ${{ needs.plan.outputs.release_tag }}
+          PREVIEW_SECONDS: ${{ inputs.preview_seconds }}
+          CRF: ${{ inputs.crf }}
+          CONCURRENCY: ${{ inputs.concurrency }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          read -r PREVIEW_START PREVIEW_END < <(python3 -c 'import json,os; t=json.load(open("remotion/src/timings.json",encoding="utf-8")); lid=os.environ.get("LESSON_ID",""); cfg=t.get(lid) if isinstance(t.get(lid),dict) and "scenes" in t.get(lid,{}) else t; fps=int(cfg.get("fps") or 30); sec=max(10,int(os.environ.get("PREVIEW_SECONDS") or 90)); tot=int(cfg.get("totalFrames") or fps*sec+1); print(0, min(fps*sec, max(1, tot-2)))')
+          echo "[PREVIEW] ${LESSON_ID} frames=${PREVIEW_START}-${PREVIEW_END} (${PREVIEW_SECONDS}s target)"
+          (
+            cd remotion
+            npx remotion render /tmp/remotion_bundle "$COMPOSITION_ID" "../out/preview_raw.mp4" \
+              --frames="${PREVIEW_START}-${PREVIEW_END}" --codec=h264 --pixel-format=yuv420p \
+              --crf="${CRF:-24}" --concurrency="${CONCURRENCY:-2}" --log=error
+          )
+          PREVIEW_NAME="${LESSON_ID}_preview.mp4"
+          ffmpeg -y -v error -i out/preview_raw.mp4 \
+            -c:v libx264 -crf 31 -preset slow -tune animation -g 150 -pix_fmt yuv420p \
+            -maxrate 220k -bufsize 440k -movflags +faststart \
+            -c:a aac -ac 1 -b:a 48k "out/${PREVIEW_NAME}"
+          rm -f out/preview_raw.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
+            -of default=nw=1 "out/${PREVIEW_NAME}"
+          ls -lh "out/${PREVIEW_NAME}"
+          gh release upload "$TAG" "out/${PREVIEW_NAME}" --clobber
+          PREVIEW_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${PREVIEW_NAME}"
+          {
+            echo "### ${LESSON_ID} preview cut"
+            echo "- **Preview MP4:** \`${PREVIEW_NAME}\`"
+            echo "- **Direct Download:** ${PREVIEW_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PREVIEW_MP4_URL=${PREVIEW_URL}"
 
       - name: Chunked render, concatenate, Ultra-4G compress & publish single MP4 (chunked)
         if: inputs.mode == 'chunked'

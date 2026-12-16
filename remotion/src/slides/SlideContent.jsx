@@ -73,7 +73,7 @@ export const RuleBox = ({ title, content, f, at, accent, style = {} }) => (
   </Enter>
 );
 
-export const ComparisonTable = ({ headers, rows, f, at, accent, style = {} }) => (
+export const ComparisonTable = ({ headers, rows, f, at, rowAts, accent, style = {} }) => (
   <Enter f={f} at={at} y={20} scale={0.94}>
     <div dir="rtl" style={{
       fontFamily: AR,
@@ -84,7 +84,7 @@ export const ComparisonTable = ({ headers, rows, f, at, accent, style = {} }) =>
     }}>
       <div style={{
         display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
+        gridTemplateColumns: `repeat(${Math.max(1, headers.length)}, 1fr)`,
         background: accent,
         color: "#FFFFFF",
         fontWeight: 800,
@@ -94,20 +94,26 @@ export const ComparisonTable = ({ headers, rows, f, at, accent, style = {} }) =>
           <div key={i} style={{ padding: "10px 8px", textAlign: "center", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.3)" : "none" }}>{h}</div>
         ))}
       </div>
-      {rows.map((row, ri) => (
-        <div key={ri} style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          background: ri % 2 === 0 ? "#FFF8ED" : "#FFFFFF",
-          fontWeight: 700,
-          fontSize: 14,
-          color: "#151515"
-        }}>
-          {row.map((cell, ci) => (
-            <div key={ci} style={{ padding: "10px 8px", textAlign: "center", borderLeft: ci > 0 ? "1px solid #E8BBA9" : "none" }}>{cell}</div>
-          ))}
-        </div>
-      ))}
+      {rows.map((row, ri) => {
+        const rowAt = Array.isArray(rowAts) && rowAts[ri] != null ? rowAts[ri] : null;
+        const rowNode = (
+          <div key={ri} style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${Math.max(1, headers.length)}, 1fr)`,
+            background: ri % 2 === 0 ? "#FFF8ED" : "#FFFFFF",
+            fontWeight: 700,
+            fontSize: 14,
+            color: "#151515"
+          }}>
+            {row.map((cell, ci) => (
+              <div key={ci} style={{ padding: "10px 8px", textAlign: "center", borderLeft: ci > 0 ? "1px solid #E8BBA9" : "none" }}>{cell}</div>
+            ))}
+          </div>
+        );
+        return rowAt === null ? rowNode : (
+          <Enter key={`row-${ri}`} f={f} at={rowAt} y={14} scale={0.97}>{rowNode}</Enter>
+        );
+      })}
     </div>
   </Enter>
 );
@@ -115,7 +121,7 @@ export const ComparisonTable = ({ headers, rows, f, at, accent, style = {} }) =>
 export const BulletList = ({ items, f, at, accent, style = {} }) => (
   <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: 10, ...style }}>
     {items.map((item, i) => (
-      <Enter key={i} f={f} at={at + i * 8} y={14} scale={0.98}>
+      <Enter key={i} f={f} at={(Array.isArray(at) ? at[i] : at + i * 8) ?? at} y={14} scale={0.98}>
         <div style={{
           fontFamily: AR,
           fontSize: 17,

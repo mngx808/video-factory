@@ -6,8 +6,16 @@ import {
   W, H, FPS, AR
 } from "../lib/InvestmentStyleBaseFull";
 import {
-  EP1_SCENE_COMPONENTS, EP1_SLIDE_META, Ep1QuizDeck, Ep1QuizOutro
+  EP1_SCENE_COMPONENTS, EP1_SLIDE_META, EP1_STICKERS, Ep1QuizDeck, Ep1QuizOutro
 } from "./InvestmentEp1Content";
+import { SyncProvider } from "../lib/wordSync";
+import { StickerLayer } from "../lib/StickerSync";
+import ep1Clips from "../../../lessons/investment_ep1.json";
+
+const CLIP_TEXT = Object.fromEntries(
+  (Array.isArray(ep1Clips) ? ep1Clips : []).map((c) => [c.id, c.text])
+);
+const SPEECH_PAD_FRAMES = 16;
 
 const INTRO_DURATION = 120;
 const EP1_QUIZ_LEN = 5;
@@ -114,7 +122,15 @@ export const InvestmentEp1New = () => {
         sub={SUB}
       >
         <Audio src={staticFile(`audio/${meta.id}.wav`)} />
-        {Component && <Component f={frame - scene.from} theme={theme} />}
+        <SyncProvider
+          text={CLIP_TEXT[meta.id] || ""}
+          dur={scene.dur}
+          padFrames={SPEECH_PAD_FRAMES}
+          fps={fps}
+        >
+          {Component && <Component f={frame - scene.from} theme={theme} />}
+          <StickerLayer items={EP1_STICKERS[meta.id] || []} />
+        </SyncProvider>
       </Slide>
     );
   });
