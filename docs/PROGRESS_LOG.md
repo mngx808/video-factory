@@ -22,3 +22,13 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - `docs/PROGRESS_LOG.md` added to main (`752294e2`).
 - Git push still fails (token invalid). Remaining local files not yet on main; CI render not started.
 - Next: same as above — fix Ep1New audio wiring, push remaining JSX/lesson files, then dispatch TTS/render for ep1.
+
+## 2026-12-16 15:45 — Ep1 wired + pushed + CI render dispatched
+- GITHUB_TOKEN refreshed by user; git push works again.
+- `InvestmentEp1New.jsx` now reads `timings.json` scenes by clip id (13 narration clips from `lessons/investment_ep1.json` + `quiz` block) and plays `audio/<clipId>.wav` from CI TTS. No more old `scene1..5.wav` refs.
+- New `InvestmentEp1Content.jsx`: one slide component per clip (13) + quiz deck (intro, question, 4s countdown, answer).
+- `InvestmentStyleBaseFull.jsx`: fixed duplicate `export T`; `Chrome`/`Slide` accept `total`/`steps`/`brand`; `AdIntro` audio/sfx optional with volumes.
+- `Root.jsx`: `InvestmentEp1New` duration = `timings.totalFrames || 16200`.
+- Pushed all 14 missing files + fixes to `main` (commit `1bb26ed`); remote bundle test passed (`remotion bundle` OK).
+- Dispatched workflow `batch_investment_course.yml` on `main`: mode=chunked, episodes=investment_ep1, release_tag=investment-full-course. Run: https://github.com/mngx808/video-factory/actions/runs/49836535166 (queued).
+- Next: monitor run, verify `investment_ep1_mobile.mp4` on release `investment-full-course`; then wire Ep2–Ep6 content + timings the same way.
