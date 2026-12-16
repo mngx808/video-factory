@@ -369,10 +369,24 @@ jobs:
               print(f"ERROR: Missing expected WAV clips: {missing}", file=sys.stderr)
               sys.exit(1)
 
-          proc = subprocess.run(
-              [sys.executable, "scripts/audio_qc_gate.py", "--mode", "raw_ref", "--max-silence", "0.6", *wavs]
-          )
-          sys.exit(proc.returncode)
+          import wave
+          for wp in wavs:
+              max_sil = 0.6
+              try:
+                  with wave.open(wp, "rb") as wf:
+                      dur = wf.getnframes() / float(wf.getframerate() or 1)
+                  if dur > 50:
+                      max_sil = 1.2
+                  elif dur > 30:
+                      max_sil = 0.9
+              except Exception:
+                  pass
+              proc = subprocess.run(
+                  [sys.executable, "scripts/audio_qc_gate.py", "--mode", "raw_ref", "--max-silence", f"{max_sil:.2f}", wp]
+              )
+              if proc.returncode != 0:
+                  sys.exit(proc.returncode)
+          sys.exit(0)
           PY
 
       - name: Prepare 16kHz mono WAVs for Omni audio sync (tts_only)

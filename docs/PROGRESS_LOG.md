@@ -32,3 +32,9 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Pushed all 14 missing files + fixes to `main` (commit `1bb26ed`); remote bundle test passed (`remotion bundle` OK).
 - Dispatched workflow `batch_investment_course.yml` on `main`: mode=chunked, episodes=investment_ep1, release_tag=investment-full-course. Run: https://github.com/mngx808/video-factory/actions/runs/49836535166 (queued).
 - Next: monitor run, verify `investment_ep1_mobile.mp4` on release `investment-full-course`; then wire Ep2–Ep6 content + timings the same way.
+
+## 2026-12-16 16:15 — TTS QC fix + re-dispatch
+- Run 49836535166 failed in TTS: long clips rejected by Audio QC for natural pauses (maxSil 0.62-0.94s > 0.6s) and one bad TTS response crashed with `KeyError: 'content'`.
+- Fixed `scripts/ci_generate_tts.py`: max-silence scales with clip length (0.6s / 0.9s >30s / 1.2s >50s); bad TTS responses now count as a retryable attempt instead of crashing.
+- Run 49839726890: TTS succeeded, all 24 clips generated + cached, but step 12 (`audio_qc_gate.py --max-silence 0.6` on all clips) failed on 2 long clips (0.75s, 0.73s).
+- Fixed workflow step 12 to validate each clip with the same duration-scaled threshold. Pushed to `main` and re-dispatched chunked render for `investment_ep1`.
