@@ -72,3 +72,11 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Frame check v2: AdIntro title centered (no clip), scene1 bullets enter in order (GoldenRule now after bullets), pencil + graduation stickers sit left of title with no overlap.
 - Preview URL: https://github.com/mngx808/video-factory/releases/download/investment-full-course/investment_ep1_preview.mp4
 - Waiting for user approval on preview before re-rendering full Ep1 and wiring Ep2–Ep6 with the same sync + stickers.
+
+## 2026-12-16 17:55 — Full Ep1 re-render with stickers + word sync (user approved preview)
+- User approved the preview and asked to re-render full Ep1 on GitHub Actions and upload to release `investment-full-course`.
+- Dispatched `batch_investment_course.yml`: `mode=chunked`, `episodes=investment_ep1`, `release_tag=investment-full-course`, `crf=20`, `concurrency=2` (run 49861664515, commit `1aa47c4`).
+- Run succeeded (17:38 → 17:52 UTC, ~13 min). All steps passed (TTS cache hit, bundle, 3-part render, concat + mobile compress, upload).
+- Release asset updated: `investment_ep1_mobile.mp4` 22,401,730 bytes, duration 702.741s (~11:42), updated 2026-12-16T17:51:56Z.
+- URL: https://github.com/mngx808/video-factory/releases/download/investment-full-course/investment_ep1_mobile.mp4
+- Next: wire Ep2–Ep6 (`InvestmentEp2New..6New`) with content components, `SyncProvider`, `StickerLayer`, timings; render each via CI.
