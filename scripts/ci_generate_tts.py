@@ -367,6 +367,46 @@ def generate_tts_with_rpm_wait(
     )
 
 
+def build_scene_boundary_chunks(scenes: dict[str, dict], chunk_count: int, total_frames: int) -> dict:
+    """Split a sequence into whole-scene chunks with contiguous frame ranges."""
+    scene_items = list(scenes.items())
+    if chunk_count <= 0:
+        raise ValueError("chunk_count must be greater than zero")
+    if chunk_count > len(scene_items):
+        raise ValueError(
+            f"chunk_count={chunk_count} exceeds available scene count={len(scene_items)}"
+        )
+    if not scene_items:
+        raise ValueError("Cannot build chunks without scenes")
+
+    # Select scene starts nearest the equal-duration targets. Keep enough
+    # scenes on both sides so every requested chunk contains a whole scene.
+    cuts: list[int] = []
+    previous_cut = 0
+    for chunk_index in range(1, chunk_count):
+        target = total_frames * chunk_index / chunk_count
+        min_cut = previous_cut + 1
+        max_cut = len(scene_items) - (chunk_count - chunk_index)
+        candidates = range(min_cut, max_cut + 1)
+        cut = min(candidates, key=lambda idx: abs(scene_items[idx][1]["from"] - target))
+        cuts.append(cut)
+        previous_cut = cut
+    cuts.append(len(scene_items))
+
+    chunks: dict[str, list[int]] = {}
+    chunk_start = 0
+    for idx, cut in enumerate(cuts, start=1):
+        chunk_end = (
+            scene_items[cut][1]["from"] - 1
+            if cut < len(scene_items)
+            else total_frames - 1
+        )
+        chunks[f"part{idx}"] = [chunk_start, max(chunk_start, chunk_end)]
+        if cut < len(scene_items):
+            chunk_start = scene_items[cut][1]["from"]
+    return chunks
+
+
 def build_timings(
     clips: list[tuple[str, str]],
     clips_manifest: dict[str, dict],
@@ -376,6 +416,9 @@ def build_timings(
     min_total_sec: float = 0.0,
     pad_sec: float = 0.55,
     transition_frames: int = 0,
+    uniform_pad_sec: Optional[float] = None,
+    quiz_countdown_sec: Optional[float] = None,
+    chunk_count: Optional[int] = None,
 ) -> dict:
     """Compute timings.json matching Lesson3ModernLight, generic quiz lessons, or sequential scenes."""
     def sec_to_f(sec: float, pad_sec: float = 0.45) -> int:
@@ -385,22 +428,31 @@ def build_timings(
     scenes: dict[str, dict] = {}
     cursor = 0
 
+    if uniform_pad_sec is not None and uniform_pad_sec < 0:
+        raise ValueError("uniform_pad_sec must be zero or greater")
+    if quiz_countdown_sec is not None and quiz_countdown_sec <= 0:
+        raise ValueError("quiz_countdown_sec must be greater than zero")
+    countdown_sec = QUIZ_COUNTDOWN_SEC if quiz_countdown_sec is None else quiz_countdown_sec
+
+    def pad_for(old_pad: float) -> float:
+        return old_pad if uniform_pad_sec is None else uniform_pad_sec
+
     if all(k in clips_manifest for k in LESSON3_SCENE_KEYS):
         for sid in ("scene1", "scene2", "scene3", "scene4", "scene5", "scene6", "scene7"):
-            dur_f = sec_to_f(clips_manifest[sid]["duration_sec"], pad_sec=0.55)
+            dur_f = sec_to_f(clips_manifest[sid]["duration_sec"], pad_sec=pad_for(0.55))
             scenes[sid] = {"from": cursor, "duration": dur_f}
             cursor += dur_f
 
-        cd_f = int(round(QUIZ_COUNTDOWN_SEC * fps))
+        cd_f = int(round(countdown_sec * fps))
         s8_cfg = {
             "from": cursor,
-            "introFrames": sec_to_f(clips_manifest["scene8_intro"]["duration_sec"], pad_sec=0.45),
+            "introFrames": sec_to_f(clips_manifest["scene8_intro"]["duration_sec"], pad_sec=pad_for(0.45)),
             "cdFrames": cd_f,
         }
         s8_total = s8_cfg["introFrames"]
         for i in range(1, 6):
-            qf = sec_to_f(clips_manifest[f"scene8_q{i}"]["duration_sec"], pad_sec=0.35)
-            af = sec_to_f(clips_manifest[f"scene8_a{i}"]["duration_sec"], pad_sec=0.55)
+            qf = sec_to_f(clips_manifest[f"scene8_q{i}"]["duration_sec"], pad_sec=pad_for(0.35))
+            af = sec_to_f(clips_manifest[f"scene8_a{i}"]["duration_sec"], pad_sec=pad_for(0.55))
             s8_cfg[f"q{i}Frames"] = qf
             s8_cfg[f"a{i}Frames"] = af
             s8_total += qf + cd_f + af
@@ -408,7 +460,7 @@ def build_timings(
         scenes["scene8"] = s8_cfg
         cursor += s8_total
 
-        s9_f = sec_to_f(clips_manifest["scene9"]["duration_sec"], pad_sec=0.80)
+        s9_f = sec_to_f(clips_manifest["scene9"]["duration_sec"], pad_sec=pad_for(0.80))
         scenes["scene9"] = {"from": cursor, "duration": s9_f}
         cursor += s9_f
 
@@ -432,21 +484,21 @@ def build_timings(
         post_quiz_ids = [cid for cid in clip_ids[intro_idx + 1:] if cid not in quiz_ids]
 
         for cid in pre_quiz_ids:
-            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=0.55)
+            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=pad_for(0.55))
             scenes[cid] = {"from": cursor, "duration": dur_f}
             cursor += dur_f
 
-        cd_f = int(round(QUIZ_COUNTDOWN_SEC * fps))
+        cd_f = int(round(countdown_sec * fps))
         quiz_cfg: dict[str, int] = {
             "from": cursor,
-            "introFrames": sec_to_f(clips_manifest["quiz_intro"]["duration_sec"], pad_sec=0.45),
+            "introFrames": sec_to_f(clips_manifest["quiz_intro"]["duration_sec"], pad_sec=pad_for(0.45)),
             "cdFrames": cd_f,
             "questionCount": quiz_count,
         }
         quiz_total = quiz_cfg["introFrames"]
         for i in range(1, quiz_count + 1):
-            qf = sec_to_f(clips_manifest[f"quiz_q{i}"]["duration_sec"], pad_sec=0.35)
-            af = sec_to_f(clips_manifest[f"quiz_a{i}"]["duration_sec"], pad_sec=0.55)
+            qf = sec_to_f(clips_manifest[f"quiz_q{i}"]["duration_sec"], pad_sec=pad_for(0.35))
+            af = sec_to_f(clips_manifest[f"quiz_a{i}"]["duration_sec"], pad_sec=pad_for(0.55))
             quiz_cfg[f"q{i}Frames"] = qf
             quiz_cfg[f"a{i}Frames"] = af
             quiz_total += qf + cd_f + af
@@ -455,7 +507,7 @@ def build_timings(
         cursor += quiz_total
 
         for cid in post_quiz_ids:
-            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=0.80)
+            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=pad_for(0.80))
             scenes[cid] = {"from": cursor, "duration": dur_f}
             cursor += dur_f
 
@@ -468,7 +520,7 @@ def build_timings(
         }
     else:
         for cid in clip_ids:
-            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=pad_sec)
+            dur_f = sec_to_f(clips_manifest[cid]["duration_sec"], pad_sec=pad_for(pad_sec))
             scenes[cid] = {"from": cursor, "duration": dur_f}
             cursor += dur_f
         overlap_total = max(0, len(clip_ids) - 1) * max(0, transition_frames)
@@ -502,6 +554,9 @@ def build_timings(
                 "part2": [t1, t2 - 1],
                 "part3": [t2, max(t2, cursor - 1)],
             }
+
+    if chunk_count is not None:
+        chunks = build_scene_boundary_chunks(scenes, chunk_count, cursor)
 
     out_obj = {
         "fps": fps,
@@ -539,12 +594,37 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=900)
     parser.add_argument("--min-total-sec", type=float, default=0.0)
     parser.add_argument("--pad-sec", type=float, default=0.55)
+    parser.add_argument(
+        "--uniform-pad-sec",
+        type=float,
+        default=None,
+        help="Use one pad for every spoken clip; omitted keeps legacy per-scene pads",
+    )
+    parser.add_argument(
+        "--quiz-countdown-sec",
+        type=float,
+        default=None,
+        help="Quiz countdown seconds; omitted keeps the legacy 4 seconds",
+    )
+    parser.add_argument(
+        "--chunk-count",
+        type=int,
+        default=None,
+        help="Number of scene-boundary chunks; omitted keeps legacy three chunks",
+    )
     parser.add_argument("--transition-frames", type=int, default=0)
     parser.add_argument("--voice-style", choices=sorted(VOICE_STYLES.keys()), default="msa_tech")
     parser.add_argument("--max-rpm-wait-sec", type=int, default=180)
     parser.add_argument("--max-rpm-retries", type=int, default=2)
     parser.add_argument("--cache-only", action="store_true", help="Reuse cached .wav clips without calling Gemini TTS")
     args = parser.parse_args()
+
+    if args.uniform_pad_sec is not None and args.uniform_pad_sec < 0:
+        parser.error("--uniform-pad-sec must be zero or greater")
+    if args.quiz_countdown_sec is not None and args.quiz_countdown_sec <= 0:
+        parser.error("--quiz-countdown-sec must be greater than zero")
+    if args.chunk_count is not None and args.chunk_count <= 0:
+        parser.error("--chunk-count must be greater than zero")
 
     audio_dir = Path(args.audio_dir)
     timings_out = Path(args.timings_out)
@@ -715,6 +795,9 @@ def main() -> None:
             min_total_sec=args.min_total_sec,
             pad_sec=args.pad_sec,
             transition_frames=args.transition_frames,
+            uniform_pad_sec=args.uniform_pad_sec,
+            quiz_countdown_sec=args.quiz_countdown_sec,
+            chunk_count=args.chunk_count,
         )
         timings_out.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
         tts_status = "success"

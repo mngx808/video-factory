@@ -33,6 +33,7 @@ import { InvestmentEp3New } from "./scenes/InvestmentEp3New";
 import { InvestmentEp4New } from "./scenes/InvestmentEp4New";
 import { InvestmentEp5New } from "./scenes/InvestmentEp5New";
 import { InvestmentEp6New } from "./scenes/InvestmentEp6New";
+import { FinalInvPart1 } from "./scenes/FinalInvPart1";
 import timings from "./timings.json";
 
 export const RemotionRoot = () => {
@@ -347,6 +348,14 @@ export const RemotionRoot = () => {
       <Composition
         id="InvestmentEp6New"
         component={InvestmentEp6New}
+        durationInFrames={timings.totalFrames || 16200}
+        fps={30}
+        width={720}
+        height={900}
+      />
+      <Composition
+        id="FinalInvPart1"
+        component={FinalInvPart1}
         durationInFrames={timings.totalFrames || 16200}
         fps={30}
         width={720}

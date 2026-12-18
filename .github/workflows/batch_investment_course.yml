@@ -33,6 +33,21 @@ on:
         required: false
         type: string
         default: "investment-full-course"
+      uniform_pad_sec:
+        description: "Optional: one audio pad for every clip (e.g. 0.4). Blank keeps legacy pads"
+        required: false
+        type: string
+        default: ""
+      quiz_countdown_sec:
+        description: "Optional: quiz countdown seconds (e.g. 5). Blank keeps legacy 4 seconds"
+        required: false
+        type: string
+        default: ""
+      chunk_count:
+        description: "Optional: number of whole-scene chunks. Blank keeps legacy 3 parts"
+        required: false
+        type: string
+        default: ""
       crf:
         description: "Remotion intermediate H.264 CRF quality"
         required: false
@@ -144,8 +159,8 @@ jobs:
           if [ "$MODE_INPUT" = "chunked" ] || [ "$MODE_INPUT" = "preview" ]; then
             if ! gh release view "$TAG" >/dev/null 2>&1; then
               gh release create "$TAG" \
-                --title "مبادئ الاستثمار — السلسلة الكاملة (6 حلقات)" \
-                --notes "6 full deep episodes compressed for 4G mobile (Video Factory Audio-First + Remotion V3)."
+                --title "مبادئ الاستثمار — الدورة الكاملة" \
+                --notes "Full investment episodes compressed for 4G mobile (Video Factory Audio-First + Remotion V3)."
             fi
           fi
 
@@ -263,6 +278,9 @@ jobs:
           MATRIX_INDEX: ${{ matrix.index }}
           FPS_VAL: ${{ matrix.fps }}
           PAD_SEC: ${{ matrix.pad_sec }}
+          UNIFORM_PAD_SEC: ${{ matrix.uniform_pad_sec || inputs.uniform_pad_sec }}
+          QUIZ_COUNTDOWN_SEC: ${{ matrix.quiz_countdown_sec || inputs.quiz_countdown_sec }}
+          CHUNK_COUNT: ${{ matrix.chunk_count || inputs.chunk_count }}
           TRANSITION_FRAMES: ${{ matrix.transition_frames }}
           VOICE_STYLE: ${{ matrix.voice_style }}
           CACHE_ONLY_TTS: ${{ inputs.cache_only_tts }}
@@ -271,6 +289,16 @@ jobs:
           set -euo pipefail
           CACHE_FLAG=""
           MAX_ATTEMPTS=3
+          UNIFORM_ARGS=()
+          if [ -n "${UNIFORM_PAD_SEC:-}" ]; then
+            UNIFORM_ARGS+=(--uniform-pad-sec "$UNIFORM_PAD_SEC")
+          fi
+          if [ -n "${QUIZ_COUNTDOWN_SEC:-}" ]; then
+            UNIFORM_ARGS+=(--quiz-countdown-sec "$QUIZ_COUNTDOWN_SEC")
+          fi
+          if [ -n "${CHUNK_COUNT:-}" ]; then
+            UNIFORM_ARGS+=(--chunk-count "$CHUNK_COUNT")
+          fi
           if [ "${CACHE_ONLY_TTS:-false}" = "true" ]; then
             CACHE_FLAG="--cache-only"
             MAX_ATTEMPTS=1
@@ -297,6 +325,7 @@ jobs:
               --status-out out/tts_status.json \
               --max-rpm-wait-sec 240 \
               --max-rpm-retries 3 \
+              "${UNIFORM_ARGS[@]}" \
               $CACHE_FLAG; then
               exit 0
             fi
@@ -557,8 +586,29 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/chunks
-          read -r P1_RANGE P2_RANGE P3_RANGE < <(python3 -c 'import json; c = json.load(open("remotion/src/timings.json"))["chunks"]; print(" ".join(str(c[k][0]) + "-" + str(c[k][1]) for k in ("part1", "part2", "part3")))')
-          echo "CHUNK_RANGES ($LESSON_ID): part1=$P1_RANGE part2=$P2_RANGE part3=$P3_RANGE"
+          CHUNK_PLAN=$(python3 - << 'PY'
+          import json
+          import os
+          import re
+
+          timings = json.load(open("remotion/src/timings.json", encoding="utf-8"))
+          lesson_id = os.environ.get("LESSON_ID", "")
+          cfg = timings.get(lesson_id) if isinstance(timings.get(lesson_id), dict) and "scenes" in timings.get(lesson_id, {}) else timings
+          chunks = cfg.get("chunks", {})
+          if not chunks:
+              raise SystemExit("ERROR: timings.json has no chunks")
+
+          def chunk_order(key):
+              match = re.fullmatch(r"part(\d+)", key)
+              return int(match.group(1)) if match else 999
+
+          for key in sorted(chunks, key=chunk_order):
+              start, end = chunks[key]
+              print(f"{key}\t{int(start)}-{int(end)}")
+          PY
+          )
+          echo "CHUNK_PLAN ($LESSON_ID):"
+          echo "$CHUNK_PLAN"
 
           render_part() {
             local NAME="$1"
@@ -572,11 +622,16 @@ jobs:
             )
           }
 
-          render_part "part1" "$P1_RANGE"
-          render_part "part2" "$P2_RANGE"
-          render_part "part3" "$P3_RANGE"
+          while IFS=$'\t' read -r CHUNK_NAME CHUNK_RANGE; do
+            [ -z "$CHUNK_NAME" ] && continue
+            render_part "$CHUNK_NAME" "$CHUNK_RANGE"
+          done <<< "$CHUNK_PLAN"
 
-          printf "file 'part1.mp4'\nfile 'part2.mp4'\nfile 'part3.mp4'\n" > out/chunks/concat.txt
+          : > out/chunks/concat.txt
+          while IFS=$'\t' read -r CHUNK_NAME _; do
+            [ -z "$CHUNK_NAME" ] && continue
+            printf "file '%s.mp4'\n" "$CHUNK_NAME" >> out/chunks/concat.txt
+          done <<< "$CHUNK_PLAN"
           ffmpeg -y -v error -f concat -safe 0 -i out/chunks/concat.txt \
             -c copy -movflags +faststart out/raw.mp4
           rm -rf out/chunks

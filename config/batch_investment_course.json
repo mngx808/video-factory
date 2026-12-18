@@ -58,5 +58,18 @@
     "pad_sec": 0.55,
     "transition_frames": 10,
     "voice_style": "msa_tech"
+  },
+  {
+    "lesson_id": "final_inv_part1",
+    "composition_id": "FinalInvPart1",
+    "mobile_filename": "final_inv_part1_mobile.mp4",
+    "title": "الشرح النهائي 1: المفاهيم والأسواق والأوراق المالية",
+    "fps": 30,
+    "pad_sec": 0.4,
+    "transition_frames": 10,
+    "voice_style": "msa_tech",
+    "uniform_pad_sec": 0.4,
+    "quiz_countdown_sec": 5,
+    "chunk_count": 4
   }
 ]

@@ -111,6 +111,25 @@ EPISODE_META = {
     },
 }
 
+FINAL_META = {
+    "final_inv_part1": {
+        "themes": ["night", "paper", "teal", "coral", "midnight", "plum"],
+        "brand": "الشرح النهائي · الجزء الأول",
+        "sub": "المفاهيم والأسواق والأوراق المالية",
+        "titles": {
+            "scene1_intro": "المدخل: موسوعة الشرح النهائي",
+            "scene2_exam_rules": "القواعد الذهبية السبع",
+            "scene_m1": "م1: أذون الخزانة بالشهور",
+            "scene_m2": "م2: أذون الخزانة بالأيام",
+            "scene_m3": "م3: أذون الخزانة بتسعة شهور",
+            "scene_m4": "م4: عائد الأسهم مع الربح والتوزيعات",
+            "scene_m5": "م5: عائد الأسهم مع خسارة رأسمالية",
+            "scene_m6": "م6: تجزئة 3:1 بدون توزيعات",
+            "scene_m7": "م7: تجزئة 2:1 مع توزيعات",
+        },
+    },
+}
+
 MAX_BULLETS = 7
 MAX_BULLET_LEN = 88
 MIN_BULLET_LEN = 26
@@ -263,6 +282,38 @@ def build_episode(n: int) -> dict:
     }
 
 
+def build_final_episode(key: str) -> dict:
+    clips = json.loads((ROOT / "lessons" / f"{key}.json").read_text(encoding="utf-8"))
+    meta = FINAL_META[key]
+    themes = meta["themes"]
+    slides = []
+    quiz_items = []
+    idx = 0
+    for clip in clips:
+        cid = clip["id"]
+        text = clip["text"]
+        if cid.startswith("quiz_"):
+            continue
+        label = meta["titles"].get(cid)
+        if not label:
+            raise SystemExit(f"Missing title for {cid} in {key}")
+        slides.append(build_slide(cid, text, label, themes[idx % len(themes)]))
+        idx += 1
+    qmap = {c["id"]: c["text"] for c in clips if c["id"].startswith("quiz_q")}
+    amap = {c["id"]: c["text"] for c in clips if c["id"].startswith("quiz_a")}
+    i = 1
+    while f"quiz_q{i}" in qmap and f"quiz_a{i}" in amap:
+        quiz_items.append({"q": strip_q_prefix(qmap[f"quiz_q{i}"]), "a": strip_a_prefix(amap[f"quiz_a{i}"])})
+        i += 1
+    return {
+        "lessonId": key,
+        "brand": meta["brand"],
+        "sub": meta["sub"],
+        "slides": slides,
+        "quiz": {"items": quiz_items},
+    }
+
+
 def main() -> None:
     out_dir = ROOT / "remotion" / "src" / "decks"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -273,6 +324,15 @@ def main() -> None:
         )
         counts = [(s["id"], len(s["bullets"]), max((len(b["text"]) for b in s["bullets"]), default=0)) for s in deck["slides"]]
         print(f"ep{n}: {len(deck['slides'])} slides, {len(deck['quiz']['items'])} quiz items")
+        for cid, cnt, mx in counts:
+            print(f"   {cid}: {cnt} bullets, max {mx} chars")
+    for key in sorted(FINAL_META):
+        deck = build_final_episode(key)
+        (out_dir / f"{key}.json").write_text(
+            json.dumps(deck, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        counts = [(s["id"], len(s["bullets"]), max((len(b["text"]) for b in s["bullets"]), default=0)) for s in deck["slides"]]
+        print(f"{key}: {len(deck['slides'])} slides, {len(deck['quiz']['items'])} quiz items")
         for cid, cnt, mx in counts:
             print(f"   {cid}: {cnt} bullets, max {mx} chars")
 

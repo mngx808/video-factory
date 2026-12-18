@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate } from "remotion";
+import { interpolate, useVideoConfig } from "remotion";
 import { Num, Pill, Enter, Words, SceneTitle, AR, clamp, cycleFor } from "../lib/InvestmentStyleBaseFull";
 import { useSync, normalizeAr } from "../lib/wordSync";
 import { attachEventsToBullets, BulletStickerSlot, activeEventAt } from "../lib/keywordStickers";
@@ -116,8 +116,10 @@ const QUIZ_SLIDE_BORDER = (theme) => `2px solid ${theme.accent}`;
 
 /** Generic quiz deck built from the lesson quiz clips. */
 export const AutoQuizDeck = ({ f, theme, quiz, items }) => {
+  const { fps } = useVideoConfig();
   const introFrames = quiz.introFrames || 150;
   const cdFrames = quiz.cdFrames || 120;
+  const cdSec = Math.max(1, Math.round(cdFrames / fps));
   const count = quiz.questionCount || items.length;
   const safeItems = items.length ? items : [{ q: "", a: "" }];
 
@@ -131,7 +133,7 @@ export const AutoQuizDeck = ({ f, theme, quiz, items }) => {
           style={{ color: theme.ink, paddingLeft: 126 }}
         />
         <Pill color={theme.bg} bg={theme.accent} style={{ fontSize: 20, padding: "10px 22px" }}>
-          <Num>4</Num> ثوانٍ لكل سؤال
+          <Num>{cdSec}</Num> ثوانٍ لكل سؤال
         </Pill>
         <Words
           text="مراجعة تفاعلية لكل ما تعلمناه في هذه الحلقة"
@@ -161,7 +163,7 @@ export const AutoQuizDeck = ({ f, theme, quiz, items }) => {
   const inCountdown = active.local >= active.qF && active.local < active.qF + cdFrames;
   const revealed = active.local >= active.qF + cdFrames;
   const cdLeft = Math.max(0, cdFrames - (active.local - active.qF));
-  const cdSec = Math.ceil((cdLeft / cdFrames) * 4);
+  const cdLeftSec = Math.max(1, Math.ceil(cdLeft / fps));
   const ring = interpolate(active.local - active.qF, [0, cdFrames], [0, 1], clamp);
   const themeCyc = cycleFor(theme);
   const qSize = item.q.length > 110 ? 22 : item.q.length > 80 ? 24 : 26;
@@ -225,7 +227,7 @@ export const AutoQuizDeck = ({ f, theme, quiz, items }) => {
                   color: theme.ink,
                 }}
               >
-                <Num>{cdSec}</Num>
+                <Num>{cdLeftSec}</Num>
               </div>
             </div>
             <div style={{ fontFamily: AR, fontSize: 20, fontWeight: 800, color: theme.sub }}>

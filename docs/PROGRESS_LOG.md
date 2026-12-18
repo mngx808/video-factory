@@ -133,3 +133,12 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
   - ep6 24,840,505 B (21:19Z)
 - Sticker v3 (big sticker under the spoken sentence, word aligned and highlighted) is now in all Ep2–Ep6 videos. Ep1 unchanged.
 - Design skill updated with the approved sticker style. Next: wait for user feedback.
+
+## 2026-12-18 00:40 — final_inv_part1 built from file 06 (no question or problem omitted)
+- `lessons/final_inv_part1.json`: 56 clips = scene1_intro, scene2_exam_rules, quiz_intro, 23 quiz pairs (15 صح/خطأ + 8 اختيار من متعدد) + scene_m1..scene_m7 (أذون الخزانة بالشهور/بالأيام/9 شهور + عائد الأسهم ربح/خسارة + تجزئة 3:1 و2:1 مع التوزيعات). كل النصوص عربية بأرقام منطوقة.
+- `config/batch_investment_course.json`: added `final_inv_part1` (FinalInvPart1, final_inv_part1_mobile.mp4, uniform_pad_sec 0.4, quiz_countdown_sec 5, chunk_count 4).
+- `scripts/build_ep_decks.py`: added FINAL_META + build_final_episode → built `remotion/src/decks/final_inv_part1.json` (9 slides, 23 quiz items).
+- `remotion/src/scenes/FinalInvPart1.jsx` created via makeInvestmentEpisode; registered in `Root.jsx` (`FinalInvPart1`).
+- `InvestmentAutoContent.jsx` AutoQuizDeck: countdown seconds now derived from cdFrames/fps (useVideoConfig); intro Pill and countdown circle show 5 for this part; old 120f/30fps episodes still show 4.
+- Checks passed: py_compile scripts/*.py, build_ep_decks.py, JSON checks (56 clips, 23 quiz, 9 slides), simulated build_timings (all 9 slides found, cdFrames 150, questionCount 23, 4 chunks), `npx remotion bundle src/index.js` exit 0.
+- Not done: no TTS run and no render (needs GitHub Actions with GEMINI keys).
