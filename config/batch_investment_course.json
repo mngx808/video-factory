@@ -71,5 +71,18 @@
     "uniform_pad_sec": 0.4,
     "quiz_countdown_sec": 5,
     "chunk_count": 4
+  },
+  {
+    "lesson_id": "final_inv_part2",
+    "composition_id": "FinalInvPart2",
+    "mobile_filename": "final_inv_part2_compressed.mp4",
+    "title": "الشرح النهائي 2: الخيارات والسوق الكفء وعوائد السندات",
+    "fps": 30,
+    "pad_sec": 0.4,
+    "transition_frames": 10,
+    "voice_style": "msa_tech",
+    "uniform_pad_sec": 0.4,
+    "quiz_countdown_sec": 5,
+    "chunk_count": 4
   }
 ]
