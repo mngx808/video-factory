@@ -44,7 +44,7 @@ on:
         type: string
         default: ""
       chunk_count:
-        description: "Optional: number of whole-scene chunks. Blank keeps legacy 3 parts"
+        description: "Optional: number of balanced chunks. Blank keeps legacy 3 parts"
         required: false
         type: string
         default: ""

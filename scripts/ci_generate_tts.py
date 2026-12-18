@@ -368,42 +368,24 @@ def generate_tts_with_rpm_wait(
 
 
 def build_scene_boundary_chunks(scenes: dict[str, dict], chunk_count: int, total_frames: int) -> dict:
-    """Split a sequence into whole-scene chunks with contiguous frame ranges."""
-    scene_items = list(scenes.items())
+    """Split a sequence into balanced contiguous frame chunks of near-equal length."""
     if chunk_count <= 0:
         raise ValueError("chunk_count must be greater than zero")
-    if chunk_count > len(scene_items):
+    if total_frames <= 0:
+        raise ValueError("Cannot build chunks without frames")
+    if chunk_count > total_frames:
         raise ValueError(
-            f"chunk_count={chunk_count} exceeds available scene count={len(scene_items)}"
+            f"chunk_count={chunk_count} exceeds total_frames={total_frames}"
         )
-    if not scene_items:
-        raise ValueError("Cannot build chunks without scenes")
 
-    # Select scene starts nearest the equal-duration targets. Keep enough
-    # scenes on both sides so every requested chunk contains a whole scene.
-    cuts: list[int] = []
-    previous_cut = 0
-    for chunk_index in range(1, chunk_count):
-        target = total_frames * chunk_index / chunk_count
-        min_cut = previous_cut + 1
-        max_cut = len(scene_items) - (chunk_count - chunk_index)
-        candidates = range(min_cut, max_cut + 1)
-        cut = min(candidates, key=lambda idx: abs(scene_items[idx][1]["from"] - target))
-        cuts.append(cut)
-        previous_cut = cut
-    cuts.append(len(scene_items))
-
+    # Equal frame edges keep every chunk within one frame of the others,
+    # even when one scene (for example a long quiz) spans most of the video.
+    edges = [total_frames * idx // chunk_count for idx in range(chunk_count)]
+    edges.append(total_frames)
     chunks: dict[str, list[int]] = {}
-    chunk_start = 0
-    for idx, cut in enumerate(cuts, start=1):
-        chunk_end = (
-            scene_items[cut][1]["from"] - 1
-            if cut < len(scene_items)
-            else total_frames - 1
-        )
-        chunks[f"part{idx}"] = [chunk_start, max(chunk_start, chunk_end)]
-        if cut < len(scene_items):
-            chunk_start = scene_items[cut][1]["from"]
+    for idx in range(chunk_count):
+        start, end = edges[idx], edges[idx + 1] - 1
+        chunks[f"part{idx + 1}"] = [start, max(start, end)]
     return chunks
 
 
@@ -610,7 +592,7 @@ def main() -> None:
         "--chunk-count",
         type=int,
         default=None,
-        help="Number of scene-boundary chunks; omitted keeps legacy three chunks",
+        help="Number of balanced frame chunks; omitted keeps legacy three chunks",
     )
     parser.add_argument("--transition-frames", type=int, default=0)
     parser.add_argument("--voice-style", choices=sorted(VOICE_STYLES.keys()), default="msa_tech")
