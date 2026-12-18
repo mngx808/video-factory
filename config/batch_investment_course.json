@@ -84,5 +84,31 @@
     "uniform_pad_sec": 0.4,
     "quiz_countdown_sec": 5,
     "chunk_count": 4
+  },
+  {
+    "lesson_id": "final_inv_part3",
+    "composition_id": "FinalInvPart3",
+    "mobile_filename": "final_inv_part3_compressed.mp4",
+    "title": "الشرح النهائي 3: تقييم الأسهم والمخاطر والاحتمالات",
+    "fps": 30,
+    "pad_sec": 0.4,
+    "transition_frames": 10,
+    "voice_style": "msa_tech",
+    "uniform_pad_sec": 0.4,
+    "quiz_countdown_sec": 5,
+    "chunk_count": 4
+  },
+  {
+    "lesson_id": "final_inv_part4",
+    "composition_id": "FinalInvPart4",
+    "mobile_filename": "final_inv_part4_compressed.mp4",
+    "title": "الشرح النهائي 4: العائد المتوقع ومعامل الاختلاف والمراجعة الشاملة",
+    "fps": 30,
+    "pad_sec": 0.4,
+    "transition_frames": 10,
+    "voice_style": "msa_tech",
+    "uniform_pad_sec": 0.4,
+    "quiz_countdown_sec": 5,
+    "chunk_count": 4
   }
 ]
