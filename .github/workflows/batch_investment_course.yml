@@ -636,11 +636,19 @@ jobs:
             -c copy -movflags +faststart out/raw.mp4
           rm -rf out/chunks
 
-          ffmpeg -y -i out/raw.mp4 \
-            -c:v libx264 -crf 30 -preset slow -tune animation -g 150 -pix_fmt yuv420p \
-            -maxrate 240k -bufsize 480k \
-            -movflags +faststart -c:a aac -ac 1 -b:a 56k "out/${MOBILE_NAME}"
-          rm -f out/raw.mp4
+          # Default mobile compression (matches the approved final_inv_part1_compressed.mp4):
+          # two-pass H.264 78 kbps video + AAC 32 kbps mono, ~15 MB for a 17-minute video.
+          COMPRESS_V_BITRATE="${COMPRESS_V_BITRATE:-78k}"
+          COMPRESS_A_BITRATE="${COMPRESS_A_BITRATE:-32k}"
+          PASS_LOG="out/ffmpeg2pass"
+          ffmpeg -y -v error -i out/raw.mp4 \
+            -c:v libx264 -b:v "$COMPRESS_V_BITRATE" -pass 1 -passlogfile "$PASS_LOG" \
+            -preset medium -tune animation -g 150 -pix_fmt yuv420p -an -f mp4 /dev/null
+          ffmpeg -y -v error -i out/raw.mp4 \
+            -c:v libx264 -b:v "$COMPRESS_V_BITRATE" -pass 2 -passlogfile "$PASS_LOG" \
+            -preset medium -tune animation -g 150 -pix_fmt yuv420p -movflags +faststart \
+            -c:a aac -b:a "$COMPRESS_A_BITRATE" -ar 44100 -ac 1 "out/${MOBILE_NAME}"
+          rm -f out/raw.mp4 "$PASS_LOG"*
 
           ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate \
             -of default=nw=1 "out/${MOBILE_NAME}"
