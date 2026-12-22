@@ -1,0 +1,61 @@
+name: Generate Salati Voice Samples (Gemini TTS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - salati-voice-samples
+    paths:
+      - "scripts/generate_salati_samples.py"
+      - ".github/workflows/salati_voice_samples.yml"
+
+jobs:
+  generate-samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax-check script
+        run: python3 -m py_compile scripts/generate_salati_samples.py
+
+      - name: Generate Salati voice samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+          GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_salati_samples.py
+
+      - name: Verify generated samples
+        run: |
+          set -euo pipefail
+          ls -lh voice_samples/
+          for f in sample_Puck.ogg sample_Leda.ogg sample_Aoede.ogg sample_Kore.ogg test_sentence17_maher.ogg; do
+            test -s "voice_samples/$f"
+          done
+
+      - name: Upload Salati-Voice-Samples artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Salati-Voice-Samples
+          path: voice_samples/*.ogg
+          if-no-files-found: error
+          retention-days: 14
