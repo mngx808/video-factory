@@ -1,0 +1,109 @@
+name: Generate Salati Full Voice Pack (60 Clips)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - salati-voice-samples
+    paths:
+      - "scripts/generate_salati_full_pack.py"
+      - ".github/workflows/salati_full_pack.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-full-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore/Save Salati voice pack cache
+        uses: actions/cache@v4
+        with:
+          path: salati_voice_pack
+          key: salati-full-pack-${{ hashFiles('scripts/generate_salati_full_pack.py') }}
+
+      - name: Syntax-check script
+        run: python3 -m py_compile scripts/generate_salati_full_pack.py
+
+      - name: Generate full 20-sentence Salati voice pack (3 profiles)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+          GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_salati_full_pack.py
+
+      - name: Verify all 60 clips exist
+        run: |
+          set -euo pipefail
+          COUNT=0
+          for dir in pack_puck_gentle pack_zephyr_soft pack_puck_calm; do
+            for i in $(seq -w 1 20); do
+              FILE="salati_voice_pack/${dir}/s${i}.ogg"
+              test -s "$FILE"
+              COUNT=$((COUNT + 1))
+            done
+          done
+          echo "Verified ${COUNT} non-empty .ogg clips."
+          du -sh salati_voice_pack salati_voice_pack/*
+
+      - name: Upload Salati-Full-Voice-Pack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Salati-Full-Voice-Pack
+          path: salati_voice_pack/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Compress pack into single ZIP preserving folders
+        run: |
+          set -euo pipefail
+          python3 -c '
+          import zipfile
+          from pathlib import Path
+          root = Path("salati_voice_pack")
+          out = Path("Salati-Full-Voice-Pack.zip")
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for p in sorted(root.rglob("*.ogg")):
+                  zf.write(p, arcname=p.relative_to(root))
+          print(f"Created {out} ({out.stat().st_size} bytes)")
+          '
+          test -s Salati-Full-Voice-Pack.zip
+          ls -lh Salati-Full-Voice-Pack.zip
+
+      - name: Publish direct download GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="salati-full-voice-pack-v1"
+          NOTES="Salati Step 2 Full 20-Sentence Arabic Voice Pack (60 Opus .ogg clips across pack_puck_gentle, pack_zephyr_soft, pack_puck_calm; s17 includes untrimmed Maher Al-Muaiqly Basmalah + 074:42-43). Direct ZIP download: https://github.com/${{ github.repository }}/releases/download/${TAG}/Salati-Full-Voice-Pack.zip"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target salati-voice-samples \
+              --prerelease \
+              --title "Salati Full Voice Pack (60 Clips — 3 Profiles)" \
+              --notes "$NOTES"
+          fi
+          gh release upload "$TAG" Salati-Full-Voice-Pack.zip --clobber
+          gh release edit "$TAG" --notes "$NOTES"
