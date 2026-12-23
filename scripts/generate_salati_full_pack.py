@@ -139,6 +139,43 @@ class PackError(RuntimeError):
     """Fatal error during key loading, download, TTS, or audio processing."""
 
 
+class EmptyAudioResponseError(PackError):
+    """Raised when Gemini TTS returns HTTP 200 without inline audio content parts."""
+
+
+def _has_inline_audio(resp_data: dict[str, Any]) -> tuple[bool, str]:
+    """Verify response contains inline audio data; otherwise return a concise diagnostic."""
+    candidates = resp_data.get("candidates") or []
+    if not candidates:
+        feedback = resp_data.get("promptFeedback") or resp_data.get("prompt_feedback") or {}
+        if feedback:
+            return False, f"no candidates, promptFeedback={_short_err(json.dumps(feedback, ensure_ascii=False))}"
+        return False, f"no candidates, keys={list(resp_data.keys())}"
+    cand = candidates[0]
+    parts = (cand.get("content") or {}).get("parts") or []
+    for part in parts:
+        inline = part.get("inlineData") or part.get("inline_data")
+        if inline and inline.get("data"):
+            return True, "ok"
+    reason = cand.get("finishReason") or cand.get("finish_reason") or "UNKNOWN"
+    message = cand.get("finishMessage") or cand.get("finish_message") or ""
+    feedback = resp_data.get("promptFeedback") or resp_data.get("prompt_feedback") or {}
+    diag = f"finishReason={reason}"
+    if message:
+        diag += f", finishMessage={_short_err(str(message))}"
+    if feedback:
+        diag += f", promptFeedback={_short_err(json.dumps(feedback, ensure_ascii=False))}"
+    return False, diag
+
+
+def _soften_punctuation_for_tts(sentence: str) -> str:
+    """Keep spoken Arabic words identical while softening ellipsis and trailing colons."""
+    cleaned = sentence.replace("..", "، ")
+    cleaned = re.sub(r":\s*$", ".", cleaned.strip())
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip()
+
+
 @dataclass(frozen=True)
 class ApiKeyEntry:
     label: str
@@ -275,6 +312,8 @@ class GeminiTtsClient:
         payload = build_tts_payload(text=text, voice=voice)
         body = json.dumps(payload).encode("utf-8")
         all_errors: list[str] = []
+        empty_hits_by_model: dict[str, int] = {}
+        had_non_empty_error = False
 
         for wait_cycle in range(MAX_COOLDOWN_WAIT_CYCLES + 1):
             attempted_any = False
@@ -302,10 +341,22 @@ class GeminiTtsClient:
                             with urllib.request.urlopen(req, timeout=timeout) as resp:
                                 raw = resp.read().decode("utf-8")
                             data = json.loads(raw)
+                            has_audio, audio_diag = _has_inline_audio(data)
+                            if not has_audio:
+                                msg = f"{model} [{entry.label}] empty audio ({audio_diag})"
+                                all_errors.append(msg)
+                                print(f"  WARN: {msg}", flush=True)
+                                empty_hits_by_model[model] = empty_hits_by_model.get(model, 0) + 1
+                                self._next_key_idx = (idx + 1) % len(self.keys)
+                                time.sleep(1.5)
+                                if empty_hits_by_model[model] >= 2:
+                                    skip_model = True
+                                break
                             self._next_key_idx = (idx + 1) % len(self.keys)
                             self._cooldowns.pop((model, idx), None)
                             return data, model, entry.label
                         except urllib.error.HTTPError as exc:
+                            had_non_empty_error = True
                             err_body = ""
                             try:
                                 err_body = exc.read().decode("utf-8", errors="replace")
@@ -348,6 +399,7 @@ class GeminiTtsClient:
                                 break
                             break
                         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+                            had_non_empty_error = True
                             reason = getattr(exc, "reason", exc)
                             msg = f"{model} [{entry.label}] NET(attempt {net_attempt + 1}/2): {reason}"
                             all_errors.append(msg)
@@ -359,6 +411,7 @@ class GeminiTtsClient:
                                 f"Network error persisted after 1 retry ({reason}). Stopping."
                             ) from exc
                         except json.JSONDecodeError as exc:
+                            had_non_empty_error = True
                             msg = f"{model} [{entry.label}] invalid JSON response: {exc}"
                             all_errors.append(msg)
                             print(f"  WARN: {msg}", flush=True)
@@ -366,6 +419,13 @@ class GeminiTtsClient:
 
                     if skip_model:
                         break
+
+            # If all failures were empty-audio responses (no quota exhaustion), let caller retry with adjusted prompt.
+            if empty_hits_by_model and not had_non_empty_error:
+                raise EmptyAudioResponseError(
+                    f"All Gemini TTS models returned empty audio for voice '{voice}': "
+                    + " | ".join(all_errors[-8:])
+                )
 
             # No ready key succeeded in this cycle; wait only if a short RPM cooldown will clear soon.
             min_wait = self._shortest_cooldown_wait()
@@ -564,11 +624,22 @@ def synthesize_clean_wav(
     tmp_dir: Path,
     tag: str,
 ) -> tuple[Path, str, str, float]:
-    """Generate TTS -> extract WAV -> clean/normalize -> QC (up to 2 QC retries)."""
+    """Generate TTS -> extract WAV -> clean/normalize -> QC (retries on empty audio or QC fail)."""
+    softened = _soften_punctuation_for_tts(sentence)
+    neutral_style = "اقرأ النص العربي التالي بصوت واضح وهادئ وبسرعة طبيعية سلسة، دون أي إضافات: "
+    prompts = (
+        f"{style_prefix}{sentence}",
+        f"{style_prefix}{CONTINUITY_HINTS[1]}{softened}",
+        f"{neutral_style}{softened}",
+    )
     last_reason = "unknown"
-    for attempt, hint in enumerate(CONTINUITY_HINTS):
-        prompt = f"{style_prefix}{hint}{sentence}"
-        resp, model_used, key_label = client.synthesize(text=prompt, voice=voice)
+    for attempt, prompt in enumerate(prompts):
+        try:
+            resp, model_used, key_label = client.synthesize(text=prompt, voice=voice)
+        except EmptyAudioResponseError as exc:
+            last_reason = str(exc)
+            print(f"  EMPTY AUDIO RETRY {attempt + 1}/{len(prompts)} [{tag}]: {last_reason}", flush=True)
+            continue
         raw_wav = tmp_dir / f"{tag}_raw_{attempt}.wav"
         clean_wav = tmp_dir / f"{tag}_clean_{attempt}.wav"
         extract_pcm_to_wav(resp, raw_wav)
@@ -578,9 +649,9 @@ def synthesize_clean_wav(
             print(f"  OK [{tag}] voice={voice} model={model_used} key={key_label} {qc_msg}", flush=True)
             return clean_wav, model_used, key_label, dur
         last_reason = qc_msg
-        print(f"  QC RETRY {attempt + 1}/3 [{tag}]: {qc_msg}", flush=True)
+        print(f"  QC RETRY {attempt + 1}/{len(prompts)} [{tag}]: {qc_msg}", flush=True)
 
-    raise PackError(f"Audio QC failed for '{tag}' (voice={voice}) after 3 attempts: {last_reason}")
+    raise PackError(f"Audio generation/QC failed for '{tag}' (voice={voice}) after {len(prompts)} attempts: {last_reason}")
 
 
 def download_file(url: str, dst: Path, min_bytes: int = 4096) -> None:

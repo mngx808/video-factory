@@ -32,11 +32,13 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Restore/Save Salati voice pack cache
-        uses: actions/cache@v4
+      - name: Restore Salati voice pack cache
+        uses: actions/cache/restore@v4
         with:
           path: salati_voice_pack
-          key: salati-full-pack-${{ hashFiles('scripts/generate_salati_full_pack.py') }}
+          key: salati-full-pack-v2-${{ hashFiles('scripts/generate_salati_full_pack.py') }}-${{ github.run_id }}
+          restore-keys: |
+            salati-full-pack-v2-${{ hashFiles('scripts/generate_salati_full_pack.py') }}-
 
       - name: Syntax-check script
         run: python3 -m py_compile scripts/generate_salati_full_pack.py
@@ -52,6 +54,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/generate_salati_full_pack.py
+
+      - name: Save Salati voice pack cache (including partial progress)
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: salati_voice_pack
+          key: salati-full-pack-v2-${{ hashFiles('scripts/generate_salati_full_pack.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Verify all 60 clips exist
         run: |
