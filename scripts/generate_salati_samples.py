@@ -493,6 +493,17 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Check key loading and ffmpeg encoder availability without making network calls.",
     )
+    parser.add_argument(
+        "--voices",
+        type=str,
+        default=",".join(SAMPLE_VOICES),
+        help="Comma-separated Gemini TTS voice names to sample.",
+    )
+    parser.add_argument(
+        "--skip-quran",
+        action="store_true",
+        help="Skip downloading verses and generating the Quran-stitch test clip.",
+    )
     return parser.parse_args()
 
 
@@ -501,6 +512,10 @@ def main() -> int:
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise GenerationError("ffmpeg and ffprobe must be installed and on PATH.")
 
+    selected_voices = tuple(v.strip() for v in args.voices.split(",") if v.strip())
+    if not selected_voices:
+        raise GenerationError("No voice names provided via --voices.")
+
     codec_name, codec_args = detect_ogg_codec()
     keys = load_api_keys()
 
@@ -508,7 +523,8 @@ def main() -> int:
         print(f"OGG codec: {codec_name}")
         print(f"Loaded {len(keys)} key(s): {[k.label for k in keys]}")
         print(f"Models: {list(TTS_MODELS)}")
-        print(f"Sample voices: {list(SAMPLE_VOICES)}")
+        print(f"Sample voices: {list(selected_voices)}")
+        print(f"Skip Quran stitch: {args.skip_quran}")
         return 0
 
     if not keys:
@@ -528,8 +544,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="salati_samples_") as tmp_name:
         tmp_dir = Path(tmp_name)
 
-        # 1. Four gentle voice samples
-        for voice in SAMPLE_VOICES:
+        # 1. Voice samples
+        for voice in selected_voices:
             print(f"[Sample] Generating voice={voice}...", flush=True)
             wav_path, model_used, key_label, _ = synthesize_clean_wav(
                 client=client,
@@ -546,50 +562,51 @@ def main() -> int:
             summary.append((ogg_path.name, model_used, key_label, dur, size_kb))
 
         # 2. Quran-stitch test (Sentence 17 with Sheikh Maher Al-Muaiqly 074:42-43)
-        print("[Quran Stitch] Downloading EveryAyah verses 074:42 and 074:43...", flush=True)
-        verse_wavs: dict[str, Path] = {}
-        for filename, url in QURAN_VERSES:
-            mp3_path = tmp_dir / filename
-            wav_path = tmp_dir / f"{Path(filename).stem}_norm.wav"
-            download_file(url, mp3_path)
-            clean_and_normalize_wav(mp3_path, wav_path, silence_threshold_db=-45)
-            verse_wavs[filename] = wav_path
-            print(f"  Downloaded & normalized {filename} ({ffprobe_duration(wav_path):.2f}s)", flush=True)
+        if not args.skip_quran:
+            print("[Quran Stitch] Downloading EveryAyah verses 074:42 and 074:43...", flush=True)
+            verse_wavs: dict[str, Path] = {}
+            for filename, url in QURAN_VERSES:
+                mp3_path = tmp_dir / filename
+                wav_path = tmp_dir / f"{Path(filename).stem}_norm.wav"
+                download_file(url, mp3_path)
+                clean_and_normalize_wav(mp3_path, wav_path, silence_threshold_db=-45)
+                verse_wavs[filename] = wav_path
+                print(f"  Downloaded & normalized {filename} ({ffprobe_duration(wav_path):.2f}s)", flush=True)
 
-        print("[Quran Stitch] Generating Part A (Puck)...", flush=True)
-        part_a_wav, model_a, key_a, _ = synthesize_clean_wav(
-            client=client,
-            style=QURAN_STYLE,
-            sentence=QURAN_PART_A,
-            voice="Puck",
-            tmp_dir=tmp_dir,
-            tag="s17_part_a",
-        )
+            print("[Quran Stitch] Generating Part A (Puck)...", flush=True)
+            part_a_wav, model_a, key_a, _ = synthesize_clean_wav(
+                client=client,
+                style=QURAN_STYLE,
+                sentence=QURAN_PART_A,
+                voice="Puck",
+                tmp_dir=tmp_dir,
+                tag="s17_part_a",
+            )
 
-        print("[Quran Stitch] Generating Part B (Puck)...", flush=True)
-        part_b_wav, model_b, key_b, _ = synthesize_clean_wav(
-            client=client,
-            style=QURAN_STYLE,
-            sentence=QURAN_PART_B,
-            voice="Puck",
-            tmp_dir=tmp_dir,
-            tag="s17_part_b",
-        )
+            print("[Quran Stitch] Generating Part B (Puck)...", flush=True)
+            part_b_wav, model_b, key_b, _ = synthesize_clean_wav(
+                client=client,
+                style=QURAN_STYLE,
+                sentence=QURAN_PART_B,
+                voice="Puck",
+                tmp_dir=tmp_dir,
+                tag="s17_part_b",
+            )
 
-        stitch_ogg = out_dir / "test_sentence17_maher.ogg"
-        stitch_quran_test(
-            part_a_wav=part_a_wav,
-            verse_42_wav=verse_wavs["074042.mp3"],
-            verse_43_wav=verse_wavs["074043.mp3"],
-            part_b_wav=part_b_wav,
-            dst_ogg=stitch_ogg,
-            codec_args=codec_args,
-        )
-        stitch_dur = ffprobe_duration(stitch_ogg)
-        stitch_kb = stitch_ogg.stat().st_size / 1024.0
-        models_label = model_a if model_a == model_b else f"{model_a}/{model_b}"
-        keys_label = key_a if key_a == key_b else f"{key_a}/{key_b}"
-        summary.append((stitch_ogg.name, models_label, keys_label, stitch_dur, stitch_kb))
+            stitch_ogg = out_dir / "test_sentence17_maher.ogg"
+            stitch_quran_test(
+                part_a_wav=part_a_wav,
+                verse_42_wav=verse_wavs["074042.mp3"],
+                verse_43_wav=verse_wavs["074043.mp3"],
+                part_b_wav=part_b_wav,
+                dst_ogg=stitch_ogg,
+                codec_args=codec_args,
+            )
+            stitch_dur = ffprobe_duration(stitch_ogg)
+            stitch_kb = stitch_ogg.stat().st_size / 1024.0
+            models_label = model_a if model_a == model_b else f"{model_a}/{model_b}"
+            keys_label = key_a if key_a == key_b else f"{key_a}/{key_b}"
+            summary.append((stitch_ogg.name, models_label, keys_label, stitch_dur, stitch_kb))
 
     print("\n=== Salati Voice Samples Summary ===")
     print(f"{'File':<28} {'Model':<32} {'Key':<20} {'Duration':>9} {'Size':>9}")

@@ -45,13 +45,15 @@ jobs:
           GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
         run: |
           set -euo pipefail
-          python3 scripts/generate_salati_samples.py
+          python3 scripts/generate_salati_samples.py \
+            --voices "Zephyr,Laomedeia,Achernar,Vindemiatrix,Sulafat" \
+            --skip-quran
 
       - name: Verify generated samples
         run: |
           set -euo pipefail
           ls -lh voice_samples/
-          for f in sample_Puck.ogg sample_Leda.ogg sample_Aoede.ogg sample_Kore.ogg test_sentence17_maher.ogg; do
+          for f in sample_Zephyr.ogg sample_Laomedeia.ogg sample_Achernar.ogg sample_Vindemiatrix.ogg sample_Sulafat.ogg; do
             test -s "voice_samples/$f"
           done
 
@@ -61,36 +63,36 @@ jobs:
           python3 -c '
           import zipfile
           from pathlib import Path
-          out = Path("Salati-Voice-Samples.zip")
+          out = Path("Salati-Leda-Like-Samples.zip")
           with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
               for p in sorted(Path("voice_samples").glob("*.ogg")):
                   zf.write(p, arcname=p.name)
           print(f"Created {out} ({out.stat().st_size} bytes)")
           '
-          test -s Salati-Voice-Samples.zip
-          ls -lh Salati-Voice-Samples.zip
+          test -s Salati-Leda-Like-Samples.zip
+          ls -lh Salati-Leda-Like-Samples.zip
 
       - name: Publish direct download GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="salati-voice-samples-v1"
-          NOTES="Salati Step 1 Arabic voice samples (Puck, Leda, Aoede, Kore + Sentence 17 Maher Al-Muaiqly Quran stitch). Direct ZIP download: https://github.com/${{ github.repository }}/releases/download/${TAG}/Salati-Voice-Samples.zip"
+          TAG="salati-voice-samples-v2"
+          NOTES="Salati Batch 2: 5 Leda-like Arabic voice samples (Zephyr, Laomedeia, Achernar, Vindemiatrix, Sulafat). Direct ZIP download: https://github.com/${{ github.repository }}/releases/download/${TAG}/Salati-Leda-Like-Samples.zip"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --target salati-voice-samples \
               --prerelease \
-              --title "Salati Voice Samples (Step 1)" \
+              --title "Salati Voice Samples — 5 Leda-Like Voices (Batch 2)" \
               --notes "$NOTES"
           fi
-          gh release upload "$TAG" Salati-Voice-Samples.zip --clobber
+          gh release upload "$TAG" Salati-Leda-Like-Samples.zip --clobber
           gh release edit "$TAG" --notes "$NOTES"
 
-      - name: Upload Salati-Voice-Samples artifact
+      - name: Upload Salati-Leda-Like-Samples artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Salati-Voice-Samples
+          name: Salati-Leda-Like-Samples
           path: voice_samples/*.ogg
           if-no-files-found: error
           retention-days: 14
