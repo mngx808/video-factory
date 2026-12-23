@@ -9,6 +9,9 @@ on:
       - "scripts/generate_salati_samples.py"
       - ".github/workflows/salati_voice_samples.yml"
 
+permissions:
+  contents: write
+
 jobs:
   generate-samples:
     runs-on: ubuntu-latest
@@ -51,6 +54,38 @@ jobs:
           for f in sample_Puck.ogg sample_Leda.ogg sample_Aoede.ogg sample_Kore.ogg test_sentence17_maher.ogg; do
             test -s "voice_samples/$f"
           done
+
+      - name: Compress samples into single ZIP
+        run: |
+          set -euo pipefail
+          python3 -c '
+          import zipfile
+          from pathlib import Path
+          out = Path("Salati-Voice-Samples.zip")
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for p in sorted(Path("voice_samples").glob("*.ogg")):
+                  zf.write(p, arcname=p.name)
+          print(f"Created {out} ({out.stat().st_size} bytes)")
+          '
+          test -s Salati-Voice-Samples.zip
+          ls -lh Salati-Voice-Samples.zip
+
+      - name: Publish direct download GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="salati-voice-samples-v1"
+          NOTES="Salati Step 1 Arabic voice samples (Puck, Leda, Aoede, Kore + Sentence 17 Maher Al-Muaiqly Quran stitch). Direct ZIP download: https://github.com/${{ github.repository }}/releases/download/${TAG}/Salati-Voice-Samples.zip"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target salati-voice-samples \
+              --prerelease \
+              --title "Salati Voice Samples (Step 1)" \
+              --notes "$NOTES"
+          fi
+          gh release upload "$TAG" Salati-Voice-Samples.zip --clobber
+          gh release edit "$TAG" --notes "$NOTES"
 
       - name: Upload Salati-Voice-Samples artifact
         uses: actions/upload-artifact@v4

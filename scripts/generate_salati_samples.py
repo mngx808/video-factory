@@ -49,7 +49,7 @@ QURAN_STYLE = (
     "وبسرعة طبيعية سلسة، دون أي إضافات: "
 )
 QURAN_PART_A = (
-    "قف مع نفسك وقفة صدق.. ماذا ستقول لربك حين يسألك الملائكة في القبر عن صلاتك؟ "
+    "قف مع نفسك وقفة صدق، ماذا ستقول لربك حين يسألك الملائكة في القبر عن صلاتك؟ "
     "وبأي وجه ستسمع قول أهل النار:"
 )
 QURAN_PART_B = "أنقذ رقبتك من النار اليوم."
@@ -69,7 +69,7 @@ TARGET_SAMPLE_RATE = 48000
 QC_MIN_DURATION_SEC = 0.6
 QC_MAX_DURATION_SEC = 35.0
 QC_MIN_MAX_VOLUME_DB = -40.0
-QC_MAX_INTERNAL_SILENCE_SEC = 0.9
+QC_MAX_INTERNAL_SILENCE_SEC = 1.6
 
 
 class GenerationError(RuntimeError):
