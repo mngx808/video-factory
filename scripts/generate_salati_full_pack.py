@@ -47,7 +47,10 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 TTS_MODELS: tuple[str, ...] = (
     "gemini-3.1-flash-tts-preview",
     "gemini-2.5-flash-preview-tts",
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts",
 )
+LITERAL_TTS_MODEL_PREFIXES: tuple[str, ...] = ("gemini-3.8-",)
 
 
 @dataclass(frozen=True)
@@ -307,10 +310,14 @@ class GeminiTtsClient:
             return None
         return min(waits)
 
-    def synthesize(self, text: str, voice: str, timeout: int = 90) -> tuple[dict[str, Any], str, str]:
-        """Try gemini-3.1-flash-tts-preview across all healthy keys, then 2.5, waiting out RPM cooldowns."""
-        payload = build_tts_payload(text=text, voice=voice)
-        body = json.dumps(payload).encode("utf-8")
+    def synthesize(
+        self,
+        text: str,
+        voice: str,
+        timeout: int = 90,
+        literal_text: str | None = None,
+    ) -> tuple[dict[str, Any], str, str]:
+        """Try 3.1/2.5/3.8 TTS models across healthy keys, sending literal text to 3.8 models."""
         all_errors: list[str] = []
         empty_hits_by_model: dict[str, int] = {}
         had_non_empty_error = False
@@ -322,6 +329,14 @@ class GeminiTtsClient:
                 candidates = self._ordered_key_indices(model)
                 if not candidates:
                     continue
+
+                prompt_text = (
+                    literal_text
+                    if (literal_text is not None and model.startswith(LITERAL_TTS_MODEL_PREFIXES))
+                    else text
+                )
+                payload = build_tts_payload(text=prompt_text, voice=voice)
+                body = json.dumps(payload).encode("utf-8")
 
                 url = f"{GEMINI_BASE_URL}/models/{model}:generateContent"
                 skip_model = False
@@ -628,14 +643,14 @@ def synthesize_clean_wav(
     softened = _soften_punctuation_for_tts(sentence)
     neutral_style = "اقرأ النص العربي التالي بصوت واضح وهادئ وبسرعة طبيعية سلسة، دون أي إضافات: "
     prompts = (
-        f"{style_prefix}{sentence}",
-        f"{style_prefix}{CONTINUITY_HINTS[1]}{softened}",
-        f"{neutral_style}{softened}",
+        (f"{style_prefix}{sentence}", sentence),
+        (f"{style_prefix}{CONTINUITY_HINTS[1]}{softened}", softened),
+        (f"{neutral_style}{softened}", softened),
     )
     last_reason = "unknown"
-    for attempt, prompt in enumerate(prompts):
+    for attempt, (prompt, literal) in enumerate(prompts):
         try:
-            resp, model_used, key_label = client.synthesize(text=prompt, voice=voice)
+            resp, model_used, key_label = client.synthesize(text=prompt, voice=voice, literal_text=literal)
         except EmptyAudioResponseError as exc:
             last_reason = str(exc)
             print(f"  EMPTY AUDIO RETRY {attempt + 1}/{len(prompts)} [{tag}]: {last_reason}", flush=True)

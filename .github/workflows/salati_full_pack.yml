@@ -39,6 +39,7 @@ jobs:
           key: salati-full-pack-v2-${{ hashFiles('scripts/generate_salati_full_pack.py') }}-${{ github.run_id }}
           restore-keys: |
             salati-full-pack-v2-${{ hashFiles('scripts/generate_salati_full_pack.py') }}-
+            salati-full-pack-v2-
 
       - name: Syntax-check script
         run: python3 -m py_compile scripts/generate_salati_full_pack.py
