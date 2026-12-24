@@ -37,7 +37,18 @@ import { FinalInvPart1 } from "./scenes/FinalInvPart1";
 import { FinalInvPart2 } from "./scenes/FinalInvPart2";
 import { FinalInvPart3 } from "./scenes/FinalInvPart3";
 import { FinalInvPart4 } from "./scenes/FinalInvPart4";
+import { Click60sCommercial } from "./scenes/Click60sCommercial";
 import timings from "./timings.json";
+
+const clickTotalFrames =
+  timings &&
+  timings.fps === 30 &&
+  timings.scenes &&
+  timings.scenes.scene6 &&
+  !timings.scenes.scene7 &&
+  typeof timings.totalFrames === "number"
+    ? timings.totalFrames
+    : 1290;
 
 export const RemotionRoot = () => {
   const [handle] = useState(() => delayRender("Loading local Cairo fonts"));
@@ -387,6 +398,14 @@ export const RemotionRoot = () => {
         fps={30}
         width={720}
         height={900}
+      />
+      <Composition
+        id="Click_60s_Commercial"
+        component={Click60sCommercial}
+        durationInFrames={clickTotalFrames}
+        fps={30}
+        width={720}
+        height={1280}
       />
     </>
   );

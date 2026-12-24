@@ -178,3 +178,23 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
   - `scene_06_outro.mp4` <- `159383533_1798144749810194.mp4` (left presenter+laptop, outstretched hand y=62-72%, clean right wall x=44-96% y=6-60%)
 - Note: `uploads.github.com` returns HTTP 401 from this VM, so switched CI source-clip staging to `config/click_60s_sources.json` (verified public `anyoneWithLink` Drive IDs returning `HTTP/2 200 video/mp4` directly to CI via `curl` + `ffprobe` validation). Zero videos committed to Git.
 - Next: push Phase 2 setup (`config/click_60s_sources.json`, `lessons/click_60s_commercial.json`, `scripts/ci_generate_tts.py`, `.github/workflows/render_video.yml`) and dispatch `tts_only` CI run.
+
+## 2026-12-24 21:13 — Phase 2 Audio-First Complete (CI TTS + QC + Whisper)
+- Run `51667421853` (`tts_only`, commit `a2ee5ce`) succeeded! All 6 clips generated on `gemini-3.1-flash-tts-preview` / `Charon` on attempt 1, `audio_qc_gate.py` passed 6/6.
+- Real durations (`fps=30`, `pad=0.45s`, `transitionFrames=10`):
+  - `scene1`: audio `6.227s` / scene `201f` (`6.70s`) / video `1.1657x`
+  - `scene2`: audio `6.284s` / scene `203f` (`6.77s`) / video `1.1545x`
+  - `scene3`: audio `8.315s` / scene `263f` (`8.77s`) / video `0.8970x`
+  - `scene4`: audio `6.079s` / scene `196f` (`6.53s`) / video `1.1945x`
+  - `scene5`: audio `8.188s` / scene `260f` (`8.67s`) / video `0.9071x`
+  - `scene6`: audio `6.775s` / scene `217f` (`7.23s`) / video `1.0820x`
+  - Total: `1290` frames (`43.00s`), `720x1280` (9:16 vertical matching Flow clips), seamless coverage (`loop=False`, +5..6 extra video frames per scene).
+- Built `out/audio_manifest.json` and `remotion/src/cues/click_60s_commercial_full_cues.json`; validated via `validate_video_audio_sync_context` -> `ok=True, missing=[]`.
+- Next: run `scripts/nvidia_worker.py --profile video --creative` (Kimi K3.1 Pro) to build `remotion/src/scenes/Click60sCommercial.jsx`, audit, register in `Root.jsx`, push, and run `still_preview` visual QC.
+
+## 2026-12-24 21:25 — Phase 3 Complete + Dispatching still_preview QC
+- Ran `scripts/nvidia_worker.py --profile video --creative`; fallback executor `nvidia/nemotron-3.5-super-vl-120b-a12b` produced a draft passing `v3_jsx`, reviewer timed out (`glm-5.3-flash`, `minimax-m3.1-flash`).
+- Audited the draft thoroughly and rewrote `remotion/src/scenes/Click60sCommercial.jsx` cleanly to fix all Remotion API/layout bugs (proper `TransitionSeries` presentations, `SfxCue` `at` prop, `MusicBed` `{from,to}` `duckRanges`, valid SVG speedometer arc + numeric `<text>`, persistent headers, single checkmarks, exact RGB neon border, safe-zone clamping for S3 cap / S5 controller / S6 gesturing hand, piecewise clamped pulse).
+- Registered `Click_60s_Commercial` (`720x1280`, `30fps`, `1290f`) in `remotion/src/Root.jsx`.
+- Both `audit_v3_video.py --skip-render` and `nvidia_worker.AutomatedGate` passed with `0` errors and `0` warnings.
+- Next: push to `main` and dispatch `render_video.yml` (`render_mode=still_preview`, `cache_only_tts=true`, `assets_manifest=config/click_60s_sources.json`, `assets_release_tag=click-60s-assets`).
