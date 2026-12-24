@@ -162,3 +162,19 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - `config/batch_investment_course.json`: added entries for `final_inv_part3` (`final_inv_part3_compressed.mp4`) and `final_inv_part4` (`final_inv_part4_compressed.mp4`), uniform_pad_sec 0.4, quiz_countdown_sec 5, chunk_count 4.
 - Local checks: py_compile ok, deck builds pass, bullet keys found, simulated timings (part3 ~28 slides, part4 ~27 clips), `npx remotion bundle` exit 0.
 - Next: commit + push to main, dispatch TTS for both parts, still_preview inspection, then chunked render with two-pass compression.
+
+## 2026-12-24 21:05 — Click_60s_Commercial started
+- Goal: Build 60-second vertical commercial `Click_60s_Commercial` from 6 Google Flow clips in Drive folder `11Zt-8PV_NYip2rGZRIfI9jLj3NG0aWnq`, strictly Audio-First + Remotion + GitHub Actions CI.
+- In progress: installing `ffmpeg`/`ffprobe` locally and downloading all 6 `.mp4` clips into `remotion/public/ads/click/raw/`.
+- Next: extract midpoint frames, visually classify and sort `scene_01_problem.mp4`..`scene_06_outro.mp4`, inspect via `ffprobe`, and stage on prerelease `click-60s-assets`.
+
+## 2026-12-24 21:09 — Phase 1 verified + Phase 2 TTS setup pushed
+- Downloaded and visually inspected all 6 Google Flow clips (`720x1280`, 9:16, `24fps`, `h264`, `8.043s`, audio present -> will mute in Remotion):
+  - `scene_01_problem.mp4` <- `715697502_1798144745821687.mp4` (BSOD `:(`, finger snap, `SYSTEM RESTORED :)`)
+  - `scene_02_software.mp4` <- `333095630_1798144744364645.mp4` (red floating errors turning green checkmarks)
+  - `scene_03_upgrade.mp4` <- `377656585_1798144742387199.mp4` (RGB RAM & SSD over open PC; cap reaches y=13-14% right; upper-left empty wall x=3-46% y=13-45%)
+  - `scene_04_store.mp4` <- `305675100_1798144747585192.mp4` (bright white modern store; top y=3-28% clean ceiling)
+  - `scene_05_gaming.mp4` <- `264640197_1798144751802261.mp4` (RGB gaming corner + PS controller; top band y=2.5-20.5% clear)
+  - `scene_06_outro.mp4` <- `159383533_1798144749810194.mp4` (left presenter+laptop, outstretched hand y=62-72%, clean right wall x=44-96% y=6-60%)
+- Note: `uploads.github.com` returns HTTP 401 from this VM, so switched CI source-clip staging to `config/click_60s_sources.json` (verified public `anyoneWithLink` Drive IDs returning `HTTP/2 200 video/mp4` directly to CI via `curl` + `ffprobe` validation). Zero videos committed to Git.
+- Next: push Phase 2 setup (`config/click_60s_sources.json`, `lessons/click_60s_commercial.json`, `scripts/ci_generate_tts.py`, `.github/workflows/render_video.yml`) and dispatch `tts_only` CI run.

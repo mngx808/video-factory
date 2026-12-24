@@ -1,0 +1,11 @@
+{
+  "target_dir": "remotion/public/ads/click",
+  "clips": [
+    { "filename": "scene_01_problem.mp4", "drive_id": "15QmD-i8tXeRffnsX22yhnZVLSDvJRKZf" },
+    { "filename": "scene_02_software.mp4", "drive_id": "1kd466mHN8P4KEsPxbO6gwm0rG_vzFyVz" },
+    { "filename": "scene_03_upgrade.mp4", "drive_id": "1IU0ZNExmSRWa-YdYmvLzjVVW9WaI7Oyd" },
+    { "filename": "scene_04_store.mp4", "drive_id": "1OhMhlcWjd7zQbq_mPMrfmrjshUAaJXkg" },
+    { "filename": "scene_05_gaming.mp4", "drive_id": "1gDp2HzESUAOVWyV9kGzZp6HeSriIJ7Aw" },
+    { "filename": "scene_06_outro.mp4", "drive_id": "1UUo5aSXtijl-uurDth8D7EJJFsLt-YAz" }
+  ]
+}

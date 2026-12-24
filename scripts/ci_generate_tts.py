@@ -43,9 +43,14 @@ STYLE_EGYPTIAN_B2B = (
     "اقرأ النص التالي باللهجة المصرية الطبيعية بأسلوب واضح، واثق، وعملي ومقنع كخبير أتمتة وأعمال، "
     "بإيقاع طبيعي سلس دون توقفات طويلة أو صمت ممتد بين الجمل: "
 )
+STYLE_EGYPTIAN_COMMERCIAL = (
+    "اقرأ النص التالي باللهجة المصرية الطبيعية بأسلوب مذيع إعلانات تقنية حماسي، واثق، وودود، "
+    "بإيقاع إعلاني حيوي ومشدود مع وقفات قصيرة واضحة بين الجمل دون صمت ممتد: "
+)
 VOICE_STYLES = {
     "msa_tech": STYLE_BASE,
     "egyptian_b2b": STYLE_EGYPTIAN_B2B,
+    "egyptian_commercial": STYLE_EGYPTIAN_COMMERCIAL,
 }
 STYLE_RETRY_HINTS = [
     "",
