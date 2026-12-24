@@ -400,7 +400,7 @@ export const RemotionRoot = () => {
         height={900}
       />
       <Composition
-        id="Click_60s_Commercial"
+        id="Click-60s-Commercial"
         component={Click60sCommercial}
         durationInFrames={clickTotalFrames}
         fps={30}
