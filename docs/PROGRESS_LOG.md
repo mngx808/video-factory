@@ -204,3 +204,11 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Second `still_preview` (`51670801763`, commit `d979ddf`): visually verified `scene3_mid.png`, `scene3_peak.png`, and `scene6_mid.png` — zero overlap across all 6 scenes (face, body, cap/hoodie Click logos, controller, gesturing hand), crisp connected RTL Arabic (`CairoLocal`), clean contrast, zero clutter.
 - Note: `scripts/nvidia_worker.py --profile vision` returned transient `HTTP 503` (content safety screening temporarily unavailable on `nemotron-3.5-super-vl-120b-a12b`) and timeout on `nemotron-3-nano-omni-30b-a3b-reasoning`; direct visual inspection of every scene completed cleanly via `view_file`.
 - Next: dispatch `render_video.yml` (`render_mode=full`, `cache_only_tts=true`, `publish_release=true`, `release_tag=render-click_60s_commercial`, `mobile_filename=click_60s_commercial_mobile.mp4`, `assets_manifest=config/click_60s_sources.json`).
+
+## 2026-12-24 21:44 — Click_60s_Commercial Complete & Released
+- Final CI full render run `51671701871` (commit `ea57a73`) succeeded (~3m).
+- Published **single** compressed asset to GitHub Release `render-click_60s_commercial`:
+  - `click_60s_commercial_mobile.mp4` — `1,627,569` bytes (~`1.55 MB`), `720x1280` (9:16), `30fps`, `43.008s`, `h264` + `aac` mono `48kHz`, `302.7 kb/s`.
+  - Direct URL: `https://github.com/mngx808/video-factory/releases/download/render-click_60s_commercial/click_60s_commercial_mobile.mp4`
+- Verified release contains ONLY `click_60s_commercial_mobile.mp4` (no `.zip`, no HQ MP4). Cleaned `remotion/public/ads/click/raw/`.
+- Placeholders `[العنوان هنا]` and `[رقم الواتساب هنا]` remain in Scene 6 ready for customization.
