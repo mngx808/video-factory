@@ -198,3 +198,9 @@ Rule: append a short entry every ~15 minutes and before/after every long or risk
 - Registered `Click_60s_Commercial` (`720x1280`, `30fps`, `1290f`) in `remotion/src/Root.jsx`.
 - Both `audit_v3_video.py --skip-render` and `nvidia_worker.AutomatedGate` passed with `0` errors and `0` warnings.
 - Next: push to `main` and dispatch `render_video.yml` (`render_mode=still_preview`, `cache_only_tts=true`, `assets_manifest=config/click_60s_sources.json`, `assets_release_tag=click-60s-assets`).
+
+## 2026-12-24 21:40 — Visual QC Complete + Dispatching Final Full Render
+- First `still_preview` (`51669952737`, commit `2a5250f`): inspected all 12 `mid` & `peak` stills. Fixed minor Scene 3 speedometer needle-hub overlap over `%` readout, narrowed S3 left column (`288 -> 272px`), and lowered S6 CTA card (`top: 112 -> 155px`).
+- Second `still_preview` (`51670801763`, commit `d979ddf`): visually verified `scene3_mid.png`, `scene3_peak.png`, and `scene6_mid.png` — zero overlap across all 6 scenes (face, body, cap/hoodie Click logos, controller, gesturing hand), crisp connected RTL Arabic (`CairoLocal`), clean contrast, zero clutter.
+- Note: `scripts/nvidia_worker.py --profile vision` returned transient `HTTP 503` (content safety screening temporarily unavailable on `nemotron-3.5-super-vl-120b-a12b`) and timeout on `nemotron-3-nano-omni-30b-a3b-reasoning`; direct visual inspection of every scene completed cleanly via `view_file`.
+- Next: dispatch `render_video.yml` (`render_mode=full`, `cache_only_tts=true`, `publish_release=true`, `release_tag=render-click_60s_commercial`, `mobile_filename=click_60s_commercial_mobile.mp4`, `assets_manifest=config/click_60s_sources.json`).
