@@ -683,7 +683,7 @@ const SpeedometerPanel = () => {
   });
   const eased = 1 - Math.pow(1 - progress, 2.2);
   const pct = Math.round(20 + eased * 80);
-  const arcLen = Math.PI * 86;
+  const arcLen = Math.PI * 78;
   const dashOffset = arcLen * (1 - pct / 100);
   const needleDeg = -90 + (pct / 100) * 180;
   const arcColor = pct < 48 ? "#EF4444" : pct < 78 ? "#F59E0B" : "#10B981";
@@ -710,19 +710,19 @@ const SpeedometerPanel = () => {
         <div style={{ textAlign: "center", fontSize: 17, fontWeight: 800, color: "#E2E8F0", marginBottom: 4 }}>
           مؤشر سرعة الأداء
         </div>
-        <div style={{ position: "relative", width: 256, height: 148, margin: "0 auto" }}>
-          <svg width="256" height="148" viewBox="0 0 240 142" style={{ display: "block", width: "100%", height: "100%" }}>
+        <div style={{ position: "relative", width: 242, height: 156, margin: "0 auto" }}>
+          <svg width="242" height="156" viewBox="0 0 240 156" style={{ display: "block", width: "100%", height: "100%" }}>
             <path
-              d="M 34 114 A 86 86 0 0 1 206 114"
+              d="M 42 96 A 78 78 0 0 1 198 96"
               stroke="#334155"
-              strokeWidth="15"
+              strokeWidth="14"
               fill="none"
               strokeLinecap="round"
             />
             <path
-              d="M 34 114 A 86 86 0 0 1 206 114"
+              d="M 42 96 A 78 78 0 0 1 198 96"
               stroke={arcColor}
-              strokeWidth="15"
+              strokeWidth="14"
               fill="none"
               strokeLinecap="round"
               strokeDasharray={arcLen}
@@ -730,24 +730,24 @@ const SpeedometerPanel = () => {
             />
             <line
               x1="120"
-              y1="114"
+              y1="96"
               x2="120"
-              y2="40"
+              y2="30"
               stroke="#FFFFFF"
               strokeWidth="4.5"
               strokeLinecap="round"
-              transform={`rotate(${needleDeg}, 120, 114)`}
+              transform={`rotate(${needleDeg}, 120, 96)`}
             />
-            <circle cx="120" cy="114" r="9" fill={ringColor} />
-            <circle cx="120" cy="114" r="4" fill="#0F172A" />
+            <circle cx="120" cy="96" r="8" fill={ringColor} />
+            <circle cx="120" cy="96" r="3.5" fill="#0F172A" />
             <text
               x="120"
-              y="138"
+              y="144"
               textAnchor="middle"
               fill={ringColor}
               fontFamily="sans-serif"
               fontWeight="900"
-              fontSize="24"
+              fontSize="26"
             >
               {pct}%
             </text>
@@ -756,8 +756,8 @@ const SpeedometerPanel = () => {
             <div
               style={{
                 position: "absolute",
-                top: 24,
-                left: 68,
+                top: 16,
+                left: 61,
                 width: 120,
                 height: 120,
                 borderRadius: "50%",
@@ -902,8 +902,8 @@ const Scene3Overlay = ({ duration }) => {
           style={{
             position: "absolute",
             top: 132,
-            left: 18,
-            width: 288,
+            left: 16,
+            width: 272,
             display: "flex",
             flexDirection: "column",
             gap: 9,
@@ -1250,7 +1250,7 @@ const Scene6Overlay = () => {
       <div
         style={{
           position: "absolute",
-          top: 112,
+          top: 155,
           left: 318,
           right: 22,
           zIndex: 30,
